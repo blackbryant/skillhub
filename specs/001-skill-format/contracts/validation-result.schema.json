@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "skillhub/validation-result/1.0",
+  "title": "skillhub validate JSON 輸出（--format json / --ci）",
+  "description": "描述 skillhub validate 的機器可讀輸出。不是 Skill 的格式規則；格式規則只在 SkillHub.Domain 維護（FR-008）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "tool", "mode", "passed", "summary", "results"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "skillhub" },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "mode": { "enum": ["normal", "ci"] },
+    "passed": { "type": "boolean" },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "passed", "failed", "errors", "warnings"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 1 },
+        "passed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "errors": { "type": "integer", "minimum": 0 },
+        "warnings": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "results": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/skillResult" }
+    }
+  },
+  "$defs": {
+    "skillResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "passed", "skill", "errors", "warnings"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "passed": { "type": "boolean" },
+        "skill": {
+          "oneOf": [ { "type": "null" }, { "$ref": "#/$defs/skill" } ]
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              { "$ref": "#/$defs/issue" },
+              { "properties": { "severity": { "const": "error" }, "code": { "pattern": "^SH-E1[0-9]{2}$" } } }
+            ]
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              { "$ref": "#/$defs/issue" },
+              { "properties": { "severity": { "const": "warning" }, "code": { "pattern": "^SH-W1[0-9]{2}$" } } }
+            ]
+          }
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity", "field", "line", "message", "suggestion"],
+      "properties": {
+        "code": { "type": "string" },
+        "severity": { "enum": ["error", "warning"] },
+        "field": { "type": "string", "minLength": 1, "description": "YAML 鍵路徑（owner、targets[2]、min_cli.claude、scripts[0]），或 (檔案)、(描述資訊)、(指令內容)" },
+        "line": { "type": "integer", "minimum": 0, "description": "1-based；0 代表不適用" },
+        "message": { "type": "string", "minLength": 1 },
+        "suggestion": { "type": "string", "minLength": 1 }
+      }
+    },
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "description", "owner", "targets", "minCli", "scripts"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "description": { "type": "string" },
+        "owner": { "type": "string" },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["claude", "codex", "gemini"] }
+        },
+        "minCli": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "claude": { "type": "string" },
+            "codex": { "type": "string" },
+            "gemini": { "type": "string" }
+          }
+        },
+        "scripts": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}
