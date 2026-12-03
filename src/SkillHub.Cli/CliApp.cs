@@ -69,11 +69,15 @@ public static class CliApp
         var workingDirectory = Directory.GetCurrentDirectory();
         if (options.Format == OutputFormat.Json)
         {
-            throw new NotImplementedException("JSON 輸出在 US3 實作");
+            // --ci 與 --format json 走同一個 writer，只差 mode（SC-003）
+            JsonReportWriter.Write(report, stdout, workingDirectory, options.Ci ? "ci" : "normal");
+        }
+        else
+        {
+            var color = stdoutIsTerminal && !options.Ci && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("NO_COLOR"));
+            TextReportWriter.Write(report, stdout, workingDirectory, color);
         }
 
-        var color = stdoutIsTerminal && !options.Ci && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("NO_COLOR"));
-        TextReportWriter.Write(report, stdout, workingDirectory, color);
         await stdout.FlushAsync(cancellationToken).ConfigureAwait(false);
 
         logger.Debug("驗證完成，{Count} 份，耗時 {ElapsedMs} ms", report.Results.Count, stopwatch.ElapsedMilliseconds);

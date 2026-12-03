@@ -144,14 +144,14 @@ description: "Task list for 001-skill-format（統一 Skill 格式與格式驗�
 
 ### Tests for User Story 3 ⚠️ 先寫、先確認失敗
 
-- [ ] T047 [P] [US3] 撰寫 `UT/Cli/JsonReportWriterTests.cs`：輸出符合 contracts/validation-result.schema.json 的欄位（`schemaVersion: "1.0"`、`tool`、`mode`、`passed`、`summary`、`results[].path/passed/skill/errors/warnings`、issue 的 6 個欄位）；camelCase；`skill.targets` 為小寫、`skill.scripts` 用 `/`；UTF-8 無 BOM、結尾一個換行；中文不跳脫成 `\uXXXX`；省略 `min_cli` 與 `scripts` 時輸出 `"minCli": {}` 與 `"scripts": []`（不可省略或輸出 null）；重複的 `targets`、`scripts` 在 JSON 中已去除重複
-- [ ] T048 [P] [US3] 撰寫 `IT/ModeConsistencyTests.cs`：對整個 `Fixtures/`（含 seed、valid、invalid）分別執行 `--format json` 與 `--ci`，斷言移除 `mode` 後逐位元組相同、結束碼相同；另外比對 text 模式每筆錯誤的「代碼、欄位、行號」與 JSON 相同（SC-003、research R8）
-- [ ] T049 [US3] 在 `IT/CliProcessTests.cs` 加上 US3 案例：`--ci` 時 stdout 只有一份可解析的 JSON、沒有 ANSI 色碼；`--verbose --ci` 的日誌只出現在 stderr；有錯誤時結束碼 10；`validate`（沒有路徑）時 stderr 有 `SH-E190`、stdout 空白、結束碼 64
+- [X] T047 [P] [US3] 撰寫 `UT/Cli/JsonReportWriterTests.cs`：輸出符合 contracts/validation-result.schema.json 的欄位（`schemaVersion: "1.0"`、`tool`、`mode`、`passed`、`summary`、`results[].path/passed/skill/errors/warnings`、issue 的 6 個欄位）；camelCase；`skill.targets` 為小寫、`skill.scripts` 用 `/`；UTF-8 無 BOM、結尾一個換行；中文不跳脫成 `\uXXXX`；省略 `min_cli` 與 `scripts` 時輸出 `"minCli": {}` 與 `"scripts": []`（不可省略或輸出 null）；重複的 `targets`、`scripts` 在 JSON 中已去除重複
+- [X] T048 [P] [US3] 撰寫 `IT/ModeConsistencyTests.cs`：對整個 `Fixtures/`（含 seed、valid、invalid）分別執行 `--format json` 與 `--ci`，斷言移除 `mode` 後逐位元組相同、結束碼相同；另外比對 text 模式每筆錯誤的「代碼、欄位、行號」與 JSON 相同（SC-003、research R8）
+- [X] T049 [US3] 在 `IT/CliProcessTests.cs` 加上 US3 案例：`--ci` 時 stdout 只有一份可解析的 JSON、沒有 ANSI 色碼；`--verbose --ci` 的日誌只出現在 stderr；有錯誤時結束碼 10；`validate`（沒有路徑）時 stderr 有 `SH-E190`、stdout 空白、結束碼 64
 
 ### Implementation for User Story 3
 
-- [ ] T050 [US3] 實作 `src/SkillHub.Cli/JsonReportWriter.cs`（System.Text.Json、camelCase、`JavaScriptEncoder.UnsafeRelaxedJsonEscaping` 以保留中文、`tool.version` 取組件版本）；讓 T047 通過
-- [ ] T051 [US3] 在 `src/SkillHub.Cli/Program.cs` 依 `--ci`／`--format` 選擇 writer，`mode` 設為 `ci` 或 `normal`；只有在 stdout 是終端機、沒有設定 `NO_COLOR`、且不是 `--ci` 時才輸出色彩；讓 T048、T049 通過
+- [X] T050 [US3] 實作 `src/SkillHub.Cli/JsonReportWriter.cs`（System.Text.Json、camelCase、`JavaScriptEncoder.UnsafeRelaxedJsonEscaping` 以保留中文、`tool.version` 取組件版本）；讓 T047 通過
+- [X] T051 [US3] 在 `src/SkillHub.Cli/Program.cs` 依 `--ci`／`--format` 選擇 writer，`mode` 設為 `ci` 或 `normal`；只有在 stdout 是終端機、沒有設定 `NO_COLOR`、且不是 `--ci` 時才輸出色彩；讓 T048、T049 通過
 
 **Checkpoint**: 三個 User Story 都能獨立運作
 

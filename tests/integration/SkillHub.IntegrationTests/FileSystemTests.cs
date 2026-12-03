@@ -8,36 +8,14 @@ public class FileSystemTests
 {
     private sealed record Issue(string Code, string Field, int Line);
 
-    /// <summary>以文字模式執行，解析每一行 ERROR 的錯誤碼、欄位、行號。</summary>
+    /// <summary>以文字模式執行，取出每一行 ERROR 的錯誤碼、欄位、行號。</summary>
     private static (int ExitCode, List<Issue> Errors, string Stdout) Validate(string workingDirectory, string path)
     {
         var run = CliRunner.RunIn(workingDirectory, "validate", path);
-        var errors = new List<Issue>();
-        foreach (var raw in run.Stdout.Split('\n'))
-        {
-            var line = raw.TrimEnd('\r').Trim();
-            if (!line.StartsWith("ERROR ", StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            // ERROR <code> <field> (第 N 行): ... 或 ERROR <code> <field>: ...
-            var rest = line["ERROR ".Length..];
-            var code = rest[..rest.IndexOf(' ')];
-            rest = rest[(code.Length + 1)..];
-            var colon = rest.IndexOf(": ", StringComparison.Ordinal);
-            var head = rest[..colon];
-            var lineNo = 0;
-            var paren = head.LastIndexOf(" (第 ", StringComparison.Ordinal);
-            if (paren >= 0)
-            {
-                lineNo = int.Parse(head[(paren + 4)..head.IndexOf(" 行)", StringComparison.Ordinal)]);
-                head = head[..paren];
-            }
-
-            errors.Add(new Issue(code, head, lineNo));
-        }
-
+        var errors = TextOutputParser.Parse(run.Stdout)
+            .Where(i => i.Severity == "error")
+            .Select(i => new Issue(i.Code, i.Field, i.Line))
+            .ToList();
         return (run.ExitCode, errors, run.Stdout);
     }
 
