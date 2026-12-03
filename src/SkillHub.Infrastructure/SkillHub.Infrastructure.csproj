@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\SkillHub.Application\SkillHub.Application.csproj" />
+    <ProjectReference Include="..\SkillHub.Domain\SkillHub.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="YamlDotNet" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SkillHub.UnitTests" />
+  </ItemGroup>
+</Project>

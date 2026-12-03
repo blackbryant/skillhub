@@ -32,9 +32,9 @@ description: "Task list for 001-skill-format（統一 Skill 格式與格式驗�
 
 **Purpose**: 建立解決方案與建置設定
 
-- [ ] T001 在 repo 根目錄建立 `global.json`，SDK `8.0.400`、`rollForward: latestFeature`（research R13）
-- [ ] T002 [P] 建立 `Directory.Build.props`（`TargetFramework=net8.0`、`Nullable=enable`、`ImplicitUsings=enable`、`TreatWarningsAsErrors=true`、`LangVersion=12`），以及 `Directory.Packages.props`，集中列出 research R12 的套件版本：YamlDotNet 18.1.0、Serilog 4.4.1、Serilog.Sinks.Console 6.1.1、xunit 2.9.3、xunit.runner.visualstudio 4.0.1、Microsoft.NET.Test.Sdk 18.12.0、coverlet.collector 10.1.1
-- [ ] T003 建立 `SkillHub.sln` 與 6 個專案，設定專案參考：`src/SkillHub.Domain`（無參考）、`src/SkillHub.Application`（→ Domain）、`src/SkillHub.Infrastructure`（→ Application、Domain；YamlDotNet）、`src/SkillHub.Cli`（→ Application、Infrastructure；Serilog；`AssemblyName=skillhub`、`OutputType=Exe`）、`tests/unit/SkillHub.UnitTests`（→ 4 個 src 專案）、`tests/integration/SkillHub.IntegrationTests`（→ Cli；Fixtures 設為 `CopyToOutputDirectory=PreserveNewest`）。執行 `dotnet restore` 與 `dotnet build`，確認全部套件都能在 net8.0 上還原；若有版本不支援 net8.0，改用支援的最新版本並回寫 `specs/001-skill-format/research.md` R12 表格
+- [X] T001 在 repo 根目錄建立 `global.json`，SDK `8.0.400`、`rollForward: latestFeature`（research R13）
+- [X] T002 [P] 建立 `Directory.Build.props`（`TargetFramework=net8.0`、`Nullable=enable`、`ImplicitUsings=enable`、`TreatWarningsAsErrors=true`、`LangVersion=12`），以及 `Directory.Packages.props`，集中列出 research R12 的套件版本：YamlDotNet 18.1.0、Serilog 4.4.1、Serilog.Sinks.Console 6.1.1、xunit 2.9.3、xunit.runner.visualstudio 4.0.1、Microsoft.NET.Test.Sdk 18.12.0、coverlet.collector 10.1.1
+- [X] T003 建立 `SkillHub.sln` 與 6 個專案，設定專案參考：`src/SkillHub.Domain`（無參考）、`src/SkillHub.Application`（→ Domain）、`src/SkillHub.Infrastructure`（→ Application、Domain；YamlDotNet）、`src/SkillHub.Cli`（→ Application、Infrastructure；Serilog；`AssemblyName=skillhub`、`OutputType=Exe`）、`tests/unit/SkillHub.UnitTests`（→ 4 個 src 專案）、`tests/integration/SkillHub.IntegrationTests`（→ Cli；Fixtures 設為 `CopyToOutputDirectory=PreserveNewest`）。執行 `dotnet restore` 與 `dotnet build`，確認全部套件都能在 net8.0 上還原；若有版本不支援 net8.0，改用支援的最新版本並回寫 `specs/001-skill-format/research.md` R12 表格
 
 ---
 
