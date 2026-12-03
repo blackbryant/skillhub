@@ -74,22 +74,22 @@ description: "Task list for 001-skill-format（統一 Skill 格式與格式驗�
 
 ### Tests for User Story 1 ⚠️ 先寫、先確認失敗
 
-- [ ] T016 [P] [US1] 建立種子樣本 `IT/Fixtures/seed/pr-check/SKILL.md`（含 `scripts: [scripts/check.ps1]` 與該檔案）、`IT/Fixtures/seed/gherkin-to-tests/SKILL.md`、`IT/Fixtures/seed/log-redact/SKILL.md`；三份的 `owner` 都用 `@example-org/...` 假值，指令內容只放格式測試用的簡短文字
-- [ ] T017 [P] [US1] 建立合法變化樣本 `IT/Fixtures/valid/claude-gemini-only/SKILL.md`（`targets: [claude, gemini]`，US1 情境 2）與 `IT/Fixtures/valid/with-scripts/SKILL.md` + `scripts/a.ps1`、`scripts/sub/b.sh`（US1 情境 3）
-- [ ] T018 [P] [US1] 撰寫 `UT/Domain/SkillFormatRulesValidTests.cs`：齊全的必填欄位產生 `SkillMetadata`，且 `Name`、`Version`、`Description`、`Owner`、`Targets`、`MinCli`、`Scripts` 都正確；只宣告 claude、gemini 時 `Targets` 只有這兩個；空的 `scripts: []` 視為沒有腳本且通過；接受 `1.3.0-beta.1` 與 `1.2.0+build.1`
-- [ ] T019 [P] [US1] 撰寫 `UT/Application/ValidateSkillsUseCaseTests.cs`：用假的 `ISkillLocator`／`ISkillDocumentReader`／`ISkillFileSystem`，驗證多份 Skill 時每份各一筆結果、`Results` 依 `Path` 序數排序、全部通過時 `ValidationReport.Passed=true`
-- [ ] T020 [P] [US1] 撰寫 `UT/Cli/TextReportWriterPassTests.cs`：通過時輸出 `PASS  <path>`、`name=… version=… owner=… targets=…`、`scripts:` 清單，以及摘要行「驗證 N 份 Skill：…」（contracts/cli-validate.md 文字輸出）
-- [ ] T021 [US1] 撰寫 `IT/CliProcessTests.cs` 的 US1 案例：以子程序執行 `skillhub validate Fixtures/seed`，斷言 3 份都 `PASS`、結束碼 0；分別驗證 `Fixtures/valid/claude-gemini-only` 與 `Fixtures/valid/with-scripts`，斷言支援清單和腳本清單正確
+- [X] T016 [P] [US1] 建立種子樣本 `IT/Fixtures/seed/pr-check/SKILL.md`（含 `scripts: [scripts/check.ps1]` 與該檔案）、`IT/Fixtures/seed/gherkin-to-tests/SKILL.md`、`IT/Fixtures/seed/log-redact/SKILL.md`；三份的 `owner` 都用 `@example-org/...` 假值，指令內容只放格式測試用的簡短文字
+- [X] T017 [P] [US1] 建立合法變化樣本 `IT/Fixtures/valid/claude-gemini-only/SKILL.md`（`targets: [claude, gemini]`，US1 情境 2）與 `IT/Fixtures/valid/with-scripts/SKILL.md` + `scripts/a.ps1`、`scripts/sub/b.sh`（US1 情境 3）
+- [X] T018 [P] [US1] 撰寫 `UT/Domain/SkillFormatRulesValidTests.cs`：齊全的必填欄位產生 `SkillMetadata`，且 `Name`、`Version`、`Description`、`Owner`、`Targets`、`MinCli`、`Scripts` 都正確；只宣告 claude、gemini 時 `Targets` 只有這兩個；空的 `scripts: []` 視為沒有腳本且通過；接受 `1.3.0-beta.1` 與 `1.2.0+build.1`
+- [X] T019 [P] [US1] 撰寫 `UT/Application/ValidateSkillsUseCaseTests.cs`：用假的 `ISkillLocator`／`ISkillDocumentReader`／`ISkillFileSystem`，驗證多份 Skill 時每份各一筆結果、`Results` 依 `Path` 序數排序、全部通過時 `ValidationReport.Passed=true`
+- [X] T020 [P] [US1] 撰寫 `UT/Cli/TextReportWriterPassTests.cs`：通過時輸出 `PASS  <path>`、`name=… version=… owner=… targets=…`、`scripts:` 清單，以及摘要行「驗證 N 份 Skill：…」（contracts/cli-validate.md 文字輸出）
+- [X] T021 [US1] 撰寫 `IT/CliProcessTests.cs` 的 US1 案例：以子程序執行 `skillhub validate Fixtures/seed`，斷言 3 份都 `PASS`、結束碼 0；分別驗證 `Fixtures/valid/claude-gemini-only` 與 `Fixtures/valid/with-scripts`，斷言支援清單和腳本清單正確
 
 ### Implementation for User Story 1
 
-- [ ] T022 [P] [US1] 在 `src/SkillHub.Domain/Rules/FieldPatterns.cs` 實作 Regex（research R6）：name `^[a-z0-9]+(-[a-z0-9]+)*$` 且長度 1–64；version 使用 semver.org 官方 SemVer 2.0.0 regex；owner `^@[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9][A-Za-z0-9._-]{0,99}$`；min_cli `^(0|[1-9]\d*)\.(0|[1-9]\d*)(\.(0|[1-9]\d*))?$`；全部使用 `RegexOptions.CultureInvariant`，並設定逾時
-- [ ] T023 [US1] 在 `src/SkillHub.Domain/Rules/SkillFormatRules.cs` 實作 `Validate(SkillDocument, SkillSource, ISkillFileSystem)` 的正常路徑：讀出 7 個欄位、套用 T022 的格式、`targets` 轉成 `CliTarget`、`scripts` 將 `\` 正規化為 `/`，全部合法時回傳含 `SkillMetadata` 的通過結果；讓 T018 通過
-- [ ] T024 [P] [US1] 實作 `src/SkillHub.Infrastructure/PhysicalSkillFileSystem.cs` 的 `FileExists`、`DirectoryExists`（只呼叫中繼資料 API；符號連結解析在 US2 的 T043 加上）
-- [ ] T025 [P] [US1] 實作 `src/SkillHub.Infrastructure/FileSystemSkillLocator.cs`：路徑是檔案就回傳一筆；是資料夾就遞迴找檔名剛好是 `SKILL.md` 的檔案（序數比較），略過 `.git`、`bin`、`obj`、`node_modules`，不跟隨資料夾符號連結（contracts/cli-validate.md 路徑規則 1–2）
-- [ ] T026 [US1] 實作 `src/SkillHub.Application/ValidateSkillsUseCase.cs` 與 `ValidationReport.cs`：locate → read → rules → 彙整，`Results` 依 `Path` 序數排序；讓 T019 通過
-- [ ] T027 [US1] 實作 `src/SkillHub.Cli/TextReportWriter.cs` 的通過輸出與摘要行，以及顯示路徑規則（相對於工作目錄、分隔符號 `/`；不在工作目錄下時輸出完整路徑）；讓 T020 通過
-- [ ] T028 [US1] 在 `src/SkillHub.Cli/Program.cs` 組裝 Infrastructure 實作與 `ValidateSkillsUseCase`，`validate` 依 `ValidationReport.Passed` 回傳 0 或 10；讓 T021 通過
+- [X] T022 [P] [US1] 在 `src/SkillHub.Domain/Rules/FieldPatterns.cs` 實作 Regex（research R6）：name `^[a-z0-9]+(-[a-z0-9]+)*$` 且長度 1–64；version 使用 semver.org 官方 SemVer 2.0.0 regex；owner `^@[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9][A-Za-z0-9._-]{0,99}$`；min_cli `^(0|[1-9]\d*)\.(0|[1-9]\d*)(\.(0|[1-9]\d*))?$`；全部使用 `RegexOptions.CultureInvariant`，並設定逾時
+- [X] T023 [US1] 在 `src/SkillHub.Domain/Rules/SkillFormatRules.cs` 實作 `Validate(SkillDocument, SkillSource, ISkillFileSystem)` 的正常路徑：讀出 7 個欄位、套用 T022 的格式、`targets` 轉成 `CliTarget`、`scripts` 將 `\` 正規化為 `/`，全部合法時回傳含 `SkillMetadata` 的通過結果；讓 T018 通過
+- [X] T024 [P] [US1] 實作 `src/SkillHub.Infrastructure/PhysicalSkillFileSystem.cs` 的 `FileExists`、`DirectoryExists`（只呼叫中繼資料 API；符號連結解析在 US2 的 T043 加上）
+- [X] T025 [P] [US1] 實作 `src/SkillHub.Infrastructure/FileSystemSkillLocator.cs`：路徑是檔案就回傳一筆；是資料夾就遞迴找檔名剛好是 `SKILL.md` 的檔案（序數比較），略過 `.git`、`bin`、`obj`、`node_modules`，不跟隨資料夾符號連結（contracts/cli-validate.md 路徑規則 1–2）
+- [X] T026 [US1] 實作 `src/SkillHub.Application/ValidateSkillsUseCase.cs` 與 `ValidationReport.cs`：locate → read → rules → 彙整，`Results` 依 `Path` 序數排序；讓 T019 通過
+- [X] T027 [US1] 實作 `src/SkillHub.Cli/TextReportWriter.cs` 的通過輸出與摘要行，以及顯示路徑規則（相對於工作目錄、分隔符號 `/`；不在工作目錄下時輸出完整路徑）；讓 T020 通過
+- [X] T028 [US1] 在 `src/SkillHub.Cli/Program.cs` 組裝 Infrastructure 實作與 `ValidateSkillsUseCase`，`validate` 依 `ValidationReport.Passed` 回傳 0 或 10；讓 T021 通過
 
 **Checkpoint**: US1 可以單獨展示：種子樣本全部通過（SC-001）
 

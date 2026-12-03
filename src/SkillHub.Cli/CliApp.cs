@@ -1,6 +1,8 @@
 using System.Reflection;
 using Serilog;
+using SkillHub.Application;
 using SkillHub.Domain;
+using SkillHub.Infrastructure;
 
 namespace SkillHub.Cli;
 
@@ -12,7 +14,7 @@ public static class CliApp
         ?? typeof(CliApp).Assembly.GetName().Version?.ToString(3)
         ?? "0.0.0";
 
-    public static async Task<int> RunAsync(string[] args, TextWriter stdout, TextWriter stderr, ILogger? logger = null, CancellationToken cancellationToken = default)
+    public static async Task<int> RunAsync(string[] args, TextWriter stdout, TextWriter stderr, ILogger? logger = null, bool stdoutIsTerminal = false, CancellationToken cancellationToken = default)
     {
         var parsed = CommandLineParser.Parse(args);
         if (parsed.Options is null)
@@ -36,7 +38,7 @@ public static class CliApp
                     await stdout.WriteLineAsync($"skillhub {ToolVersion}").ConfigureAwait(false);
                     return ExitCodes.Passed;
                 default:
-                    return await ValidateAsync(options, stdout, logger, cancellationToken).ConfigureAwait(false);
+                    return await ValidateAsync(options, stdout, logger, stdoutIsTerminal, cancellationToken).ConfigureAwait(false);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -51,8 +53,32 @@ public static class CliApp
         }
     }
 
-    private static Task<int> ValidateAsync(CliOptions options, TextWriter stdout, ILogger logger, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+    private static async Task<int> ValidateAsync(CliOptions options, TextWriter stdout, ILogger logger, bool stdoutIsTerminal, CancellationToken cancellationToken)
+    {
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        var fileSystem = new PhysicalSkillFileSystem();
+        var useCase = new ValidateSkillsUseCase(new FileSystemSkillLocator(), new FileSkillDocumentReader(), fileSystem);
+
+        logger.Debug("開始驗證 {Path}", options.Path);
+        var report = await useCase.ExecuteAsync(options.Path!, cancellationToken).ConfigureAwait(false);
+        foreach (var result in report.Results)
+        {
+            logger.Debug("{Path} {Status} {Codes}", result.Path, result.Passed ? "PASS" : "FAIL", result.Errors.Select(e => e.Code).ToArray());
+        }
+
+        var workingDirectory = Directory.GetCurrentDirectory();
+        if (options.Format == OutputFormat.Json)
+        {
+            throw new NotImplementedException("JSON 輸出在 US3 實作");
+        }
+
+        var color = stdoutIsTerminal && !options.Ci && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("NO_COLOR"));
+        TextReportWriter.Write(report, stdout, workingDirectory, color);
+        await stdout.FlushAsync(cancellationToken).ConfigureAwait(false);
+
+        logger.Debug("驗證完成，{Count} 份，耗時 {ElapsedMs} ms", report.Results.Count, stopwatch.ElapsedMilliseconds);
+        return report.Passed ? ExitCodes.Passed : ExitCodes.ValidationFailed;
+    }
 
     /// <summary>Serilog 只輸出到 stderr；預設 Warning，--verbose 為 Debug（research R11）。</summary>
     public static ILogger CreateLogger(bool verbose, TextWriter stderr)

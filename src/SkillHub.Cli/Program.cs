@@ -14,6 +14,6 @@ internal static class Program
             cancellation.Cancel();
         };
 
-        return await CliApp.RunAsync(args, Console.Out, Console.Error, cancellationToken: cancellation.Token).ConfigureAwait(false);
+        return await CliApp.RunAsync(args, Console.Out, Console.Error, stdoutIsTerminal: !Console.IsOutputRedirected, cancellationToken: cancellation.Token).ConfigureAwait(false);
     }
 }
