@@ -14,7 +14,7 @@ F01 定義唯一的 Skill 來源格式（`SKILL.md` = YAML 描述資訊 + Markdo
 
 **Language/Version**: C# 12 / .NET 8 LTS（`global.json` 鎖定 SDK 8.0.400，`rollForward: latestFeature`）
 
-**Primary Dependencies**: YamlDotNet（YAML 解析、保留行號）；Serilog + Serilog.Sinks.Console（只在 Cli，輸出到 stderr）；System.Text.Json（內建）。版本與授權見 research R12。
+**Primary Dependencies**: YamlDotNet（YAML 解析、保留行號）；Serilog（只在 Cli，以自訂 `StderrSink` 輸出到 stderr）；System.Text.Json（內建）。版本與授權見 research R12。
 
 **Storage**: N/A（只讀取檔案，不寫入任何檔案）
 
@@ -83,11 +83,12 @@ src/
 │   │   ├── FieldPatterns.cs     # name / semver / owner / min_cli 的 Regex
 │   │   ├── ScriptPathRules.cs   # 腳本路徑的語法檢查（絕對、..、空字串）
 │   │   └── BodyRules.cs         # 指令內容是否空白（SH-E105），讀檔與欄位規則兩階段共用
+│   ├── Abstractions/
+│   │   └── ISkillFileSystem.cs  # 存在、是否資料夾、解析真實路徑（實作時從 Application 移到 Domain：SkillFormatRules 需要它，而 Domain 不能參考 Application）
 │   └── ErrorCodes.cs            # SH-E1xx / SH-W1xx 常數與預設訊息
 ├── SkillHub.Application/        # → Domain
 │   ├── Ports/
 │   │   ├── ISkillDocumentReader.cs  # 讀檔 + 切割 + 解析 → SkillDocument 或檔案層級錯誤
-│   │   ├── ISkillFileSystem.cs      # 存在、是否資料夾、解析真實路徑
 │   │   └── ISkillLocator.cs         # 檔案／資料夾 → SkillSource 清單
 │   ├── ValidateSkillsUseCase.cs     # 一般模式與 CI 模式共用的唯一入口
 │   └── ValidationReport.cs

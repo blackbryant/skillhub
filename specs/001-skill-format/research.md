@@ -93,7 +93,7 @@
 
 ## R11. 日誌（Constitution IV：Serilog）
 
-- **Decision**: 只有 `SkillHub.Cli` 引用 Serilog，輸出到 **stderr**。預設等級 Warning，`--verbose` 改成 Debug。stdout 只放驗證結果，確保 `--ci` 的 JSON 不會混進日誌。Domain 和 Application 不寫日誌。
+- **Decision**: 只有 `SkillHub.Cli` 引用 Serilog，透過自訂的 `StderrSink` 輸出到 **stderr**（不使用 Serilog.Sinks.Console，見 R12）。預設等級 Warning，`--verbose` 改成 Debug。stdout 只放驗證結果，確保 `--ci` 的 JSON 不會混進日誌。Domain 和 Application 不寫日誌。
 - **Rationale**: 符合 Constitution IV，同時不污染機器可讀輸出。日誌內容只有路徑與錯誤碼，不輸出 Skill 內文，避免把可能含機密的指令內容寫進 CI 日誌。
 
 ## R12. 套件清單（Constitution IV：引入前確認存在、維護中、授權非傳染性）
@@ -104,7 +104,7 @@
 | --- | --- | --- | --- | --- |
 | YamlDotNet | 解析描述資訊並保留行號 | 18.1.0（59 個版本） | MIT | 採用 |
 | Serilog | 結構化日誌 | 4.4.1（186 個版本） | Apache-2.0 | 採用（只在 Cli） |
-| Serilog.Sinks.Console | 日誌輸出到 stderr | 6.1.1 | Apache-2.0 | 採用（只在 Cli） |
+| Serilog.Sinks.Console | 日誌輸出到 stderr | 6.1.1 | Apache-2.0 | **實作時移除**：改用 Cli 內約 10 行的 `StderrSink`（`ILogEventSink`），直接寫到注入的 stderr，方便測試擷取，也少一個相依 |
 | xunit | 單元／整合測試 | 2.9.3 | Apache-2.0 | 採用 |
 | xunit.runner.visualstudio | 測試執行器 | 4.0.1 | Apache-2.0 | 採用 |
 | Microsoft.NET.Test.Sdk | 測試主機 | 18.12.0 | MIT | 採用 |

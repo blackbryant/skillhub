@@ -46,21 +46,21 @@ description: "Task list for 001-skill-format（統一 Skill 格式與格式驗�
 
 ### Tests for Foundational ⚠️ 先寫、先確認失敗
 
-- [ ] T004 [P] 撰寫架構相依測試 `UT/Architecture/LayerDependencyTests.cs`：用 `Assembly.GetReferencedAssemblies()` 斷言 Domain 不參考 Application／Infrastructure／Cli／YamlDotNet／Serilog；Application 不參考 Infrastructure／Cli／YamlDotNet；Infrastructure 不參考 Cli（Constitution IV）
-- [ ] T005 [P] 撰寫 `UT/Infrastructure/FrontmatterSplitterTests.cs`：第 1 行 `---`、結尾 `---` 的切割；LF 與 CRLF 行號相同；`FrontmatterStartLine=1`、`BodyStartLine=結尾行+1`；行尾空白的 `--- ` 視為分隔線（research R3）
-- [ ] T006 [P] 撰寫 `UT/Infrastructure/YamlFieldTreeReaderTests.cs`：scalar、flow sequence `[claude, codex]`、flow mapping `{ claude: "2.0" }`、block sequence 都能轉成 `FieldNode`；`Line` 為**檔案行號**（YAML 行號＋frontmatter 起始行）；mapping 保留原始鍵順序
-- [ ] T007 [P] 撰寫 `UT/Cli/CommandLineParserTests.cs`：`validate <path>`、`--format text|json`、`--ci`（覆蓋 `--format text`）、`--verbose`、`--help`、`--version`；沒有路徑、多個路徑、不認識的選項、`--format xml` 都回傳 `SH-E190`（contracts/cli-validate.md）
+- [X] T004 [P] 撰寫架構相依測試 `UT/Architecture/LayerDependencyTests.cs`：用 `Assembly.GetReferencedAssemblies()` 斷言 Domain 不參考 Application／Infrastructure／Cli／YamlDotNet／Serilog；Application 不參考 Infrastructure／Cli／YamlDotNet；Infrastructure 不參考 Cli（Constitution IV）
+- [X] T005 [P] 撰寫 `UT/Infrastructure/FrontmatterSplitterTests.cs`：第 1 行 `---`、結尾 `---` 的切割；LF 與 CRLF 行號相同；`FrontmatterStartLine=1`、`BodyStartLine=結尾行+1`；行尾空白的 `--- ` 視為分隔線（research R3）
+- [X] T006 [P] 撰寫 `UT/Infrastructure/YamlFieldTreeReaderTests.cs`：scalar、flow sequence `[claude, codex]`、flow mapping `{ claude: "2.0" }`、block sequence 都能轉成 `FieldNode`；`Line` 為**檔案行號**（YAML 行號＋frontmatter 起始行）；mapping 保留原始鍵順序
+- [X] T007 [P] 撰寫 `UT/Cli/CommandLineParserTests.cs`：`validate <path>`、`--format text|json`、`--ci`（覆蓋 `--format text`）、`--verbose`、`--help`、`--version`；沒有路徑、多個路徑、不認識的選項、`--format xml` 都回傳 `SH-E190`（contracts/cli-validate.md）
 
 ### Implementation for Foundational
 
-- [ ] T008 [P] 在 `src/SkillHub.Domain/Model/` 建立 `CliTarget`（Claude、Codex、Gemini；文字值固定小寫 `claude`、`codex`、`gemini`，區分大小寫）、`Severity`、`FieldNode`／`FieldEntry`／`FieldKind`、`SkillDocument`、`SkillMetadata`、`ValidationIssue`、`SkillValidationResult`（欄位依 data-model.md；`ValidationIssue.Suggestion` 不可為空字串；`SkillValidationResult.Passed == (Errors.Count == 0)`）
-- [ ] T009 [P] 在 `src/SkillHub.Domain/ErrorCodes.cs` 定義 contracts/error-codes.md 的全部代碼常數（SH-E101–E106、E110–E120、E190、E199、SH-W101–W103），以及檔案層級欄位標示常數 `（檔案）`、`（描述資訊）`、`（指令內容）`
-- [ ] T010 [P] 在 `src/SkillHub.Application/Ports/` 建立 `ISkillDocumentReader`（`Task<DocumentReadResult> ReadAsync(SkillSource, CancellationToken)`；YAML 合法時一定回傳 `SkillDocument`，即使指令內容空白；只有 `SH-E101`–`SH-E104` 時回傳 `ValidationIssue` 清單，`SH-E104` 時若指令內容空白再加上 `SH-E105`）、`ISkillFileSystem`（**只有**中繼資料方法：`FileExists`、`DirectoryExists`、`TryResolveRealPath`；不得有讀取內容或執行的方法，research R5）、`ISkillLocator`（`Task<IReadOnlyList<SkillSource>> LocateAsync(string path, CancellationToken)`），以及 `SkillSource`
-- [ ] T011 實作 `src/SkillHub.Infrastructure/FrontmatterSplitter.cs`，讓 T005 通過（先處理正常切割；錯誤情況在 US2 的 T038 加上）
-- [ ] T012 實作 `src/SkillHub.Infrastructure/YamlFieldTreeReader.cs`（YamlDotNet `RepresentationModel` → `FieldNode`），讓 T006 通過
-- [ ] T013 實作 `src/SkillHub.Infrastructure/FileSkillDocumentReader.cs` 的正常路徑：`File.ReadAllBytesAsync` → 去除 UTF-8 BOM → 解碼 → `FrontmatterSplitter` → `YamlFieldTreeReader`（編碼與檔案錯誤在 US2 的 T039 加上）
-- [ ] T014 實作 `src/SkillHub.Cli/CommandLineParser.cs` 與 `src/SkillHub.Cli/ExitCodes.cs`（0、10、64、70），讓 T007 通過
-- [ ] T015 實作 `src/SkillHub.Cli/Program.cs` 骨架：建立 Serilog logger 輸出到 **stderr**（預設 Warning，`--verbose` 改 Debug），參數錯誤時在 stderr 輸出 `SH-E190` 與用法並回傳 64，未處理的例外回傳 70 並輸出 `SH-E199`（不輸出 Skill 內容）；讓 T004 通過
+- [X] T008 [P] 在 `src/SkillHub.Domain/Model/` 建立 `CliTarget`（Claude、Codex、Gemini；文字值固定小寫 `claude`、`codex`、`gemini`，區分大小寫）、`Severity`、`FieldNode`／`FieldEntry`／`FieldKind`、`SkillDocument`、`SkillMetadata`、`ValidationIssue`、`SkillValidationResult`（欄位依 data-model.md；`ValidationIssue.Suggestion` 不可為空字串；`SkillValidationResult.Passed == (Errors.Count == 0)`）
+- [X] T009 [P] 在 `src/SkillHub.Domain/ErrorCodes.cs` 定義 contracts/error-codes.md 的全部代碼常數（SH-E101–E106、E110–E120、E190、E199、SH-W101–W103），以及檔案層級欄位標示常數 `（檔案）`、`（描述資訊）`、`（指令內容）`
+- [X] T010 [P] 在 `src/SkillHub.Application/Ports/` 建立 `ISkillDocumentReader`（`Task<DocumentReadResult> ReadAsync(SkillSource, CancellationToken)`；YAML 合法時一定回傳 `SkillDocument`，即使指令內容空白；只有 `SH-E101`–`SH-E104` 時回傳 `ValidationIssue` 清單，`SH-E104` 時若指令內容空白再加上 `SH-E105`）、`ISkillFileSystem`（實作時改放 `src/SkillHub.Domain/Abstractions/`，因為 Domain 的 `SkillFormatRules` 要用它；**只有**中繼資料方法：`FileExists`、`DirectoryExists`、`TryResolveRealPath`；不得有讀取內容或執行的方法，research R5）、`ISkillLocator`（`Task<IReadOnlyList<SkillSource>> LocateAsync(string path, CancellationToken)`），以及 `SkillSource`
+- [X] T011 實作 `src/SkillHub.Infrastructure/FrontmatterSplitter.cs`，讓 T005 通過（先處理正常切割；錯誤情況在 US2 的 T038 加上）
+- [X] T012 實作 `src/SkillHub.Infrastructure/YamlFieldTreeReader.cs`（YamlDotNet `RepresentationModel` → `FieldNode`），讓 T006 通過
+- [X] T013 實作 `src/SkillHub.Infrastructure/FileSkillDocumentReader.cs` 的正常路徑：`File.ReadAllBytesAsync` → 去除 UTF-8 BOM → 解碼 → `FrontmatterSplitter` → `YamlFieldTreeReader`（編碼與檔案錯誤在 US2 的 T039 加上）
+- [X] T014 實作 `src/SkillHub.Cli/CommandLineParser.cs` 與 `src/SkillHub.Cli/ExitCodes.cs`（0、10、64、70），讓 T007 通過
+- [X] T015 實作 `src/SkillHub.Cli/Program.cs` 骨架：建立 Serilog logger 輸出到 **stderr**（預設 Warning，`--verbose` 改 Debug），參數錯誤時在 stderr 輸出 `SH-E190` 與用法並回傳 64，未處理的例外回傳 70 並輸出 `SH-E199`（不輸出 Skill 內容）；讓 T004 通過
 
 **Checkpoint**: 建置成功、T004–T007 全部通過，可以開始 User Story
 
