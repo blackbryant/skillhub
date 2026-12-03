@@ -1,9 +1,14 @@
 using SkillHub.Application;
 using SkillHub.Application.Ports;
+using SkillHub.Domain;
+using SkillHub.Domain.Model;
 
 namespace SkillHub.Infrastructure;
 
-/// <summary>contracts/cli-validate.md 路徑規則：檔案直接驗證；資料夾遞迴找檔名剛好是 SKILL.md 的檔案。</summary>
+/// <summary>
+/// contracts/cli-validate.md 路徑規則：檔案直接驗證；資料夾遞迴找檔名剛好是 SKILL.md 的檔案，
+/// 略過 .git、bin、obj、node_modules，不跟隨資料夾符號連結。
+/// </summary>
 public sealed class FileSystemSkillLocator : ISkillLocator
 {
     public const string SkillFileName = "SKILL.md";
@@ -18,7 +23,22 @@ public sealed class FileSystemSkillLocator : ISkillLocator
             return Task.FromResult(new LocateResult([SkillSource.ForFile(full)]));
         }
 
-        return Task.Run(() => new LocateResult(FindSkills(full, cancellationToken)), cancellationToken);
+        if (!Directory.Exists(full))
+        {
+            return Task.FromResult(new LocateResult([], full,
+                new ValidationIssue(ErrorCodes.FileUnreadable, ErrorCodes.FileField, 0, "找不到這個檔案或資料夾", "確認路徑正確")));
+        }
+
+        return Task.Run(
+            () =>
+            {
+                var sources = FindSkills(full, cancellationToken);
+                return sources.Count > 0
+                    ? new LocateResult(sources)
+                    : new LocateResult([], full, new ValidationIssue(ErrorCodes.NoSkillFound, ErrorCodes.FileField, 0,
+                        "資料夾內找不到 SKILL.md", "確認 Skill 資料夾中的檔名是 SKILL.md（全大寫）"));
+            },
+            cancellationToken);
     }
 
     private static List<SkillSource> FindSkills(string root, CancellationToken cancellationToken)
@@ -42,7 +62,7 @@ public sealed class FileSystemSkillLocator : ISkillLocator
             foreach (var child in Directory.EnumerateDirectories(directory))
             {
                 var info = new DirectoryInfo(child);
-                if (SkippedDirectories.Contains(info.Name) || info.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                if (SkippedDirectories.Contains(info.Name) || info.LinkTarget is not null)
                 {
                     continue;
                 }

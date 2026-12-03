@@ -103,8 +103,8 @@ description: "Task list for 001-skill-format（統一 Skill 格式與格式驗�
 
 ### Tests for User Story 2 ⚠️ 先寫、先確認失敗
 
-- [ ] T029 [P] [US2] 撰寫 `UT/Domain/SkillFormatRulesRequiredAndTypeTests.cs`：缺少 `name`／`version`／`description`／`owner`／`targets` 或值為 null → `SH-E110`，欄位為該鍵、行號為開頭 `---` 的行號；`targets: claude`（純量）、`scripts: x`、`min_cli: [a]`、`name: [a]` → `SH-E120`；巢狀元素不是純量也回報 `SH-E120` 並帶元素路徑：`targets: [{claude: true}]` → 欄位 `targets[0]`、`scripts: [[a]]` → `scripts[0]`、`min_cli: { claude: ["2.0"] }` → `min_cli.claude`
-- [ ] T030 [P] [US2] 撰寫 `UT/Domain/SkillFormatRulesFieldTests.cs`，逐條覆蓋 spec Edge Cases：
+- [X] T029 [P] [US2] 撰寫 `UT/Domain/SkillFormatRulesRequiredAndTypeTests.cs`：缺少 `name`／`version`／`description`／`owner`／`targets` 或值為 null → `SH-E110`，欄位為該鍵、行號為開頭 `---` 的行號；`targets: claude`（純量）、`scripts: x`、`min_cli: [a]`、`name: [a]` → `SH-E120`；巢狀元素不是純量也回報 `SH-E120` 並帶元素路徑：`targets: [{claude: true}]` → 欄位 `targets[0]`、`scripts: [[a]]` → `scripts[0]`、`min_cli: { claude: ["2.0"] }` → `min_cli.claude`
+- [X] T030 [P] [US2] 撰寫 `UT/Domain/SkillFormatRulesFieldTests.cs`，逐條覆蓋 spec Edge Cases：
   - name「只能用小寫英數和連字號，長度 1 到 64 個字元，不能以連字號開頭或結尾，也不能有連續的連字號」→ `Foo`、`foo bar`、`foo_bar`、65 字元、`-foo`、`foo-`、`foo--bar` 都是 `SH-E111`
   - version「遵循語意化版本 2.0.0，可以有預發布標記和建置資訊，但不能有 `v` 前綴，也不能有前導零」→ `1.2`、`v1.2.0`、`01.2.0` 是 `SH-E112`，且建議含「主版號.次版號.修訂號」
   - description「1 到 200 個字元，以 Unicode 字元數計算；不能只有空白，也不能有換行」→ 只有空白、含 `\n`、201 個中文字是 `SH-E113`；200 個單一 code point 的 emoji（例如 `😀` U+1F600，UTF-16 中是 surrogate pair）通過、201 個失敗（以 code point 計，不使用 ZWJ 組合 emoji）
@@ -112,25 +112,25 @@ description: "Task list for 001-skill-format（統一 Skill 格式與格式驗�
   - targets「至少一個，可用的值是 claude、codex、gemini」→ `[]` 與 `[copilot]` 是 `SH-E115`，建議列出 claude、codex、gemini；`[claude, claude]` 是警告 `SH-W102` 且結果去除重複
   - min_cli「以 CLI 為鍵，只能使用『支援的 AI CLI』中已宣告的值。版本格式是『主版號.次版號』，或『主版號.次版號.修訂號』」→ 未宣告的鍵是 `SH-E116`；`2`、`""`、`v2.0` 是 `SH-E117`
   - 未知鍵 `tags` 是警告 `SH-W101`，結果仍為通過
-- [ ] T031 [P] [US2] 撰寫 `UT/Domain/ScriptPathRulesTests.cs`：空字串、`/abs.ps1`、`C:\x.ps1`、`\\server\share\x.ps1`、`../x.ps1`、`a/../../x.ps1` 是 `SH-E118`；`scripts\a.ps1` 與 `scripts/a.ps1` 視為相同，重複時是警告 `SH-W103`；斷言去除重複後的清單為 `["scripts/a.ps1"]`，並保留第一次出現的順序
-- [ ] T032 [P] [US2] 撰寫 `UT/Domain/SkillFormatRulesAggregationTests.cs`：同時有 3 個錯誤時一次回報 3 筆（US2 情境 4）；YAML 合法、缺少 `owner` 且指令內容空白 → 同時回報 `SH-E110` 與 `SH-E105`（QA analyze F2）；錯誤與警告各自依「行號 → 欄位（序數） → 錯誤碼」排序；每筆 `Message`、`Suggestion` 都不是空字串
-- [ ] T033 [P] [US2] 撰寫 `UT/Infrastructure/DocumentErrorTests.cs`：第 1 行不是 `---` 或沒有結尾 `---` → `SH-E103`、`（檔案）`、第 1 行；YAML 語法錯誤與重複鍵 → `SH-E104`、`（描述資訊）`、第一個無法讀取的行；YAML 錯誤且指令內容空白 → 同時回報 `SH-E104` 與 `SH-E105`；YAML 合法但指令內容空白 → reader 仍回傳 `SkillDocument`（不在讀檔階段中止）；頂層 `owner: @alice` 沒加引號 → 不是 `SH-E104`，而是讀成字串 `@alice`，行號不變；`owner: @org/team # 註解` 與行尾空白 → 值為 `@org/team`，註解與空白不包進值內（research R15）
-- [ ] T034 [P] [US2] 撰寫 `UT/Architecture/NoScriptExecutionTests.cs`：用反射斷言 `ISkillFileSystem` 沒有任何回傳 `Stream`、`string` 內容或 `Process` 的方法；Domain、Application、Infrastructure 組件不參考 `System.Diagnostics.Process`（FR-005「格式驗證 MUST NOT 執行腳本」）
-- [ ] T035 [P] [US2] 建立 `IT/Fixtures/invalid/` 錯誤範例，每一類一個資料夾：`missing-owner`、`personal-owner`、`bad-version`、`bad-name`、`unknown-target`、`three-errors`、`no-frontmatter`、`unclosed-frontmatter`、`broken-yaml`、`empty-body`、`empty-targets`、`min-cli-undeclared`、`script-outside`、`script-missing`、`script-is-directory`、`script-absolute`；編碼範例（UTF-16、Big5 位元組、UTF-8 BOM、0 byte）在測試中以程式產生，不放進 repo
-- [ ] T036 [US2] 撰寫 `IT/FileSystemTests.cs`：路徑不存在、0 byte 空檔 → `SH-E101`、`（檔案）`、行號 0；UTF-16 BOM 與 Big5 位元組 → `SH-E102`、行號 1；UTF-8 BOM → 通過；資料夾內沒有 `SKILL.md` → `SH-E106`；腳本經符號連結指到 Skill 資料夾外 → `SH-E118`（沒有建立符號連結的權限時 Skip 並寫明原因）；腳本指向資料夾 → `SH-E119`；逐一驗證 T035 的每個範例，斷言錯誤碼、欄位、行號
-- [ ] T037 [P] [US2] 撰寫 `UT/Cli/TextReportWriterFailTests.cs`：失敗時輸出 `FAIL  <path>`、每筆 `ERROR <code> <field> (第 N 行): <原因>` 與 `→ <建議>`，警告用 `WARN`；行號 0 時不顯示「第 0 行」
+- [X] T031 [P] [US2] 撰寫 `UT/Domain/ScriptPathRulesTests.cs`：空字串、`/abs.ps1`、`C:\x.ps1`、`\\server\share\x.ps1`、`../x.ps1`、`a/../../x.ps1` 是 `SH-E118`；`scripts\a.ps1` 與 `scripts/a.ps1` 視為相同，重複時是警告 `SH-W103`；斷言去除重複後的清單為 `["scripts/a.ps1"]`，並保留第一次出現的順序
+- [X] T032 [P] [US2] 撰寫 `UT/Domain/SkillFormatRulesAggregationTests.cs`：同時有 3 個錯誤時一次回報 3 筆（US2 情境 4）；YAML 合法、缺少 `owner` 且指令內容空白 → 同時回報 `SH-E110` 與 `SH-E105`（QA analyze F2）；錯誤與警告各自依「行號 → 欄位（序數） → 錯誤碼」排序；每筆 `Message`、`Suggestion` 都不是空字串
+- [X] T033 [P] [US2] 撰寫 `UT/Infrastructure/DocumentErrorTests.cs`：第 1 行不是 `---` 或沒有結尾 `---` → `SH-E103`、`（檔案）`、第 1 行；YAML 語法錯誤與重複鍵 → `SH-E104`、`（描述資訊）`、第一個無法讀取的行；YAML 錯誤且指令內容空白 → 同時回報 `SH-E104` 與 `SH-E105`；YAML 合法但指令內容空白 → reader 仍回傳 `SkillDocument`（不在讀檔階段中止）；頂層 `owner: @alice` 沒加引號 → 不是 `SH-E104`，而是讀成字串 `@alice`，行號不變；`owner: @org/team # 註解` 與行尾空白 → 值為 `@org/team`，註解與空白不包進值內（research R15）
+- [X] T034 [P] [US2] 撰寫 `UT/Architecture/NoScriptExecutionTests.cs`：用反射斷言 `ISkillFileSystem` 沒有任何回傳 `Stream`、`string` 內容或 `Process` 的方法；Domain、Application、Infrastructure 組件不參考 `System.Diagnostics.Process`（FR-005「格式驗證 MUST NOT 執行腳本」）
+- [X] T035 [P] [US2] 建立 `IT/Fixtures/invalid/` 錯誤範例，每一類一個資料夾：`missing-owner`、`personal-owner`、`bad-version`、`bad-name`、`unknown-target`、`three-errors`、`no-frontmatter`、`unclosed-frontmatter`、`broken-yaml`、`empty-body`、`empty-targets`、`min-cli-undeclared`、`script-outside`、`script-missing`、`script-is-directory`、`script-absolute`；編碼範例（UTF-16、Big5 位元組、UTF-8 BOM、0 byte）在測試中以程式產生，不放進 repo
+- [X] T036 [US2] 撰寫 `IT/FileSystemTests.cs`：路徑不存在、0 byte 空檔 → `SH-E101`、`（檔案）`、行號 0；UTF-16 BOM 與 Big5 位元組 → `SH-E102`、行號 1；UTF-8 BOM → 通過；資料夾內沒有 `SKILL.md` → `SH-E106`；腳本經符號連結指到 Skill 資料夾外 → `SH-E118`（沒有建立符號連結的權限時 Skip 並寫明原因）；腳本指向資料夾 → `SH-E119`；逐一驗證 T035 的每個範例，斷言錯誤碼、欄位、行號
+- [X] T037 [P] [US2] 撰寫 `UT/Cli/TextReportWriterFailTests.cs`：失敗時輸出 `FAIL  <path>`、每筆 `ERROR <code> <field> (第 N 行): <原因>` 與 `→ <建議>`，警告用 `WARN`；行號 0 時不顯示「第 0 行」
 
 ### Implementation for User Story 2
 
-- [ ] T038 [US2] 在 `src/SkillHub.Infrastructure/FrontmatterSplitter.cs` 與 `YamlFieldTreeReader.cs` 加上 `SH-E103`、`SH-E104`（含重複鍵；此時若指令內容空白，用 Domain 的 `BodyRules` 一併回報 `SH-E105`），以及頂層 `<key>: @...` 自動加單引號的前處理（research R15：先去掉行尾空白與以空白開頭的 `#` 註解，再加引號；同一行修改、行號不變）；讓 T033 通過
-- [ ] T039 [US2] 在 `src/SkillHub.Infrastructure/FileSkillDocumentReader.cs` 加上 `SH-E101`（不存在、無法讀取、0 byte，行號 0）與 `SH-E102`（UTF-16/UTF-32 BOM、`UTF8Encoding(false, throwOnInvalidBytes: true)` 解碼失敗，行號 1）；UTF-8 BOM 照常處理（research R4）
-- [ ] T040 [US2] 在 `src/SkillHub.Domain/Rules/SkillFormatRules.cs` 加上必填（`SH-E110`）與型別（`SH-E120`）檢查；讓 T029 通過
-- [ ] T041 [US2] 在 `src/SkillHub.Domain/Rules/SkillFormatRules.cs` 加上 `SH-E111`–`SH-E117`、`SH-W101`、`SH-W102` 的檢查與 contracts/error-codes.md 的訊息、建議；`@<帳號>` 沒有 `/` 時使用個人帳號專屬訊息；讓 T030 通過
-- [ ] T042 [P] [US2] 在 `src/SkillHub.Domain/Rules/ScriptPathRules.cs` 實作路徑語法檢查（空字串、絕對路徑、`..`、`\` 正規化、重複偵測）；讓 T031 通過
-- [ ] T043 [US2] 在 `src/SkillHub.Infrastructure/PhysicalSkillFileSystem.cs` 實作 `TryResolveRealPath`：`Path.GetFullPath` 後逐段用 `FileSystemInfo.ResolveLinkTarget(returnFinalTarget: true)` 解析；Windows／macOS 不分大小寫比較，Linux 分大小寫（research R5）
-- [ ] T044 [US2] 在 `src/SkillHub.Domain/Rules/SkillFormatRules.cs` 串接 `ScriptPathRules` 與 `ISkillFileSystem`，產生 `SH-E118`（解析後在 Skill 資料夾外）、`SH-E119`（不存在或是資料夾）、`SH-W103`；在同一輪用 `BodyRules` 檢查指令內容空白（`SH-E105`、`（指令內容）`、結尾 `---` 的下一行），並將所有欄位規則改為「全部跑完、最後排序」；`Scripts` 去除重複後保留第一次出現的順序；讓 T032、T034 通過
-- [ ] T045 [US2] 在 `src/SkillHub.Infrastructure/FileSystemSkillLocator.cs` 與 `ValidateSkillsUseCase.cs` 處理路徑不存在（`SH-E101`）和資料夾內沒有 `SKILL.md`（`SH-E106`）；讓 T036 通過
-- [ ] T046 [US2] 在 `src/SkillHub.Cli/TextReportWriter.cs` 加上失敗、錯誤、警告的輸出格式；讓 T037 通過
+- [X] T038 [US2] 在 `src/SkillHub.Infrastructure/FrontmatterSplitter.cs` 與 `YamlFieldTreeReader.cs` 加上 `SH-E103`、`SH-E104`（含重複鍵；此時若指令內容空白，用 Domain 的 `BodyRules` 一併回報 `SH-E105`），以及頂層 `<key>: @...` 自動加單引號的前處理（research R15：先去掉行尾空白與以空白開頭的 `#` 註解，再加引號；同一行修改、行號不變）；讓 T033 通過
+- [X] T039 [US2] 在 `src/SkillHub.Infrastructure/FileSkillDocumentReader.cs` 加上 `SH-E101`（不存在、無法讀取、0 byte，行號 0）與 `SH-E102`（UTF-16/UTF-32 BOM、`UTF8Encoding(false, throwOnInvalidBytes: true)` 解碼失敗，行號 1）；UTF-8 BOM 照常處理（research R4）
+- [X] T040 [US2] 在 `src/SkillHub.Domain/Rules/SkillFormatRules.cs` 加上必填（`SH-E110`）與型別（`SH-E120`）檢查；讓 T029 通過
+- [X] T041 [US2] 在 `src/SkillHub.Domain/Rules/SkillFormatRules.cs` 加上 `SH-E111`–`SH-E117`、`SH-W101`、`SH-W102` 的檢查與 contracts/error-codes.md 的訊息、建議；`@<帳號>` 沒有 `/` 時使用個人帳號專屬訊息；讓 T030 通過
+- [X] T042 [P] [US2] 在 `src/SkillHub.Domain/Rules/ScriptPathRules.cs` 實作路徑語法檢查（空字串、絕對路徑、`..`、`\` 正規化、重複偵測）；讓 T031 通過
+- [X] T043 [US2] 在 `src/SkillHub.Infrastructure/PhysicalSkillFileSystem.cs` 實作 `TryResolveRealPath`：`Path.GetFullPath` 後逐段用 `FileSystemInfo.ResolveLinkTarget(returnFinalTarget: true)` 解析；Windows／macOS 不分大小寫比較，Linux 分大小寫（research R5）
+- [X] T044 [US2] 在 `src/SkillHub.Domain/Rules/SkillFormatRules.cs` 串接 `ScriptPathRules` 與 `ISkillFileSystem`，產生 `SH-E118`（解析後在 Skill 資料夾外）、`SH-E119`（不存在或是資料夾）、`SH-W103`；在同一輪用 `BodyRules` 檢查指令內容空白（`SH-E105`、`（指令內容）`、結尾 `---` 的下一行），並將所有欄位規則改為「全部跑完、最後排序」；`Scripts` 去除重複後保留第一次出現的順序；讓 T032、T034 通過
+- [X] T045 [US2] 在 `src/SkillHub.Infrastructure/FileSystemSkillLocator.cs` 與 `ValidateSkillsUseCase.cs` 處理路徑不存在（`SH-E101`）和資料夾內沒有 `SKILL.md`（`SH-E106`）；讓 T036 通過
+- [X] T046 [US2] 在 `src/SkillHub.Cli/TextReportWriter.cs` 加上失敗、錯誤、警告的輸出格式；讓 T037 通過
 
 **Checkpoint**: US1、US2 都能獨立運作；`invalid/three-errors` 一次列出 3 筆錯誤
 

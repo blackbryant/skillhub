@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using SkillHub.Domain.Model;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
@@ -14,16 +15,24 @@ public sealed record YamlReadResult(FieldNode? Root, YamlReadError? Error);
 /// </summary>
 public static class YamlFieldTreeReader
 {
+    private static readonly Regex TopLevelAtValue = new(
+        @"^(?<key>[A-Za-z0-9_-]+):(?<space>[ \t]+)(?<value>@.*)$",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
+
+    private static readonly Regex CommentStart = new(@"[ \t]#",RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
     public static YamlReadResult Read(string yaml, int frontmatterStartLine)
     {
         var stream = new YamlStream();
         try
         {
-            stream.Load(new StringReader(yaml));
+            stream.Load(new StringReader(QuoteTopLevelAtValues(yaml)));
         }
         catch (YamlException ex)
         {
-            return new YamlReadResult(null, new YamlReadError(ToFileLine(ex.Start.Line, frontmatterStartLine), ex.Message));
+            var message = ex.InnerException is ArgumentException ? "同一個鍵出現兩次" : ex.Message;
+            return new YamlReadResult(null, new YamlReadError(ToFileLine(ex.Start.Line, frontmatterStartLine), message));
         }
 
         if (stream.Documents.Count == 0)
@@ -43,6 +52,37 @@ public static class YamlFieldTreeReader
         }
 
         return new YamlReadResult(Convert(root, frontmatterStartLine), null);
+    }
+
+    /// <summary>
+    /// research R15：頂層 <c>key: @...</c> 沒加引號時，在同一行改成單引號字串（行號不變）。
+    /// 先去掉行尾空白與「空白＋#」開始的註解，註解保留在引號外（QA analyze F3）。
+    /// </summary>
+    internal static string QuoteTopLevelAtValues(string yaml)
+    {
+        var lines = yaml.Split('\n');
+        for (var i = 0; i < lines.Length; i++)
+        {
+            var match = TopLevelAtValue.Match(lines[i]);
+            if (!match.Success)
+            {
+                continue;
+            }
+
+            var value = match.Groups["value"].Value;
+            var comment = "";
+            var commentMatch = CommentStart.Match(value);
+            if (commentMatch.Success)
+            {
+                comment = value[commentMatch.Index..];
+                value = value[..commentMatch.Index];
+            }
+
+            value = value.TrimEnd();
+            lines[i] = $"{match.Groups["key"].Value}:{match.Groups["space"].Value}'{value.Replace("'", "''")}'{comment}";
+        }
+
+        return string.Join('\n', lines);
     }
 
     private static int ToFileLine(long yamlLine, int frontmatterStartLine) => (int)yamlLine + frontmatterStartLine;
