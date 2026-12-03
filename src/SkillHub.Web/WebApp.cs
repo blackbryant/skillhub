@@ -4,6 +4,7 @@ using Serilog;
 using Serilog.Events;
 using SkillHub.Application;
 using SkillHub.Application.Ports;
+using SkillHub.Application.Web;
 using SkillHub.Domain.Abstractions;
 using SkillHub.Infrastructure;
 using SkillHub.Infrastructure.Logging;
@@ -57,6 +58,7 @@ internal static class WebApp
         builder.Services.AddSingleton<ISkillLocator, FileSystemSkillLocator>();
         builder.Services.AddSingleton<ISkillDocumentReader, FileSkillDocumentReader>();
         builder.Services.AddSingleton<SkillValidator>();
+        builder.Services.AddSingleton<BrowseCatalogUseCase>();
 
         var app = builder.Build();
 
@@ -77,6 +79,8 @@ internal static class WebApp
         app.UseStaticFiles();
 
         app.MapHealth();
+        app.MapCatalog();
+        app.MapDocs();
         app.MapFallback("/api/{**rest}", () => ApiErrors.UnknownApi());
         app.MapFallbackToFile("index.html");
         return app;

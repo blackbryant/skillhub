@@ -83,21 +83,21 @@ description: "Task list for 006-web-ui（SkillHub 網頁畫面：Skill 目錄與
 
 ### Tests for User Story 1
 
-- [ ] T023 [P] [US1] 撰寫 `UT/Domain/SkillDisplayReaderTests.cs`：完整文件讀出全部欄位與 `NameLine`；`name` 是清單或對應時為 null；`targets` 只留合法且不重複的值；文件為 null 時全部 null／空清單；讀出的值不影響驗證結果
-- [ ] T024 [P] [US1] 撰寫 `UT/Domain/CatalogRulesTests.cs`：兩筆同名 → 兩筆各一個 SH-W105，訊息含另一筆的相對路徑、行號為 `NameLine`；三筆同名時訊息列出另外兩筆；名稱大小寫不同不算重複；名稱為 null 不參與比對
-- [ ] T025 [P] [US1] 撰寫 `UT/Application/BrowseCatalogUseCaseTests.cs`（用 `FakeFileSystem` 與假 locator）：資料夾不存在 → `SkillsRootExists=false`；locator 回報 SH-E106 → 空清單；依 `RelativePath` 序數排序、分隔符號為 `/`；SKILL.md 解析後在資料夾外者被排除；SH-W105 加進結果但 `Passed` 不變；失敗的 Skill 錯誤數正確
-- [ ] T026 [P] [US1] 建立 `WIT/Fixtures/duplicate-names/`（`team-a/pr-check/SKILL.md`、`team-b/pr-check/SKILL.md`，皆合法）並撰寫 `WIT/CatalogApiTests.cs`：`FX/seed` → 3 筆皆 `passed`；種子＋`missing-owner` → 4 筆、1 筆失敗 `errorCount=1`；空資料夾 → `skills=[]`；不存在 → `skillsRootExists=false`；重複名稱 → 兩筆 `warningCount=1`、`hasDuplicateName=true`（其他筆為 false）；讀不到名稱的 Skill（`FX/invalid/broken-yaml`）→ `display.name=null`；請求之間修改檔案後回應反映最新內容；含 `.git`、`node_modules` 的子資料夾被略過；掃描服務丟出例外時回 500 `SH-E299`，回應不含例外類型、訊息或堆疊（由 T011 移來）；回應欄位與 contracts/web-api.md 一致
-- [ ] T027 [P] [US1] 撰寫 `WIT/DocsApiTests.cs`：`GET /api/docs/skill-format` 的 `markdown` 與 `specs/001-skill-format/contracts/skill-format.md` 內容相同
-- [ ] T028 [P] [US1] 撰寫 `WC/src/catalog/filterSkills.test.ts`：關鍵字不分大小寫比對名稱、說明、路徑；名稱為 null 時比對路徑；CLI 篩選（全部／claude／codex／gemini）；狀態篩選（全部／通過／失敗，失敗含讀不到名稱的 Skill）；三個條件取交集
-- [ ] T029 [P] [US1] 撰寫 `WC/src/catalog/CatalogPage.test.tsx`（mock `client`）：卡片顯示 contracts/ui-pages.md 目錄表格的每個欄位；讀不到的欄位顯示「—」、標題改用路徑；「通過」／「失敗・N 個錯誤」；`hasDuplicateName` 為 true 才顯示「名稱重複」標籤（只有其他警告時不顯示）；狀態「載入中…」「Skill 資料夾不存在」「目前沒有 Skill」（含格式說明連結）「找不到符合條件的 Skill」＋「清除條件」可清空條件；連線失敗；卡片連結有 `encodeURIComponent`；「共 N 個 Skill」／「顯示 M / N 個 Skill」
-- [ ] T030 [P] [US1] 撰寫 `WC/src/docs/FormatDocPage.test.tsx`：載入後以 `SafeMarkdown` 顯示；文件中的相對連結（`./cli-validate.md`）以純文字顯示、不是 `<a>`；連線失敗時顯示 `ConnectionError`
+- [X] T023 [P] [US1] 撰寫 `UT/Domain/SkillDisplayReaderTests.cs`：完整文件讀出全部欄位與 `NameLine`；`name` 是清單或對應時為 null；`targets` 只留合法且不重複的值；文件為 null 時全部 null／空清單；讀出的值不影響驗證結果
+- [X] T024 [P] [US1] 撰寫 `UT/Domain/CatalogRulesTests.cs`：兩筆同名 → 兩筆各一個 SH-W105，訊息含另一筆的相對路徑、行號為 `NameLine`；三筆同名時訊息列出另外兩筆；名稱大小寫不同不算重複；名稱為 null 不參與比對
+- [X] T025 [P] [US1] 撰寫 `UT/Application/BrowseCatalogUseCaseTests.cs`（用 `FakeFileSystem` 與假 locator）：資料夾不存在 → `SkillsRootExists=false`；locator 回報 SH-E106 → 空清單；依 `RelativePath` 序數排序、分隔符號為 `/`；SKILL.md 解析後在資料夾外者被排除；SH-W105 加進結果但 `Passed` 不變；失敗的 Skill 錯誤數正確
+- [X] T026 [P] [US1] 建立 `WIT/Fixtures/duplicate-names/`（`team-a/pr-check/SKILL.md`、`team-b/pr-check/SKILL.md`，皆合法）並撰寫 `WIT/CatalogApiTests.cs`：`FX/seed` → 3 筆皆 `passed`；種子＋`missing-owner` → 4 筆、1 筆失敗 `errorCount=1`；空資料夾 → `skills=[]`；不存在 → `skillsRootExists=false`；重複名稱 → 兩筆 `warningCount=1`、`hasDuplicateName=true`（其他筆為 false）；讀不到名稱的 Skill（`FX/invalid/broken-yaml`）→ `display.name=null`；請求之間修改檔案後回應反映最新內容；含 `.git`、`node_modules` 的子資料夾被略過；掃描服務丟出例外時回 500 `SH-E299`，回應不含例外類型、訊息或堆疊（由 T011 移來）；回應欄位與 contracts/web-api.md 一致
+- [X] T027 [P] [US1] 撰寫 `WIT/DocsApiTests.cs`：`GET /api/docs/skill-format` 的 `markdown` 與 `specs/001-skill-format/contracts/skill-format.md` 內容相同
+- [X] T028 [P] [US1] 撰寫 `WC/src/catalog/filterSkills.test.ts`：關鍵字不分大小寫比對名稱、說明、路徑；名稱為 null 時比對路徑；CLI 篩選（全部／claude／codex／gemini）；狀態篩選（全部／通過／失敗，失敗含讀不到名稱的 Skill）；三個條件取交集
+- [X] T029 [P] [US1] 撰寫 `WC/src/catalog/CatalogPage.test.tsx`（mock `client`）：卡片顯示 contracts/ui-pages.md 目錄表格的每個欄位；讀不到的欄位顯示「—」、標題改用路徑；「通過」／「失敗・N 個錯誤」；`hasDuplicateName` 為 true 才顯示「名稱重複」標籤（只有其他警告時不顯示）；狀態「載入中…」「Skill 資料夾不存在」「目前沒有 Skill」（含格式說明連結）「找不到符合條件的 Skill」＋「清除條件」可清空條件；連線失敗；卡片連結有 `encodeURIComponent`；「共 N 個 Skill」／「顯示 M / N 個 Skill」
+- [X] T030 [P] [US1] 撰寫 `WC/src/docs/FormatDocPage.test.tsx`：載入後以 `SafeMarkdown` 顯示；文件中的相對連結（`./cli-validate.md`）以純文字顯示、不是 `<a>`；連線失敗時顯示 `ConnectionError`
 
 ### Implementation for User Story 1
 
-- [ ] T031 [US1] Domain：`src/SkillHub.Domain/Model/SkillDisplayInfo.cs`、`Rules/SkillDisplayReader.cs`、`Rules/CatalogRules.cs`
-- [ ] T032 [US1] Application：`src/SkillHub.Application/Web/Catalog.cs`（`Catalog`、`CatalogEntry`）與 `Web/BrowseCatalogUseCase.cs`
-- [ ] T033 [US1] Web：`src/SkillHub.Web/Dto/ApiDtos.cs`（目錄部分，含 `hasDuplicateName`）、`Endpoints/CatalogEndpoints.cs`（`GET /api/skills`）、`Endpoints/DocsEndpoints.cs`（`EmbeddedResource` 內嵌 001 `contracts/skill-format.md`）
-- [ ] T034 [US1] 前端：`WC/src/components/StatusBadge.tsx`、`TargetTags.tsx`、`WC/src/catalog/filterSkills.ts`、`CatalogPage.tsx`、`WC/src/docs/FormatDocPage.tsx`
+- [X] T031 [US1] Domain：`src/SkillHub.Domain/Model/SkillDisplayInfo.cs`、`Rules/SkillDisplayReader.cs`、`Rules/CatalogRules.cs`
+- [X] T032 [US1] Application：`src/SkillHub.Application/Web/Catalog.cs`（`Catalog`、`CatalogEntry`）與 `Web/BrowseCatalogUseCase.cs`
+- [X] T033 [US1] Web：`src/SkillHub.Web/Dto/ApiDtos.cs`（目錄部分，含 `hasDuplicateName`）、`Endpoints/CatalogEndpoints.cs`（`GET /api/skills`）、`Endpoints/DocsEndpoints.cs`（`EmbeddedResource` 內嵌 001 `contracts/skill-format.md`）
+- [X] T034 [US1] 前端：`WC/src/components/StatusBadge.tsx`、`TargetTags.tsx`、`WC/src/catalog/filterSkills.ts`、`CatalogPage.tsx`、`WC/src/docs/FormatDocPage.tsx`
 
 **Checkpoint**: MVP 完成，使用者「看得到畫面」。quickstart 第 2–4 節可手動驗證。
 
