@@ -1,0 +1,21 @@
+# Windows / 同步工具
+desktop.ini
+Thumbs.db
+
+# 每個 worktree 的角色設定（不共享）
+ROLE.local.md
+CLAUDE.local.md
+
+# 機密
+.env
+.env.*
+*.pfx
+*.pem
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+coverage/

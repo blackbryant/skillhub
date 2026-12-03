@@ -1,0 +1,29 @@
+# 依 constitution 第 II 條「依檔案劃分責任」。
+# 將 @team-pm / @team-dev / @team-qa 換成 GitLab / Azure DevOps 上的實際群組或帳號。
+# 語法以 GitLab CODEOWNERS 為準（後面規則覆蓋前面）。
+
+*                               @team-dev
+
+# 共同治理
+/.specify/memory/constitution.md @team-pm @team-dev @team-qa
+/AGENTS.md                      @team-pm @team-dev @team-qa
+/CLAUDE.md                      @team-pm @team-dev @team-qa
+/GEMINI.md                      @team-pm @team-dev @team-qa
+/CODEOWNERS                     @team-pm @team-dev @team-qa
+
+# PM
+/docs/                          @team-pm
+/specs/**/spec.md               @team-pm
+
+# QA
+/specs/**/checklists/           @team-qa
+/specs/**/qa-report.md          @team-qa
+/tests/acceptance/              @team-qa
+/tests/e2e/                     @team-qa
+
+# Developer（其餘 specs 產出物：plan / research / data-model / contracts / quickstart / tasks）
+/specs/**/plan.md               @team-dev
+/specs/**/tasks.md              @team-dev
+/src/                           @team-dev
+/tests/unit/                    @team-dev
+/tests/integration/             @team-dev
