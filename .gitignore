@@ -20,3 +20,7 @@ obj/
 TestResults/
 coverage/
 *.suo
+
+# 006 前端
+node_modules/
+src/SkillHub.Web/wwwroot/

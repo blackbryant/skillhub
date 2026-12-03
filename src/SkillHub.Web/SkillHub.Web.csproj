@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <AssemblyName>SkillHub.Web</AssemblyName>
+    <RootNamespace>SkillHub.Web</RootNamespace>
+    <Version>0.2.0</Version>
+    <ClientDir>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\SkillHub.Web.Client'))</ClientDir>
+    <ClientOutDir>$(MSBuildProjectDirectory)\wwwroot</ClientOutDir>
+    <!-- 前端由 BuildClient 建置後複製到輸出資料夾；不使用 SDK 的靜態資產管線（檔名每次建置都會變） -->
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SkillHub.Application\SkillHub.Application.csproj" />
+    <ProjectReference Include="..\SkillHub.Infrastructure\SkillHub.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Extensions.Logging" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Remove="wwwroot\**" />
+    <None Remove="wwwroot\**" />
+    <!-- FR-013：格式說明只有一個來源，就是 F01 的 skill-format.md（research R18） -->
+    <EmbeddedResource Include="..\..\specs\001-skill-format\contracts\skill-format.md" LogicalName="SkillHub.Web.skill-format.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SkillHub.UnitTests" />
+    <InternalsVisibleTo Include="SkillHub.Web.IntegrationTests" />
+  </ItemGroup>
+
+  <!-- research R11：一個指令啟動。npm ci（第一次）→ npm run build（有變更才跑）→ 複製到輸出的 wwwroot -->
+  <ItemGroup>
+    <ClientInput Include="$(ClientDir)\src\**\*;$(ClientDir)\index.html;$(ClientDir)\package-lock.json;$(ClientDir)\vite.config.ts;$(ClientDir)\tsconfig.json" Exclude="$(ClientDir)\src\**\*.test.ts;$(ClientDir)\src\**\*.test.tsx" />
+  </ItemGroup>
+
+  <Target Name="CheckNode" BeforeTargets="BuildClient" Condition="'$(SkipClientBuild)' != 'true'">
+    <Exec Command="npm --version" StandardOutputImportance="low" IgnoreExitCode="true" WorkingDirectory="$(ClientDir)">
+      <Output TaskParameter="ExitCode" PropertyName="NpmExitCode" />
+    </Exec>
+    <Error Condition="'$(NpmExitCode)' != '0'" Text="找不到 npm。請安裝 Node.js 20 以上版本後重新建置，或加上 -p:SkipClientBuild=true 只建置後端。" />
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(ClientDir)" Condition="!Exists('$(ClientDir)\node_modules')" />
+  </Target>
+
+  <Target Name="BuildClient" BeforeTargets="Build" Condition="'$(SkipClientBuild)' != 'true'"
+          Inputs="@(ClientInput)" Outputs="$(ClientOutDir)\index.html">
+    <Exec Command="npm run build" WorkingDirectory="$(ClientDir)" />
+  </Target>
+
+  <Target Name="CopyClientToOutput" AfterTargets="Build" Condition="Exists('$(ClientOutDir)\index.html')">
+    <ItemGroup>
+      <_OldClientFiles Include="$(OutDir)wwwroot\**\*" />
+      <_ClientFiles Include="$(ClientOutDir)\**\*" />
+    </ItemGroup>
+    <Delete Files="@(_OldClientFiles)" />
+    <Copy SourceFiles="@(_ClientFiles)" DestinationFiles="@(_ClientFiles->'$(OutDir)wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

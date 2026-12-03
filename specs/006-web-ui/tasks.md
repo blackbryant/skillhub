@@ -34,11 +34,11 @@ description: "Task list for 006-web-ui（SkillHub 網頁畫面：Skill 目錄與
 
 **Purpose**: 建立 Web 後端、前端與測試專案，確認套件可還原、可建置。
 
-- [ ] T001 建立 `src/SkillHub.Web/SkillHub.Web.csproj`（`Microsoft.NET.Sdk.Web`，參考 Application 與 Infrastructure），加入 `SkillHub.sln`；`Directory.Packages.props` 加入 `Microsoft.AspNetCore.Mvc.Testing` 8.0.34 與 `Serilog.Extensions.Logging`（選相容 net8 的最新版，回寫 research R15）；`Directory.Build.props` 版本改為 0.2.0
-- [ ] T002 [P] 建立 `WC/`：`package.json`（精確版本，research R15；scripts：`dev`、`build`＝`tsc --noEmit && vite build`、`test`＝`vitest run`）、`package-lock.json`、`vite.config.ts`（`build.outDir` 指向 `../SkillHub.Web/wwwroot`、`emptyOutDir`；dev 代理 `/api` → `http://localhost:5199`；Vitest `environment: jsdom`、setup 載入 jest-dom）、`tsconfig.json`（strict）、`index.html`、`src/main.tsx`。實際執行 `npm ci`、`npm run build`、`npm test`；TypeScript 7 不相容時改用最新 6.x 並回寫 research R15
-- [ ] T003 在 `src/SkillHub.Web/SkillHub.Web.csproj` 加入 `BuildClient` target（`BeforeTargets="Build"`；沒有 `node_modules` 時 `npm ci`；以 Inputs `WC/src/**`、`WC/index.html`、`WC/package-lock.json`，Outputs `wwwroot/index.html` 增量執行 `npm run build`；`-p:SkipClientBuild=true` 時略過；找不到 npm 時以明確訊息失敗，提示安裝 Node.js ≥ 20）；`.gitignore` 加入 `src/SkillHub.Web/wwwroot/` 與 `node_modules/`
-- [ ] T004 [P] 建立 `WIT/SkillHub.Web.IntegrationTests.csproj`（xunit、Mvc.Testing，參考 Web；連結 `FX/**` 到輸出資料夾），加入 `SkillHub.sln`；`WIT/Support/WebAppFactory.cs`（`WebApplicationFactory<Program>`，可注入 Skill 資料夾與替換服務）、`WIT/Support/TempSkillsRoot.cs`（在暫存資料夾產生 Skill，測試結束刪除）
-- [ ] T005 [P] 擴充 `UT/Architecture/LayerDependencyTests.cs`：Domain、Application 不參考 `Microsoft.AspNetCore.*`；Web 不參考 Cli；Web 組件本身不使用 `System.Diagnostics.Process`
+- [X] T001 建立 `src/SkillHub.Web/SkillHub.Web.csproj`（`Microsoft.NET.Sdk.Web`，參考 Application 與 Infrastructure），加入 `SkillHub.sln`；`Directory.Packages.props` 加入 `Microsoft.AspNetCore.Mvc.Testing` 8.0.34 與 `Serilog.Extensions.Logging`（選相容 net8 的最新版，回寫 research R15）；`SkillHub.Web.csproj` 版本設為 0.2.0（`Directory.Build.props` 維持 0.1.0，CLI 版本不變）
+- [X] T002 [P] 建立 `WC/`：`package.json`（精確版本，research R15；scripts：`dev`、`build`＝`tsc --noEmit && vite build`、`test`＝`vitest run`）、`package-lock.json`、`vite.config.ts`（`build.outDir` 指向 `../SkillHub.Web/wwwroot`、`emptyOutDir`；dev 代理 `/api` → `http://localhost:5199`；Vitest `environment: jsdom`、setup 載入 jest-dom）、`tsconfig.json`（strict）、`index.html`、`src/main.tsx`。實際執行 `npm ci`、`npm run build`、`npm test`；TypeScript 7 不相容時改用最新 6.x 並回寫 research R15
+- [X] T003 在 `src/SkillHub.Web/SkillHub.Web.csproj` 加入 `BuildClient` target（`BeforeTargets="Build"`；沒有 `node_modules` 時 `npm ci`；以 Inputs `WC/src/**`、`WC/index.html`、`WC/package-lock.json`，Outputs `wwwroot/index.html` 增量執行 `npm run build`；`-p:SkipClientBuild=true` 時略過；找不到 npm 時以明確訊息失敗，提示安裝 Node.js ≥ 20）；`.gitignore` 加入 `src/SkillHub.Web/wwwroot/` 與 `node_modules/`
+- [X] T004 [P] 建立 `WIT/SkillHub.Web.IntegrationTests.csproj`（xunit、Mvc.Testing，參考 Web；連結 `FX/**` 到輸出資料夾），加入 `SkillHub.sln`；`WIT/Support/WebAppFactory.cs`（`WebApplicationFactory<Program>`，可注入 Skill 資料夾與替換服務）、`WIT/Support/TempSkillsRoot.cs`（在暫存資料夾產生 Skill，測試結束刪除）
+- [X] T005 [P] 擴充 `UT/Architecture/LayerDependencyTests.cs`：Domain、Application 不參考 `Microsoft.AspNetCore.*`；Web 不參考 Cli；Web 組件本身不使用 `System.Diagnostics.Process`
 
 **Checkpoint**: `dotnet build SkillHub.sln` 成功（含前端建置），F01 測試仍全部通過。
 

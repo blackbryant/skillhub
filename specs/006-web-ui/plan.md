@@ -29,7 +29,7 @@
 | 條文 | 要求 | 本計畫的做法 | Phase 0 前 | Phase 1 後 |
 | --- | --- | --- | --- | --- |
 | I 規格驅動 | spec 完成、無 `[NEEDS CLARIFICATION]`；技術細節寫在 plan/contracts | spec 狀態 Clarified，QA DoR PASS（quality 25/25、requirements 16/16）；spec.md 中 0 個 `NEEDS CLARIFICATION`。React 以外的技術選型都放在本目錄 | ✅ | ✅ |
-| II 檔案權責 | 只改 Developer 的檔案 | 本次只新增 plan/research/data-model/contracts/quickstart/tasks。實作只碰 `src/`、`tests/unit/`、`tests/integration/`、根目錄建置檔（`SkillHub.sln`、`Directory.Packages.props`、`Directory.Build.props`、`.gitignore`）。前端測試放在 `src/SkillHub.Web.Client`（research R14，見 Complexity Tracking）。不改 spec.md、checklists、`tests/acceptance` | ✅ | ✅ |
+| II 檔案權責 | 只改 Developer 的檔案 | 本次只新增 plan/research/data-model/contracts/quickstart/tasks。實作只碰 `src/`、`tests/unit/`、`tests/integration/`、根目錄建置檔（`SkillHub.sln`、`Directory.Packages.props`、`.gitignore`）。前端測試放在 `src/SkillHub.Web.Client`（research R14，見 Complexity Tracking）。不改 spec.md、checklists、`tests/acceptance` | ✅ | ✅ |
 | III 測試先行 | 每個 User Story 的測試任務排在實作之前；沒跑過的不寫通過 | tasks.md 每個 Phase 先列 xUnit／Vitest 測試任務、再列實作。F01 的 203 個測試與 QA `tests/acceptance` 作為回歸測試。本次不實作，不宣稱任何測試通過 | ✅ | ✅ |
 | IV 架構與程式規範 | .NET 8；依賴向內；async I/O；`SH-Exxx` 定義於 contracts；Serilog；套件查證 | `Web → Application → Domain`，Web 與 Cli 一樣是組合根，參考 Infrastructure 只用於 DI 註冊（架構測試擴充：Web 不參考 Cli、Domain／Application 不參考 ASP.NET）。讀檔 async。新錯誤碼見 [contracts/error-codes.md](./contracts/error-codes.md)。日誌用 Serilog（research R19）。npm 與 NuGet 套件的存在、更新日期、授權已查（research R15） | ✅ | ✅ |
 | V 簡單優先 | 只做 spec 範圍；新增專案要說明 | 不做登入、版本歷史、安裝按鈕、快取、元件庫、狀態管理函式庫、瀏覽器 E2E（QA 範圍）。新增 2 個專案（Web、Web.Client）與 1 個測試專案，見 Complexity Tracking | ✅ | ✅ |
@@ -142,7 +142,7 @@ tests/
 | `DocumentReadResult` 加 `SourceText`、`SourceStatus` | 詳細頁原始內容與編碼狀態 | 新增單元測試；CLI 不使用這兩個欄位 |
 | `PathContainment` 提升為公開類別 | Web 排除逃逸的 SKILL.md | 由 F01 腳本測試涵蓋，另加單元測試 |
 | `StderrSink` 移到 Infrastructure | Cli 與 Web 共用 | F01 `LoggingTests` |
-| `Directory.Build.props` 版本 0.1.0 → 0.2.0 | 新功能 | — |
+| 只有 `SkillHub.Web.csproj` 設版本 0.2.0（`Directory.Build.props` 維持 0.1.0） | 新功能只在 Web；CLI 的 `--version` 與 JSON `tool.version` 不變（實作時發現 F01 合約與測試固定 0.1.0，改為只調 Web） | F01 `CliCiModeTests.Help_and_version_exit_zero` |
 
 ## Complexity Tracking
 

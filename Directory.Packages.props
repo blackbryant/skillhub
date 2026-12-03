@@ -1,5 +1,5 @@
 <Project>
-  <!-- 版本查證紀錄：specs/001-skill-format/research.md R12 -->
+  <!-- 版本查證紀錄：specs/001-skill-format/research.md R12、specs/006-web-ui/research.md R15 -->
   <ItemGroup>
     <PackageVersion Include="YamlDotNet" Version="18.1.0" />
     <PackageVersion Include="Serilog" Version="4.4.1" />
@@ -7,5 +7,7 @@
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="8.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.34" />
   </ItemGroup>
 </Project>
