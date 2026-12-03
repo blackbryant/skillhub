@@ -7,7 +7,13 @@
 ## 前置條件
 
 - .NET SDK 8.0.4xx（repo 根目錄的 `global.json` 會鎖定）。確認：`dotnet --version` 應顯示 `8.0.4xx`。
-- 在 repo 根目錄執行以下指令。
+- 在 repo 根目錄執行以下指令。範例使用 **Git Bash**（或 Linux/macOS 的 bash）。用 Windows PowerShell 時請照下表替換：
+
+  | bash | PowerShell 5.1 |
+  | --- | --- |
+  | `echo "exit=$?"` | `"exit=$LASTEXITCODE"` |
+  | `cmd > normal.json` | `cmd \| Out-File -Encoding utf8 normal.json`（PowerShell 5.1 的 `>` 會寫成 UTF-16LE，無法逐位元組比對；Out-File 的 utf8 會加 BOM，兩份都加，比對結果不受影響） |
+  | `time cmd` | `Measure-Command { cmd } \| Select-Object TotalMilliseconds` |
 - Windows 上測試符號連結需要「開發人員模式」或系統管理員權限；沒有時，相關整合測試會標示為略過（Skip），並在測試輸出說明原因。
 
 ## 1. 建置與測試

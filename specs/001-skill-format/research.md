@@ -24,19 +24,20 @@
 ## R3. 描述資訊區塊（frontmatter）的切割
 
 - **Decision**: 由 `SkillHub.Infrastructure` 的 `FrontmatterSplitter` 逐行掃描：
-  1. 去掉 UTF-8 BOM 後，第 1 行必須剛好是 `---`（允許行尾空白和 `\r`）。否則回報 `SH-E103`，欄位為 `(檔案)`，行號 1。
-  2. 往下找到第一個剛好是 `---` 的行，當作結尾。找不到就回報 `SH-E103`，欄位為 `(檔案)`，行號 1。
-  3. 兩行之間是 YAML。結尾的下一行起是指令內容；指令內容全是空白時回報 `SH-E105`，欄位為 `(指令內容)`，行號＝結尾行＋1。
+  1. 去掉 UTF-8 BOM 後，第 1 行必須剛好是 `---`（允許行尾空白和 `\r`）。否則回報 `SH-E103`，欄位為 `（檔案）`，行號 1。
+  2. 往下找到第一個剛好是 `---` 的行，當作結尾。找不到就回報 `SH-E103`，欄位為 `（檔案）`，行號 1。
+  3. 兩行之間是 YAML。結尾的下一行起是指令內容；指令內容全是空白時回報 `SH-E105`，欄位為 `（指令內容）`，行號＝結尾行＋1。
+  4. 只有 `SH-E101`–`SH-E104` 會中止流程。YAML 合法時，`SH-E105` 由欄位規則階段檢查，與其他欄位錯誤一起列出（QA analyze F2）。
 - **Rationale**: 規則和 Claude Code、Codex 的 `SKILL.md` 慣例一致，也和 spec 的 Edge Cases 逐條對應。
 - **換行**：LF 和 CRLF 都接受（spec Assumptions），行號一律以 `\n` 計算。
 
 ## R4. 編碼判定
 
 - **Decision**: 讀入位元組後：
-  - 長度 0：`SH-E101`，欄位 `(檔案)`，行號 0。
+  - 長度 0：`SH-E101`，欄位 `（檔案）`，行號 0。
   - 開頭是 UTF-16/UTF-32 BOM：`SH-E102`，提示改用 UTF-8。
   - 開頭是 UTF-8 BOM：略過 BOM，繼續處理。
-  - 用 `new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true)` 解碼；遇到 `DecoderFallbackException` 就回報 `SH-E102`，欄位 `(檔案)`，行號 1。
+  - 用 `new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true)` 解碼；遇到 `DecoderFallbackException` 就回報 `SH-E102`，欄位 `（檔案）`，行號 1。
 - **Rationale**: 遇到 Big5 或 UTF-16 時，嚴格解碼會失敗，所以能可靠判定「不是 UTF-8」。不需要猜測編碼的套件。
 
 ## R5. 腳本路徑檢查（FR-005）
@@ -127,6 +128,7 @@
 
 - **問題**：YAML 把 `@` 保留為指示字元，`owner: @example-org/team` 不加引號會造成 YAML 語法錯誤。這會讓 spec US2 情境 1（`owner: @alice` 要回報「必須是 GitHub 團隊」）變成 `SH-E104`，作者看不懂。
 - **Decision**: 在交給 YamlDotNet 前，`YamlFieldTreeReader` 先做一個**只針對這一種情況**的前處理：頂層（無縮排）的 `<key>: @...` 行，若值沒有被引號包住，就把值改成單引號字串（內部的 `'` 變成 `''`），同一行內修改，**行號不變**。之後照一般規則驗證，所以 `@alice` 會得到 `SH-E114`。
+- **註解與空白**：加引號前先去掉行尾空白；若值中有「空白＋`#`」，從那裡起視為 YAML 註解，保留在引號外面。例：`owner: @org/team  # 主要團隊` → `owner: '@org/team'  # 主要團隊`（QA analyze F3）。
 - **Rationale**: 這種寫法在 YAML 本來就是非法的，前處理不會改變任何合法 YAML 的意思；只影響頂層，風險可控。作者說明仍建議加引號。
 - **Alternatives considered**: 要求一律加引號、把 `SH-E104` 訊息針對 `@` 特別說明。前者違反 US2 情境 1 的預期，後者一份檔案要修兩次才會看到 `SH-E114`，都不採用。
 

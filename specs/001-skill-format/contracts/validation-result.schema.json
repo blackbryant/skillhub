@@ -75,7 +75,7 @@
       "properties": {
         "code": { "type": "string" },
         "severity": { "enum": ["error", "warning"] },
-        "field": { "type": "string", "minLength": 1, "description": "YAML 鍵路徑（owner、targets[2]、min_cli.claude、scripts[0]），或 (檔案)、(描述資訊)、(指令內容)" },
+        "field": { "type": "string", "minLength": 1, "description": "YAML 鍵路徑（owner、targets[2]、min_cli.claude、scripts[0]），或 （檔案）、（描述資訊）、（指令內容）" },
         "line": { "type": "integer", "minimum": 0, "description": "1-based；0 代表不適用" },
         "message": { "type": "string", "minLength": 1 },
         "suggestion": { "type": "string", "minLength": 1 }

@@ -36,20 +36,22 @@ skillhub --version
 範例（一份通過、一份失敗）：
 
 ```text
-PASS  skills/pr-check/SKILL.md
-      name=pr-check  version=1.2.0  owner=@example-org/dev-team-a  targets=claude,codex,gemini
-      scripts: scripts/check.ps1
-      WARN SH-W101 tags (第 8 行): 不在格式定義內的欄位「tags」
-           → 確認拼字；可用的鍵：name、version、description、owner、targets、min_cli、scripts
-
 FAIL  skills/log-redact/SKILL.md
       ERROR SH-E110 owner (第 1 行): 缺少必填欄位「負責人」（owner）
            → 加上 owner: @<組織>/<團隊>
       ERROR SH-E112 version (第 3 行): 版本必須是「主版號.次版號.修訂號」，目前是「1.2」
            → 例如 1.2.0、1.3.0-beta.1、1.2.0+build.1
 
+PASS  skills/pr-check/SKILL.md
+      name=pr-check  version=1.2.0  owner=@example-org/dev-team-a  targets=claude,codex,gemini
+      scripts: scripts/check.ps1
+      WARN SH-W101 tags (第 8 行): 不在格式定義內的欄位「tags」
+           → 確認拼字；可用的鍵：name、version、description、owner、targets、min_cli、scripts
+
 驗證 2 份 Skill：1 通過、1 失敗；錯誤 2 筆、警告 1 筆
 ```
+
+- 各 Skill 依 `path` 序數排序，與 JSON 的 `results` 順序相同。
 
 - 輸出到 stdout。只有在 stdout 是終端機、沒有設定 `NO_COLOR` 環境變數，而且不是 `--ci` 時，才加上色彩。
 - 文字措辭可以調整，但「代碼、欄位、行號」三項必須與 JSON 輸出一致（SC-003）。

@@ -83,7 +83,9 @@ classDiagram
 | `Body` | `string` | 指令內容（結尾 `---` 之後的全部文字） |
 | `BodyStartLine` | `int` | `FrontmatterEndLine + 1` |
 
-- 由 Infrastructure 的 `FrontmatterSplitter` + `YamlFieldTreeReader` 產生。檔案層級的錯誤（`SH-E101`–`SH-E105`）在這一步就會產生，之後不再套用欄位規則。
+- 由 Infrastructure 的 `FrontmatterSplitter` + `YamlFieldTreeReader` 產生。`SH-E101`–`SH-E104` 在這一步產生，並中止流程，不套用欄位規則；此時若指令內容也空白，一併回報 `SH-E105`。
+- YAML 合法時一定回傳 `SkillDocument`（即使指令內容空白），`SH-E105` 由 `SkillFormatRules` 和欄位規則一起檢查，確保不會漏報欄位錯誤（FR-006）。
+- 「指令內容是否空白」的判斷只寫在 Domain 的 `BodyRules`，讀檔階段與欄位規則階段共用。
 
 ### 3. 欄位節點（`FieldNode`）— Domain
 
@@ -128,7 +130,7 @@ classDiagram
 | --- | --- | --- |
 | `Code` | `string` | `SH-E1xx` 或 `SH-W1xx`，見 [contracts/error-codes.md](./contracts/error-codes.md) |
 | `Severity` | `Severity`（`Error`、`Warning`） | 由 `Code` 決定 |
-| `Field` | `string` | YAML 鍵路徑（`owner`、`targets[2]`、`min_cli.claude`、`scripts[0]`），或檔案層級標示 `(檔案)`、`(描述資訊)`、`(指令內容)` |
+| `Field` | `string` | YAML 鍵路徑（`owner`、`targets[2]`、`min_cli.claude`、`scripts[0]`），或檔案層級標示 `（檔案）`、`（描述資訊）`、`（指令內容）` |
 | `Line` | `int` | 1-based 行號；`0` 代表不適用（檔案不存在、無法讀取、空檔） |
 | `Message` | `string` | 錯誤原因（繁體中文） |
 | `Suggestion` | `string` | 修正建議或可用的值；不可為空字串（FR-006、FR-007） |
@@ -160,10 +162,10 @@ classDiagram
 切割 frontmatter ──失敗──▶ SH-E103（停止）
    │
 解析 YAML ──失敗──▶ SH-E104（停止；若指令內容也空白，一併回報 SH-E105）
-   │
+   │（YAML 合法，一定進入下一步，不論指令內容是否空白）
 套用欄位規則（全部跑完，不在第一個錯誤停下）──▶ SH-E110–SH-E120、SH-W101–SH-W103
    │
-檢查指令內容 ──空白──▶ SH-E105
+檢查指令內容（同一輪，不中止）──空白──▶ SH-E105
    │
 無錯誤 ──▶ Passed + SkillMetadata
 ```

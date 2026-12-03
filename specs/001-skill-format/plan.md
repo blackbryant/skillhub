@@ -81,7 +81,8 @@ src/
 │   ├── Rules/
 │   │   ├── SkillFormatRules.cs  # ★ 唯一的格式規則（FR-008）
 │   │   ├── FieldPatterns.cs     # name / semver / owner / min_cli 的 Regex
-│   │   └── ScriptPathRules.cs   # 腳本路徑的語法檢查（絕對、..、空字串）
+│   │   ├── ScriptPathRules.cs   # 腳本路徑的語法檢查（絕對、..、空字串）
+│   │   └── BodyRules.cs         # 指令內容是否空白（SH-E105），讀檔與欄位規則兩階段共用
 │   └── ErrorCodes.cs            # SH-E1xx / SH-W1xx 常數與預設訊息
 ├── SkillHub.Application/        # → Domain
 │   ├── Ports/
@@ -125,7 +126,7 @@ examples/skill-format/full-example/   # FR-010 完整範例（含 min_cli、scri
 ## 設計重點
 
 1. **規則只有一份**：`ValidateSkillsUseCase` 是唯一入口，`--ci` 只影響最後由哪個 writer 輸出。SC-003 由 `ModeConsistencyTests` 自動比對。
-2. **一次列出所有錯誤**：檔案層級錯誤（E101–E105）會讓流程停在該階段；進到欄位規則後，所有規則都會跑完（data-model「狀態轉換」）。
+2. **一次列出所有錯誤**：只有 `SH-E101`–`SH-E104` 會中止流程（YAML 無法讀取時，若指令內容也空白，一併回報 `SH-E105`）。YAML 合法時一律進入 `SkillFormatRules`，跑完全部欄位規則，並在同一輪檢查 `SH-E105`（data-model「狀態轉換」）。
 3. **行號**：YAML 節點行號加上 frontmatter 起始行；缺少必填欄位時指向開頭 `---`；指令內容空白時指向結尾 `---` 的下一行。
 4. **腳本不執行**：`ISkillFileSystem` 只有中繼資料方法，連讀內容的方法都沒有，從介面上就杜絕執行或讀取腳本。
 5. **結束碼**：0 通過、10 驗證失敗、64 參數錯誤、70 內部錯誤；1–6 保留給 F04（RFC §4.6）。
