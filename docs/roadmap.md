@@ -23,7 +23,7 @@ RICE 計分：Reach（1 個 Sprint 內影響人數）× Impact（0.5–3）× Co
 | F07 | 3 個種子 Skill（PR 自檢、Gherkin 轉測試、Log 去識別化） | Must | 15 | 2 | 80% | 3 | 8.0 | MVP |
 | F08 | `skillhub new` 樣板產生器（Skill 作者用） | Should | 5 | 1 | 80% | 1 | 4.0 | MVP+ |
 | F09 | `skillhub doctor`：偵測本機 CLI 版本與安裝狀態 | Should | 15 | 1 | 70% | 1 | 10.5 | MVP+ |
-| F10 | Web 目錄頁（瀏覽、README、版本歷史） | Could | 15 | 1 | 70% | 4 | 2.6 | Phase 2 |
+| F10 | Web 目錄頁（React；目錄、詳細、線上驗證；版本歷史待 003） | Should | 15 | 2 | 80% | 3 | 8.0 | MVP+（2026-12-03 使用者指示提前） |
 | F11 | 使用統計（安裝數、版本分佈） | Could | 3 | 1 | 50% | 3 | 0.5 | Phase 2 |
 | F12 | 數位簽章（Sigstore / 內部憑證） | Could | 15 | 2 | 50% | 4 | 3.8 | Phase 2 |
 | F13 | MCP Server 提供 Skill 搜尋與載入 | Could | 15 | 2 | 40% | 5 | 2.4 | Phase 2 |
@@ -122,5 +122,6 @@ MVP 的 Must 項目依下表各跑一次 `speckit-specify`（PM），把上方�
 | 3 | `003-registry-ci-gate` | F03、F05 | US-03 | 001 |
 | 4 | `004-cli-installer` | F04、F06 | US-01、US-02 | 002、003 |
 | 5 | `005-seed-skills` | F07 | — | 004 |
+| 插隊 | `006-web-ui` | F10（第一版：本機目錄、詳細、線上驗證） | — | 001 |
 
 RFC-001 第 9 節決議已於 2026-12-03 確認（GitHub、project 範圍、三個種子 Skill、Codex fallback 至 AGENTS.md），`speckit-specify` / `speckit-clarify` 直接採用。
