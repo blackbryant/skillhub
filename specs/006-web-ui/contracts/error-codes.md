@@ -22,9 +22,9 @@ F01 的 `SH-E1xx`／`SH-W101–W103` 照用，定義見 [001 error-codes](../../
 | 碼 | HTTP | 觸發條件 | 訊息範例 | 建議範例 |
 | --- | --- | --- | --- | --- |
 | SH-E201 | 404 | `GET /api/skill` 的 `path` 不在目前目錄中（含不存在、含 `..`、絕對路徑、指向 Skill 資料夾外、空值） | 找不到這個 Skill | 回到目錄重新選擇 |
-| SH-E202 | 413 | 線上驗證內容超過 1,048,576 bytes（UTF-8） | 內容超過 1 MB（1,048,576 bytes）上限 | 縮短內容，或在本機用 `skillhub validate` 驗證 |
+| SH-E202 | 413 | 線上驗證內容超過 1,048,576 bytes（UTF-8）；請求本體超過 Kestrel 上限 2 MiB（`BadHttpRequestException` 413）也回這個碼 | 內容超過 1 MB（1,048,576 bytes）上限 | 縮短內容，或在本機用 `skillhub validate` 驗證 |
 | SH-E203 | 400 | 上傳的檔案副檔名不是 `.md`、不是剛好一個檔案，或內容含空位元組（UTF-16／UTF-32 BOM 開頭的檔案除外，見 research R7） | 只接受副檔名為 .md 的單一文字檔 | 改上傳 SKILL.md |
-| SH-E204 | 400 | 請求格式不正確：JSON 無法解析、缺少 `content`、`content` 不是字串、Content-Type 不支援 | 請求格式不正確 | 重新整理頁面後再試一次 |
+| SH-E204 | 400／404 | 400：請求格式不正確（JSON 無法解析、缺少 `content`、`content` 不是字串、Content-Type 不支援）。404：不存在的 `/api/*` 路徑 | 請求格式不正確 | 重新整理頁面後再試一次 |
 | SH-E299 | 500 | 伺服器非預期錯誤（回應不含例外細節；細節只寫在伺服器的 stderr 日誌） | 伺服器發生非預期的錯誤 | 重新整理頁面；若持續發生，查看啟動 SkillHub 的終端機訊息 |
 
 ## 新增的啟動錯誤（stderr，程序結束）

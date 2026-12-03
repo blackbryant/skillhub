@@ -16,10 +16,11 @@
 ```bash
 dotnet build SkillHub.sln -c Release            # 會自動 npm ci + npm run build，輸出到 src/SkillHub.Web/wwwroot
 dotnet test  SkillHub.sln -c Release
+dotnet test  tests/acceptance/SkillHub.AcceptanceTests/SkillHub.AcceptanceTests.csproj -c Release   # QA 驗收測試不在 sln 內，要另外跑
 (cd src/SkillHub.Web.Client && npm test)        # Vitest
 ```
 
-**預期**：建置 0 警告 0 錯誤；.NET 測試（含 F01 原有測試與 QA 的 `tests/acceptance`）與 Vitest 全部通過。
+**預期**：建置 0 警告 0 錯誤；`SkillHub.sln` 內的 .NET 測試（含 F01 原有測試）、QA 的 `tests/acceptance`（第二行指令）與 Vitest 全部通過。
 
 ## 2. 一個指令啟動（FR-012、SC-001）
 

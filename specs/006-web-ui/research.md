@@ -51,7 +51,7 @@ Phase 0 的技術決策。Technical Context 已沒有 `NEEDS CLARIFICATION`。
 ## R7. 線上驗證的輸入限制（FR-005、US3 情境 4）
 
 - **Decision**:
-  - 上限 **1,048,576 bytes（UTF-8）**。前端以 `new TextEncoder().encode(text).length` 檢查；後端再檢查一次（`SH-E202`，HTTP 413）。Kestrel `MaxRequestBodySize` 設為 2 MiB，避免 JSON 跳脫或 multipart 包裝造成誤判。
+  - 上限 **1,048,576 bytes（UTF-8）**。前端以 `new TextEncoder().encode(text).length` 檢查；後端再檢查一次（`SH-E202`，HTTP 413）。Kestrel `MaxRequestBodySize` 設為 2 MiB，避免 JSON 跳脫或 multipart 包裝造成誤判。超過 2 MiB 時 Kestrel 拋出 `BadHttpRequestException`（StatusCode 413），由 `ApiErrors` 的例外處理轉成 413 SH-E202，不會落入 500 SH-E299。
   - 貼上的文字：JSON `{ "content": "..." }`。含 `\u0000` → `SH-E203`。
   - 上傳檔：multipart，單一檔案。副檔名必須是 `.md`（不分大小寫），否則 `SH-E203`。
   - **空位元組的例外**：檔案開頭是 UTF-16／UTF-32 BOM 時，不以空位元組拒絕，而是交給 F01 讀取流程回報 `SH-E102`（Edge Cases：「UTF-16 交給 F01 驗證引擎」）。沒有這類 BOM 且含 `0x00` 才回 `SH-E203`。
@@ -62,7 +62,7 @@ Phase 0 的技術決策。Technical Context 已沒有 `NEEDS CLARIFICATION`。
 
 - **Decision**:
   1. Markdown 用 **react-markdown**，**不**加 `rehype-raw`：原始 HTML（`<script>`、`<img onerror>`、`<svg onload>`）只會被當成文字顯示。
-  2. 連結與圖片網址使用 react-markdown 預設的 `defaultUrlTransform`：只允許 `http`、`https`、`mailto` 等安全協定，`javascript:`、`data:` 會被清成空字串。另外自訂 `a` 元件加上 `rel="noopener noreferrer"`。
+  2. 連結與圖片網址使用 react-markdown 預設的 `defaultUrlTransform`：只允許 `http`、`https`、`mailto` 等安全協定，`javascript:`、`data:` 會被清成空字串。另外自訂 `a` 元件：只有 `http`、`https`、`mailto` 渲染成可點的連結並加 `rel="noopener noreferrer"`；網址被清空、相對路徑或錨點時改渲染 `<span>`（避免空 `href` 開新分頁，也處理格式說明中的相對連結）。
   3. 全專案禁止 `dangerouslySetInnerHTML`（Vitest 加一個原始碼掃描測試）。
   4. 後端所有回應加安全標頭：`Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; img-src 'self'`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: no-referrer`。即使前端出錯，CSP 也擋住行內腳本與外部腳本。
   5. 後端回應永遠不含腳本內容：腳本清單只有路徑字串（F01 本來就不讀腳本內容，`ISkillFileSystem` 沒有讀取方法）。

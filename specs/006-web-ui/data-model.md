@@ -96,7 +96,7 @@ classDiagram
 | --- | --- | --- |
 | `Document` | `SkillDocument?` | F01 原有 |
 | `Issues` | `IReadOnlyList<ValidationIssue>` | F01 原有 |
-| `SourceText` | `string?` | **新增**：能以 UTF-8 解碼時的原文（已去掉 BOM），否則 null |
+| `SourceText` | `string?` | **新增**：能以 UTF-8 解碼時的原文（已去掉 BOM）；0 byte 時為 `""`；不是 UTF-8 或無法讀取時為 null |
 | `SourceStatus` | `SourceStatus` | **新增**：`Ok`、`Empty`（0 byte）、`NotUtf8`、`Unreadable` |
 
 ### `ISkillDocumentReader`（修改）
@@ -117,6 +117,7 @@ classDiagram
 | `CatalogEntry` | `RelativePath` | **唯一識別碼**：SKILL.md 相對於 Skill 資料夾的路徑，分隔符號 `/`（research R4） |
 | | `Display` | `SkillDisplayInfo` |
 | | `Result` | F01 驗證結果，**已加上** SH-W105 |
+| | `HasDuplicateName` | 結果中有 SH-W105 時為 true（API `hasDuplicateName`，前端顯示「名稱重複」標籤） |
 
 ### `BrowseCatalogUseCase`（新增）
 

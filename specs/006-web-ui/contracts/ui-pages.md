@@ -45,7 +45,7 @@ API 回傳 `ApiError` 時，顯示 `error.message` 與 `error.suggestion`。不�
 | 負責人 | `display.owner` | 「—」 |
 | 支援的 CLI | `targets` 以標籤顯示（Claude／Codex／Gemini） | 「—」 |
 | 狀態 | **通過**（綠）或 **失敗・N 個錯誤**（紅） | — |
-| 警告 | `warningCount > 0` 時顯示「N 個警告」；有 SH-W105 時另顯示 **名稱重複** 標籤 | 不顯示 |
+| 警告 | `warningCount > 0` 時顯示「N 個警告」；`hasDuplicateName` 為 true 時另顯示 **名稱重複** 標籤 | 不顯示 |
 
 - 卡片的連結是 `/skill?path=` + `encodeURIComponent(path)`。
 - 清單上方顯示「共 N 個 Skill」（篩選後為「顯示 M / N 個 Skill」）。
@@ -67,7 +67,7 @@ API 回傳 `ApiError` 時，顯示 `error.message` 與 `error.suggestion`。不�
 | 標題 | `display.name`，讀不到時用 `path`；下方小字顯示 `path` |
 | 狀態 | **通過** 或 **失敗・N 個錯誤** |
 | 描述資訊 | 表格：名稱、版本、說明、負責人、支援的 CLI、最低版本需求（`minCli`，沒有時「—」）。通過時取 `result.skill`；失敗時取 `display`，讀不到的欄位「—」 |
-| 附帶腳本 | 只列路徑清單（`result.skill.scripts`）。**不顯示內容、沒有執行或下載按鈕**（FR-008）。沒有腳本時「沒有附帶腳本」 |
+| 附帶腳本 | 只列路徑清單（`result.skill?.scripts`）。**不顯示內容、沒有執行或下載按鈕**（FR-008）。通過但沒有腳本時「沒有附帶腳本」；驗證失敗（`result.skill` 為 null）時顯示「—」 |
 | 錯誤 | 有錯誤時顯示表格，欄位：**錯誤碼、欄位、行號、原因、建議**（行號 0 顯示「—」） |
 | 警告 | 另一區、同樣欄位的表格（含 SH-W105） |
 | 指令內容 | `body` 以安全 Markdown 元件排版（見「安全呈現」）。`body` 為 null 時不顯示此區 |
@@ -95,14 +95,14 @@ API 回傳 `ApiError` 時，顯示 `error.message` 與 `error.suggestion`。不�
 
 ## 4. 格式說明（`/docs/skill-format`）
 
-以安全 Markdown 元件顯示 `GET /api/docs/skill-format` 的 `markdown`。
+以安全 Markdown 元件顯示 `GET /api/docs/skill-format` 的 `markdown`。文件內的相對連結（例如 `./cli-validate.md`、`./error-codes.md`）在網頁中沒有對應頁面，依下方規則以純文字顯示，不會連到「找不到這個頁面」。
 
 ## 安全呈現（FR-008、SC-005）
 
 所有來自 Skill 的文字（名稱、說明、指令內容、原始內容、錯誤訊息）都只能用下列兩種方式呈現：
 
 1. React 文字節點（`{text}`），由 React 自動跳脫。
-2. `SafeMarkdown` 元件：react-markdown，**不啟用原始 HTML**（不加 `rehype-raw`），網址使用預設 `defaultUrlTransform`（`javascript:`、`data:` 等協定變成空字串）；連結加 `rel="noopener noreferrer"`、`target="_blank"`。
+2. `SafeMarkdown` 元件：react-markdown，**不啟用原始 HTML**（不加 `rehype-raw`），網址使用預設 `defaultUrlTransform`（`javascript:`、`data:` 等協定變成空字串）。自訂 `a` 元件：只有 `http:`、`https:`、`mailto:` 的網址渲染成 `<a href rel="noopener noreferrer" target="_blank">`；網址為空（被清掉的危險協定）、相對路徑或錨點，一律渲染成沒有 `href` 的 `<span>`，只顯示連結文字。
 
 禁止：`dangerouslySetInnerHTML`、`innerHTML`、`eval`、`new Function`。
 

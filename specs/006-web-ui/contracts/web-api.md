@@ -81,6 +81,7 @@ interface SkillSummary {
   passed: boolean;
   errorCount: number;
   warningCount: number;        // 含 SH-W105
+  hasDuplicateName: boolean;   // 有 SH-W105 時為 true（前端顯示「名稱重複」標籤）
 }
 ```
 
@@ -94,13 +95,13 @@ interface SkillSummary {
     {
       "path": "broken/SKILL.md",
       "display": { "name": null, "version": null, "description": null, "owner": null, "targets": [] },
-      "passed": false, "errorCount": 1, "warningCount": 0
+      "passed": false, "errorCount": 1, "warningCount": 0, "hasDuplicateName": false
     },
     {
       "path": "pr-check/SKILL.md",
       "display": { "name": "pr-check", "version": "1.2.0", "description": "提交 PR 前執行檢查",
                    "owner": "@example-org/dev-team-a", "targets": ["claude", "codex", "gemini"] },
-      "passed": true, "errorCount": 0, "warningCount": 0
+      "passed": true, "errorCount": 0, "warningCount": 0, "hasDuplicateName": false
     }
   ]
 }
@@ -132,6 +133,7 @@ interface SkillDetailResponse {
 
 - Request：`Content-Type: application/json`，`{ "content": "<SKILL.md 全文>" }`。
 - 檢查順序：JSON 格式（SH-E204）→ UTF-8 位元組數 > 1,048,576（SH-E202）→ 含 `\u0000`（SH-E203）→ 驗證。
+- 請求本體超過 Kestrel 上限（2 MiB）時，Kestrel 拋出的 `BadHttpRequestException`（413）也一律轉成 **413 SH-E202**，不會變成 500 SH-E299。
 - Response 200：
 
 ```ts
@@ -148,7 +150,7 @@ interface OnlineValidationResponse {
 
 - Request：`multipart/form-data`，只能有一個檔案欄位 `file`。
 - 檢查順序：恰好一個檔案、副檔名 `.md`（不分大小寫）（SH-E203）→ 大小（SH-E202）→ 空位元組（SH-E203，UTF-16／32 BOM 例外）→ 驗證。
-- Response 200：同 `OnlineValidationResponse`，`fileName` 是上傳的檔名（只取檔名，不含路徑）；檔案不是 UTF-8 時 `content` 為 null，`result` 含 SH-E102。
+- Response 200：同 `OnlineValidationResponse`，`fileName` 是上傳的檔名（只取檔名，不含路徑）；檔案不是 UTF-8 時 `content` 為 null，`result` 含 SH-E102。0 byte 的 `.md`：200，`result` 含 SH-E101，`content` 為 `""`。
 
 ## `GET /api/docs/skill-format`
 
