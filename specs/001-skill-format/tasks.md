@@ -161,12 +161,12 @@ description: "Task list for 001-skill-format（統一 Skill 格式與格式驗�
 
 **Purpose**: 範例、效能、文件與最終驗證
 
-- [ ] T052 [P] 撰寫 `IT/ExampleTests.cs`：驗證 `examples/skill-format/full-example` 通過，且 `min_cli`、`scripts` 都有讀到（FR-010）
-- [ ] T053 [P] 撰寫 `IT/PerformanceTests.cs`：以子程序驗證單一 Skill，含程式啟動總耗時 < 1 秒（SC-005；先暖機一次，取 3 次中位數）
-- [ ] T054 建立 `examples/skill-format/full-example/SKILL.md`（內容與 contracts/skill-format.md 第 4 節一致，含全部選填欄位）與 `examples/skill-format/full-example/scripts/check.ps1`（只放 `Write-Output` 的假內容）；讓 T052 通過
-- [ ] T055 檢查 `src/SkillHub.Cli/Program.cs` 的日誌只記錄路徑、錯誤碼與耗時，不記錄 Skill 指令內容或腳本內容（research R11），並在 `UT/Cli/LoggingTests.cs` 加上斷言
-- [ ] T056 執行 `dotnet test SkillHub.sln -c Release --collect:"XPlat Code Coverage"`，確認全部通過；記錄 Domain 與 Application 的行覆蓋率（目標 ≥ 90%）
-- [ ] T057 依 `specs/001-skill-format/quickstart.md` 第 1–7 節逐一執行，確認結果與「預期」相符；若有出入，修正程式或回報規格問題，不直接改 spec.md
+- [X] T052 [P] 撰寫 `IT/ExampleTests.cs`：驗證 `examples/skill-format/full-example` 通過，且 `min_cli`、`scripts` 都有讀到（FR-010）
+- [X] T053 [P] 撰寫 `IT/PerformanceTests.cs`：以子程序驗證單一 Skill，含程式啟動總耗時 < 1 秒（SC-005；先暖機一次，取 3 次中位數）
+- [X] T054 建立 `examples/skill-format/full-example/SKILL.md`（內容與 contracts/skill-format.md 第 4 節一致，含全部選填欄位）與 `examples/skill-format/full-example/scripts/check.ps1`（只放 `Write-Output` 的假內容）；讓 T052 通過
+- [X] T055 檢查 `src/SkillHub.Cli/Program.cs` 的日誌只記錄路徑、錯誤碼與耗時，不記錄 Skill 指令內容或腳本內容（research R11），並在 `UT/Cli/LoggingTests.cs` 加上斷言
+- [X] T056 執行 `dotnet test SkillHub.sln -c Release --collect:"XPlat Code Coverage"`，確認全部通過；記錄 Domain 與 Application 的行覆蓋率（目標 ≥ 90%）
+- [X] T057 依 `specs/001-skill-format/quickstart.md` 第 1–7 節逐一執行，確認結果與「預期」相符；若有出入，修正程式或回報規格問題，不直接改 spec.md
 
 ---
 
