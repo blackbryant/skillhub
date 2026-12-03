@@ -29,6 +29,8 @@ internal sealed record SourceDto(string Status, string? Text);
 
 internal sealed record SkillDetailDto(string Path, SkillDisplayDto Display, ValidationResultDto Result, string? Body, SourceDto Source);
 
+internal sealed record OnlineValidationDto(string FileName, string? Content, ValidationResultDto Result);
+
 internal static class ApiDtoMapper
 {
     public static IssueDto ToDto(this ValidationIssue issue) =>
@@ -73,4 +75,7 @@ internal static class ApiDtoMapper
             detail.Entry.Result.ToDto(),
             detail.Body,
             new SourceDto(detail.SourceStatus.ToValue(), detail.SourceStatus == SourceStatus.Ok ? detail.SourceText : null));
+
+    public static OnlineValidationDto ToDto(this OnlineValidation validation) =>
+        new(validation.FileName, validation.Content, validation.Result.ToDto());
 }

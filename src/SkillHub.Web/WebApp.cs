@@ -60,6 +60,7 @@ internal static class WebApp
         builder.Services.AddSingleton<SkillValidator>();
         builder.Services.AddSingleton<BrowseCatalogUseCase>();
         builder.Services.AddSingleton<GetSkillDetailUseCase>();
+        builder.Services.AddSingleton<ValidateContentUseCase>();
 
         var app = builder.Build();
 
@@ -82,6 +83,7 @@ internal static class WebApp
         app.MapHealth();
         app.MapCatalog();
         app.MapDocs();
+        app.MapValidate();
         app.MapFallback("/api/{**rest}", () => ApiErrors.UnknownApi());
         app.MapFallbackToFile("index.html");
         return app;

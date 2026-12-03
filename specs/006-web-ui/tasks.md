@@ -138,18 +138,18 @@ description: "Task list for 006-web-ui（SkillHub 網頁畫面：Skill 目錄與
 
 ### Tests for User Story 3
 
-- [ ] T046 [P] [US3] 撰寫 `UT/Application/ValidateContentUseCaseTests.cs`：1,048,576 bytes 可以、1,048,577 → SH-E202；無 BOM 含 `0x00` → SH-E203；UTF-16LE／BE、UTF-32 BOM 開頭 → 不拒絕、結果為 SH-E102、`Content=null`；合法內容 → `SyntaxOnly` 結果（腳本 SH-W104）、`Content` 等於原文
-- [ ] T047 [P] [US3] 撰寫 `WIT/ValidateApiTests.cs`：`POST /api/validate` 合法 → 200、`passed=true`、`fileName="SKILL.md"`；缺 owner 且版本錯 → 2 筆錯誤（US3 情境 2）；JSON 壞掉、缺 `content`、`content` 非字串、Content-Type 錯 → 400 SH-E204；超過上限 → 413 SH-E202；本體超過 2 MiB → 413 SH-E202（不是 500；TestServer 不套用 Kestrel 上限，所以另以子程序的真 Kestrel 驗證一次，由 T011 移來）；含 `\u0000` → 400 SH-E203；`scripts/run.ps1` → SH-W104、不失敗；`../outside.ps1`、絕對路徑 → SH-E118
-- [ ] T048 [P] [US3] 撰寫 `WIT/UploadApiTests.cs`：`.md`、`.MD` 可上傳且 `content` 回傳原文；`.txt` → SH-E203；兩個檔案、沒有檔案 → SH-E203；檔名含路徑時 `fileName` 只留檔名；Big5、UTF-16 → 200、`result` 含 SH-E102、`content=null`；0 byte 的 `.md` → 200、`result` 含 SH-E101、`content=""`；1,048,577 bytes → 413 SH-E202；超過 2 MiB → 413 SH-E202（不是 500）
-- [ ] T049 [P] [US3] 撰寫 `WIT/OnlineValidationParityTests.cs`（SC-003）：對 `FX/invalid/` 與 `FX/seed/`、`FX/valid/` 中每個案例，以 `POST /api/validate` 送 SKILL.md 內容，與 CLI `skillhub validate <資料夾> --ci` 的 `(code, field, line)` 集合比較：不需要檔案系統的案例 100% 相同；需要檔案系統的案例（`script-missing`、`script-is-directory`，以及有腳本的合法樣本）不出現 SH-E119，改為 SH-W104，其他碼相同
-- [ ] T050 [P] [US3] 撰寫 `WC/src/validate/inputLimits.test.ts`：UTF-8 位元組計算（中文 3 bytes、emoji 4 bytes）、1,048,576 邊界、只有空白視為空、副檔名 `.md` 不分大小寫
-- [ ] T051 [P] [US3] 撰寫 `WC/src/validate/ValidatePage.test.tsx`：空白內容時按鈕停用並提示「請輸入或上傳 SKILL.md 內容」；超過上限不送出請求並顯示上限訊息；驗證中顯示「驗證中…」並停用；通過時列出名稱、版本、負責人、支援的 CLI；失敗時錯誤表格；SH-W104 警告文字；上傳 `.md` 後內容放進編輯區並顯示結果、可修改後再驗證；上傳 `.txt` 前端直接拒絕；上傳 0 byte 的 `.md` → 顯示 SH-E101 錯誤表格、編輯區為空；SH-E202／E203 顯示 `message` 與 `suggestion`；請求失敗或逾時（fake timers 15 秒）→ 內容保留、按鈕恢復、顯示「驗證請求失敗，請稍後再試」
+- [X] T046 [P] [US3] 撰寫 `UT/Application/ValidateContentUseCaseTests.cs`：1,048,576 bytes 可以、1,048,577 → SH-E202；無 BOM 含 `0x00` → SH-E203；UTF-16LE／BE、UTF-32 BOM 開頭 → 不拒絕、結果為 SH-E102、`Content=null`；合法內容 → `SyntaxOnly` 結果（腳本 SH-W104）、`Content` 等於原文
+- [X] T047 [P] [US3] 撰寫 `WIT/ValidateApiTests.cs`：`POST /api/validate` 合法 → 200、`passed=true`、`fileName="SKILL.md"`；缺 owner 且版本錯 → 2 筆錯誤（US3 情境 2）；JSON 壞掉、缺 `content`、`content` 非字串、Content-Type 錯 → 400 SH-E204；超過上限 → 413 SH-E202；本體超過 2 MiB → 413 SH-E202（不是 500；TestServer 不套用 Kestrel 上限，所以另以子程序的真 Kestrel 驗證一次，由 T011 移來）；含 `\u0000` → 400 SH-E203；`scripts/run.ps1` → SH-W104、不失敗；`../outside.ps1`、絕對路徑 → SH-E118
+- [X] T048 [P] [US3] 撰寫 `WIT/UploadApiTests.cs`：`.md`、`.MD` 可上傳且 `content` 回傳原文；`.txt` → SH-E203；兩個檔案、沒有檔案 → SH-E203；檔名含路徑時 `fileName` 只留檔名；Big5、UTF-16 → 200、`result` 含 SH-E102、`content=null`；0 byte 的 `.md` → 200、`result` 含 SH-E101、`content=""`；1,048,577 bytes → 413 SH-E202；超過 2 MiB → 413 SH-E202（不是 500）
+- [X] T049 [P] [US3] 撰寫 `WIT/OnlineValidationParityTests.cs`（SC-003）：對 `FX/invalid/` 與 `FX/seed/`、`FX/valid/` 中每個案例，以 `POST /api/validate` 送 SKILL.md 內容，與 CLI `skillhub validate <資料夾> --ci` 的 `(code, field, line)` 集合比較：不需要檔案系統的案例 100% 相同；需要檔案系統的案例（`script-missing`、`script-is-directory`，以及有腳本的合法樣本）不出現 SH-E119，改為 SH-W104，其他碼相同
+- [X] T050 [P] [US3] 撰寫 `WC/src/validate/inputLimits.test.ts`：UTF-8 位元組計算（中文 3 bytes、emoji 4 bytes）、1,048,576 邊界、只有空白視為空、副檔名 `.md` 不分大小寫
+- [X] T051 [P] [US3] 撰寫 `WC/src/validate/ValidatePage.test.tsx`：空白內容時按鈕停用並提示「請輸入或上傳 SKILL.md 內容」；超過上限不送出請求並顯示上限訊息；驗證中顯示「驗證中…」並停用；通過時列出名稱、版本、負責人、支援的 CLI；失敗時錯誤表格；SH-W104 警告文字；上傳 `.md` 後內容放進編輯區並顯示結果、可修改後再驗證；上傳 `.txt` 前端直接拒絕；上傳 0 byte 的 `.md` → 顯示 SH-E101 錯誤表格、編輯區為空；SH-E202／E203 顯示 `message` 與 `suggestion`；請求失敗或逾時（fake timers 15 秒）→ 內容保留、按鈕恢復、顯示「驗證請求失敗，請稍後再試」
 
 ### Implementation for User Story 3
 
-- [ ] T052 [US3] Application：`src/SkillHub.Application/Web/ValidateContentUseCase.cs` 與 `OnlineValidation`（`Web/Catalog.cs`）
-- [ ] T053 [US3] Web：`Endpoints/ValidateEndpoints.cs`（`POST /api/validate`、`POST /api/validate/upload`；`MaxRequestBodySize` 2 MiB；副檔名與檔案數檢查；檔名去除路徑）、`Dto/ApiDtos.cs` 加線上驗證型別
-- [ ] T054 [US3] 前端：`WC/src/validate/inputLimits.ts`、`ValidatePage.tsx`
+- [X] T052 [US3] Application：`src/SkillHub.Application/Web/ValidateContentUseCase.cs` 與 `OnlineValidation`（`Web/Catalog.cs`）
+- [X] T053 [US3] Web：`Endpoints/ValidateEndpoints.cs`（`POST /api/validate`、`POST /api/validate/upload`；`MaxRequestBodySize` 2 MiB；副檔名與檔案數檢查；檔名去除路徑）、`Dto/ApiDtos.cs` 加線上驗證型別
+- [X] T054 [US3] 前端：`WC/src/validate/inputLimits.ts`、`ValidatePage.tsx`
 
 **Checkpoint**: 三個 User Story 都可獨立運作。
 
