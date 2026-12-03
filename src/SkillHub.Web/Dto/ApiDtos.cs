@@ -1,3 +1,4 @@
+using SkillHub.Application.Ports;
 using SkillHub.Application.Web;
 using SkillHub.Domain.Model;
 
@@ -23,6 +24,10 @@ internal sealed record SkillDisplayDto(string? Name, string? Version, string? De
 internal sealed record SkillSummaryDto(string Path, SkillDisplayDto Display, bool Passed, int ErrorCount, int WarningCount, bool HasDuplicateName);
 
 internal sealed record CatalogDto(string SkillsRoot, bool SkillsRootExists, IReadOnlyList<SkillSummaryDto> Skills);
+
+internal sealed record SourceDto(string Status, string? Text);
+
+internal sealed record SkillDetailDto(string Path, SkillDisplayDto Display, ValidationResultDto Result, string? Body, SourceDto Source);
 
 internal static class ApiDtoMapper
 {
@@ -51,4 +56,21 @@ internal static class ApiDtoMapper
 
     public static CatalogDto ToDto(this Catalog catalog) =>
         new(catalog.SkillsRoot, catalog.SkillsRootExists, catalog.Entries.Select(ToSummary).ToList());
+
+    public static string ToValue(this SourceStatus status) => status switch
+    {
+        SourceStatus.Ok => "ok",
+        SourceStatus.Empty => "empty",
+        SourceStatus.NotUtf8 => "notUtf8",
+        _ => "unreadable",
+    };
+
+    /// <summary>原文只在可用 UTF-8 顯示時回傳（contracts/web-api.md）。</summary>
+    public static SkillDetailDto ToDto(this SkillDetail detail) =>
+        new(
+            detail.Entry.RelativePath,
+            detail.Entry.Display.ToDto(),
+            detail.Entry.Result.ToDto(),
+            detail.Body,
+            new SourceDto(detail.SourceStatus.ToValue(), detail.SourceStatus == SourceStatus.Ok ? detail.SourceText : null));
 }

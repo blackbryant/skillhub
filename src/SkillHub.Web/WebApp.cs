@@ -59,6 +59,7 @@ internal static class WebApp
         builder.Services.AddSingleton<ISkillDocumentReader, FileSkillDocumentReader>();
         builder.Services.AddSingleton<SkillValidator>();
         builder.Services.AddSingleton<BrowseCatalogUseCase>();
+        builder.Services.AddSingleton<GetSkillDetailUseCase>();
 
         var app = builder.Build();
 

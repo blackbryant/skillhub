@@ -111,20 +111,20 @@ description: "Task list for 006-web-ui（SkillHub 網頁畫面：Skill 目錄與
 
 ### Tests for User Story 2
 
-- [ ] T035 [P] [US2] 撰寫 `UT/Application/GetSkillDetailUseCaseTests.cs`：完全相同的相對路徑才找得到；`..`、絕對路徑、反斜線、大小寫不同、空字串、null → null；`Body` 在 YAML 合法時有值、YAML 壞掉時為 null；`SourceStatus` 傳遞正確
-- [ ] T036 [P] [US2] 建立 `WIT/Fixtures/xss/`（依 contracts/ui-pages.md 樣本表：description 含 `<script>`，指令內容含所有樣本；描述資訊合法，只用假值）與 `WIT/Fixtures/with-script/`（`scripts/run.ps1` 內含標記字串 `SCRIPT-CONTENT-MARKER-006`）；非 UTF-8 與 0 byte 的檔案由測試以 `TempSkillsRoot` 動態產生，不提交二進位檔
-- [ ] T037 [P] [US2] 撰寫 `WIT/DetailApiTests.cs`：`pr-check` 的 `result.skill` 含 `minCli`、`scripts`；失敗的 Skill 的 `result.errors` 碼、欄位、行號、原因、建議與 `skillhub validate --ci` 對同一資料夾的輸出相同；`source.status` 為 `ok`／`empty`／`notUtf8`；YAML 壞掉時 `body=null`；同名 Skill 的詳細頁含 SH-W105；**所有 API 回應都不含** `SCRIPT-CONTENT-MARKER-006`；xss 樣本在 JSON 中原樣回傳（跳脫由前端負責），且回應 `Content-Type` 為 `application/json`
-- [ ] T038 [P] [US2] 撰寫 `WIT/PathTraversalTests.cs`：`path` 為 `../AGENTS.md`、`..%2F..%2FAGENTS.md`、`%2e%2e/x`、絕對路徑、`pr-check\SKILL.md`、`PR-CHECK/SKILL.md`、空值、缺參數 → 404 `SH-E201`；直接請求 `/pr-check/scripts/run.ps1` 等 Skill 檔案路徑拿不到檔案內容；`[SymlinkFact]` SKILL.md 符號連結指到資料夾外 → 不在目錄、詳細頁 404
-- [ ] T039 [P] [US2] 撰寫 `WC/src/components/IssueTable.test.tsx`（欄位：錯誤碼、欄位、行號、原因、建議；行號 0 顯示「—」；內容以文字顯示）與 `WC/src/components/SourceView.test.tsx`（每行有行號、最後一行可見於 DOM、HTML 樣本以文字顯示）
-- [ ] T040 [P] [US2] 撰寫 `WC/src/detail/DetailPage.test.tsx`：通過時描述資訊表格（含最低版本需求、沒有時「—」）；腳本只列路徑、通過但沒有腳本時「沒有附帶腳本」、驗證失敗（`result.skill` 為 null）時腳本區顯示「—」、**沒有**執行或下載按鈕；錯誤與警告分兩區；原始內容只在失敗且 `source.status=ok` 時出現；`notUtf8`／`empty`／`unreadable` 的固定文字；404 → 「找不到這個 Skill」＋「回到目錄」；缺 `path` 參數同樣；連線失敗；xss 樣本不執行
-- [ ] T041 [P] [US2] 撰寫 `WC/src/detail/DetailPage.perf.test.tsx`：2,000 行指令內容的詳細頁渲染 < 2 秒，最後一行存在於 DOM
+- [X] T035 [P] [US2] 撰寫 `UT/Application/GetSkillDetailUseCaseTests.cs`：完全相同的相對路徑才找得到；`..`、絕對路徑、反斜線、大小寫不同、空字串、null → null；`Body` 在 YAML 合法時有值、YAML 壞掉時為 null；`SourceStatus` 傳遞正確
+- [X] T036 [P] [US2] 建立 `WIT/Fixtures/xss/`（依 contracts/ui-pages.md 樣本表：description 含 `<script>`，指令內容含所有樣本；描述資訊合法，只用假值）與 `WIT/Fixtures/with-script/`（`scripts/run.ps1` 內含標記字串 `SCRIPT-CONTENT-MARKER-006`）；非 UTF-8 與 0 byte 的檔案由測試以 `TempSkillsRoot` 動態產生，不提交二進位檔
+- [X] T037 [P] [US2] 撰寫 `WIT/DetailApiTests.cs`：`pr-check` 的 `result.skill` 含 `minCli`、`scripts`；失敗的 Skill 的 `result.errors` 碼、欄位、行號、原因、建議與 `skillhub validate --ci` 對同一資料夾的輸出相同；`source.status` 為 `ok`／`empty`／`notUtf8`；YAML 壞掉時 `body=null`；同名 Skill 的詳細頁含 SH-W105；**所有 API 回應都不含** `SCRIPT-CONTENT-MARKER-006`；xss 樣本在 JSON 中原樣回傳（跳脫由前端負責），且回應 `Content-Type` 為 `application/json`
+- [X] T038 [P] [US2] 撰寫 `WIT/PathTraversalTests.cs`：`path` 為 `../AGENTS.md`、`..%2F..%2FAGENTS.md`、`%2e%2e/x`、絕對路徑、`pr-check\SKILL.md`、`PR-CHECK/SKILL.md`、空值、缺參數 → 404 `SH-E201`；直接請求 `/pr-check/scripts/run.ps1` 等 Skill 檔案路徑拿不到檔案內容；`[SymlinkFact]` SKILL.md 符號連結指到資料夾外 → 不在目錄、詳細頁 404
+- [X] T039 [P] [US2] 撰寫 `WC/src/components/IssueTable.test.tsx`（欄位：錯誤碼、欄位、行號、原因、建議；行號 0 顯示「—」；內容以文字顯示）與 `WC/src/components/SourceView.test.tsx`（每行有行號、最後一行可見於 DOM、HTML 樣本以文字顯示）
+- [X] T040 [P] [US2] 撰寫 `WC/src/detail/DetailPage.test.tsx`：通過時描述資訊表格（含最低版本需求、沒有時「—」）；腳本只列路徑、通過但沒有腳本時「沒有附帶腳本」、驗證失敗（`result.skill` 為 null）時腳本區顯示「—」、**沒有**執行或下載按鈕；錯誤與警告分兩區；原始內容只在失敗且 `source.status=ok` 時出現；`notUtf8`／`empty`／`unreadable` 的固定文字；404 → 「找不到這個 Skill」＋「回到目錄」；缺 `path` 參數同樣；連線失敗；xss 樣本不執行
+- [X] T041 [P] [US2] 撰寫 `WC/src/detail/DetailPage.perf.test.tsx`：2,000 行指令內容的詳細頁渲染 < 2 秒，最後一行存在於 DOM
 
 ### Implementation for User Story 2
 
-- [ ] T042 [US2] Application：`src/SkillHub.Application/Web/GetSkillDetailUseCase.cs` 與 `SkillDetail`（`Web/Catalog.cs`）
-- [ ] T043 [US2] Web：`Endpoints/CatalogEndpoints.cs` 加 `GET /api/skill`、`Dto/ApiDtos.cs` 加詳細頁型別；找不到 → 404 SH-E201
-- [ ] T044 [P] [US2] 前端：`WC/src/components/IssueTable.tsx`、`SourceView.tsx`
-- [ ] T045 [US2] 前端：`WC/src/detail/DetailPage.tsx`
+- [X] T042 [US2] Application：`src/SkillHub.Application/Web/GetSkillDetailUseCase.cs` 與 `SkillDetail`（`Web/Catalog.cs`）
+- [X] T043 [US2] Web：`Endpoints/CatalogEndpoints.cs` 加 `GET /api/skill`、`Dto/ApiDtos.cs` 加詳細頁型別；找不到 → 404 SH-E201
+- [X] T044 [P] [US2] 前端：`WC/src/components/IssueTable.tsx`、`SourceView.tsx`
+- [X] T045 [US2] 前端：`WC/src/detail/DetailPage.tsx`
 
 **Checkpoint**: US1＋US2 可獨立運作；quickstart 第 5、7 節可手動驗證。
 

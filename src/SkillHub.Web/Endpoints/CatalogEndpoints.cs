@@ -13,5 +13,12 @@ internal static class CatalogEndpoints
             var catalog = await useCase.ExecuteAsync(settings.SkillsRoot, cancellationToken).ConfigureAwait(false);
             return Results.Json(catalog.ToDto());
         });
+
+        // US2、FR-004：路徑必須與目錄中某一筆完全相同，否則 404 SH-E201（research R4）
+        app.MapGet("/api/skill", async (string? path, GetSkillDetailUseCase useCase, WebSettings settings, CancellationToken cancellationToken) =>
+        {
+            var detail = await useCase.ExecuteAsync(settings.SkillsRoot, path, cancellationToken).ConfigureAwait(false);
+            return detail is null ? ApiErrors.NotFoundSkill() : Results.Json(detail.ToDto());
+        });
     }
 }
