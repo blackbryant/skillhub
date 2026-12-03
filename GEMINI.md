@@ -40,5 +40,13 @@
 ## 5. 回報（LINE / herdr）
 
 任務完成後，依你的角色把結果寫到 `ROLE.local.md` 指定的 `.herdr-line/` 目錄（格式沿用既有回報：結論／已完成／阻塞點／下一步）。
-請使用http://127.0.0.1:8787/callback  回報進度
+長任務（可能超過 30 分鐘）要在中途主動推播進度到 LINE（`/callback` 是 LINE webhook，agent 不能用）：
+
+```bash
+TOK=$(cat "<ROLE.local.md 指定的 .herdr-line 目錄>/.notify-token")
+curl -s -X POST http://127.0.0.1:8787/notify -H "X-Notify-Token: $TOK"   -H "Content-Type: application/json" --data '{"role":"<你的角色>","text":"<進度，一兩句>"}'
+# 或推送整份報告：--data '{"role":"<你的角色>","file":"<md 檔絕對路徑>"}'
+```
+
+每完成一道 SDD 關卡（或交棒給下一個角色）時推播一次。LINE 橋接任務逾時後才寫好的結果檔，橋接程式仍會補送。
 
