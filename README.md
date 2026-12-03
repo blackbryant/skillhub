@@ -7,3 +7,4 @@
 - 開發規則：[.specify/memory/constitution.md](.specify/memory/constitution.md)
 - AI agent 共用規則：[AGENTS.md](AGENTS.md)（= CLAUDE.md = GEMINI.md）
 - 功能規格：`specs/NNN-<slug>/`
+- Skill 作者格式說明（F01）：[specs/001-skill-format/contracts/skill-format.md](specs/001-skill-format/contracts/skill-format.md)

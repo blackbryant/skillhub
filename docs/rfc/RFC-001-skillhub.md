@@ -57,7 +57,7 @@ skills/
     tests/fixtures/     # QA 基準輸入與預期輸出
   gherkin-to-tests/
   log-redact/
-schema/skill.schema.json
+schema/skill.schema.json   # 註：F01 決議不另產出 JSON Schema 規則檔，格式規則只在驗證器 Domain 層維護（見 specs/001-skill-format/research.md R1）
 CODEOWNERS
 ```
 
