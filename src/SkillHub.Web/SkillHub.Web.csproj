@@ -7,6 +7,8 @@
     <ClientOutDir>$(MSBuildProjectDirectory)\wwwroot</ClientOutDir>
     <!-- 前端由 BuildClient 建置後複製到輸出資料夾；不使用 SDK 的靜態資產管線（檔名每次建置都會變） -->
     <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+    <!-- Web SDK 的 dotnet run 預設以專案資料夾為工作目錄；改成執行指令的資料夾，skills 選項的相對路徑與預設 ./skills 才會以 repo 根目錄為準（quickstart §2） -->
+    <RunWorkingDirectory>$(MSBuildStartupDirectory)</RunWorkingDirectory>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\SkillHub.Application\SkillHub.Application.csproj" />

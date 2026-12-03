@@ -157,12 +157,12 @@ description: "Task list for 006-web-ui（SkillHub 網頁畫面：Skill 目錄與
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T055 [P] 撰寫並通過 `WIT/CatalogPerformanceTests.cs`：以 `TempSkillsRoot` 產生 50 份合法 Skill，`GET /api/skills` < 1 秒（SC-002 的後端部分）
-- [ ] T056 [P] 撰寫並通過 `WC/src/catalog/CatalogPage.perf.test.tsx`：50 筆目錄渲染與每次搜尋／篩選反應 < 0.5 秒（SC-002）
-- [ ] T057 [P] 撰寫並通過 `WIT/WebLoggingTests.cs`：`--verbose` 時，目錄、詳細、線上驗證的請求日誌不含 SKILL.md 內容、貼上的內容與腳本內容（research R19）
-- [ ] T058 `WC/src/styles.css` 768px 版面：卡片單欄、工具列換行、表格外層 `overflow-x: auto`；以 quickstart 手動確認「驗證」「清除條件」等按鈕不被截掉（jsdom 無法量測版面，如實記錄為手動確認）
-- [ ] T059 `dotnet build SkillHub.sln -c Release` 0 警告 0 錯誤；`npm run build`（含 `tsc --noEmit`）無錯誤；`dotnet test --collect:"XPlat Code Coverage"` Domain、Application 行覆蓋率 ≥ 90%；QA `tests/acceptance` 另行執行並通過
-- [ ] T060 依 quickstart.md 第 1–10 節實際走一遍，記錄結果；與文件不符之處回寫 quickstart／contracts
+- [X] T055 [P] 撰寫並通過 `WIT/CatalogPerformanceTests.cs`：以 `TempSkillsRoot` 產生 50 份合法 Skill，`GET /api/skills` < 1 秒（SC-002 的後端部分）
+- [X] T056 [P] 撰寫並通過 `WC/src/catalog/CatalogPage.perf.test.tsx`：50 筆目錄渲染與每次搜尋／篩選反應 < 0.5 秒（SC-002）
+- [X] T057 [P] 撰寫並通過 `WIT/WebLoggingTests.cs`：`--verbose` 時，目錄、詳細、線上驗證的請求日誌不含 SKILL.md 內容、貼上的內容與腳本內容（research R19）
+- [X] T058 `WC/src/styles.css` 768px 版面：卡片單欄、工具列換行、表格外層 `overflow-x: auto`；以 quickstart 手動確認「驗證」「清除條件」等按鈕不被截掉（jsdom 無法量測版面，如實記錄為手動確認）
+- [X] T059 `dotnet build SkillHub.sln -c Release` 0 警告 0 錯誤；`npm run build`（含 `tsc --noEmit`）無錯誤；`dotnet test --collect:"XPlat Code Coverage"` Domain、Application 行覆蓋率 ≥ 90%；QA `tests/acceptance` 另行執行並通過
+- [X] T060 依 quickstart.md 第 1–10 節實際走一遍，記錄結果；與文件不符之處回寫 quickstart／contracts
 
 ---
 

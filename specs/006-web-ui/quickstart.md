@@ -122,3 +122,22 @@ dotnet run --project src/SkillHub.Web -- --port 5200                    # 改用
 ## 10. 效能（SC-002、Edge Cases）
 
 由測試量測：`CatalogPerformanceTests`（50 份 Skill，`/api/skills` < 1 秒）、`CatalogPage.perf.test.tsx`（50 筆渲染與篩選 < 0.5 秒）、`DetailPage.perf.test.tsx`（2,000 行指令內容渲染 < 2 秒）。
+
+## 走查紀錄（Developer，2026-12-03，T060）
+
+以 curl 對真的服務走過第 2–9 節（瀏覽器操作的部分由 Vitest 元件測試涵蓋，下表標明）。
+
+| 節 | 結果 |
+| --- | --- |
+| 1 | 建置 0 警告 0 錯誤；.NET、QA 驗收、Vitest 全部通過（數字見 1203-006-implement 報告） |
+| 2 | `dotnet run` 7 秒內印出三行啟動訊息；`/` 200、`/api/skills` 3 筆皆通過。**走查時發現**：Web SDK 的 `dotnet run` 原本以專案資料夾為工作目錄，`--skills` 相對路徑會解析到 `src/SkillHub.Web/` 底下而得到空目錄；已在 `SkillHub.Web.csproj` 設定 `RunWorkingDirectory`，指令照本文件不需修改 |
+| 3 | 混合資料夾 4 筆、依 path 排序；missing-owner `passed=false`、1 個錯誤。搜尋／篩選由 `CatalogPage.test.tsx` 驗證 |
+| 4 | 空資料夾 `skillsRootExists=true`、0 筆；不存在的資料夾照常啟動、`skillsRootExists=false` |
+| 5 | pr-check 含 minCli 與腳本路徑、無腳本內容；missing-owner 為 `SH-E110 / owner / 1`；`..%2F..%2FAGENTS.md` → 404 SH-E201 |
+| 6 | 貼上 pr-check → 通過、`SH-W104 scripts[0]`；three-errors 的 (碼, 欄位, 行號) 與 CLI 完全相同；上傳 missing-owner 回傳原文；`.txt` → 400 SH-E203。按鈕停用、1 MB、後端停止等畫面行為由 `ValidatePage.test.tsx` 驗證 |
+| 7 | CSP、nosniff、Referrer-Policy 都在；`Host: evil.example` → 400；只聽 `127.0.0.1:5199` 與 `[::1]:5199`。XSS 由 `DetailPage.test.tsx`、`SafeMarkdown.test.tsx` 驗證 |
+| 8 | 連接埠被占用 → SH-E206、exit 69；`--port abc` → SH-E190、exit 64 |
+| 9 | 服務開著時補上 owner，重新請求 `/api/skills` 該筆變成通過 |
+| 10 | `CatalogPerformanceTests`、`CatalogPage.perf.test.tsx`、`DetailPage.perf.test.tsx` 通過 |
+
+未在真的瀏覽器目視確認：768px 版面（T058）與第 7 節 Console 無執行樣本，留給 QA 驗收時確認。

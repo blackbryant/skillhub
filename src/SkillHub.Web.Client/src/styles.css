@@ -71,10 +71,15 @@ th { background: var(--bg); white-space: nowrap; }
 textarea.editor { width: 100%; min-height: 320px; padding: 10px; font-size: 0.9rem; border: 1px solid var(--line); border-radius: 8px; }
 .actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
 .hint { color: var(--muted); }
+.actions button { flex: 0 0 auto; padding: 6px 18px; font: inherit; }
+.upload { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.upload input { max-width: 100%; }
 
 /* Edge Cases：768px 仍可閱讀，按鈕不被截掉 */
 @media (max-width: 900px) {
   .cards { grid-template-columns: 1fr; }
   .content { padding: 16px; }
-  .topbar { padding: 10px 16px; gap: 12px; }
+  .topbar { padding: 10px 16px; gap: 12px; flex-wrap: wrap; }
+  .toolbar > * { flex: 1 1 100%; }
+  .toolbar select { width: 100%; }
 }
