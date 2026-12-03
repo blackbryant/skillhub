@@ -8,3 +8,11 @@
 - AI agent 共用規則：[AGENTS.md](AGENTS.md)（= CLAUDE.md = GEMINI.md）
 - 功能規格：`specs/NNN-<slug>/`
 - Skill 作者格式說明（F01）：[specs/001-skill-format/contracts/skill-format.md](specs/001-skill-format/contracts/skill-format.md)
+
+## 開啟網頁畫面（006）
+
+```bash
+dotnet run --project src/SkillHub.Web -- --skills <Skill 資料夾> [--port 5199]
+```
+
+接著用瀏覽器打開 http://localhost:5199/ 。網頁共有三頁：Skill 目錄、Skill 詳細、線上驗證。網站只在本機開放，其他電腦連不進來。
