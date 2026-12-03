@@ -44,8 +44,9 @@
 
 ```bash
 TOK=$(cat "<ROLE.local.md 指定的 .herdr-line 目錄>/.notify-token")
-curl -s -X POST http://127.0.0.1:8787/notify -H "X-Notify-Token: $TOK"   -H "Content-Type: application/json" --data '{"role":"<你的角色>","text":"<進度，一兩句>"}'
-# 或推送整份報告：--data '{"role":"<你的角色>","file":"<md 檔絕對路徑>"}'
+# Windows 上中文直接放在命令列會變亂碼：先把 JSON 用 UTF-8 寫成檔案，再用 --data-binary @檔案 送出
+# n.json 內容：{"role":"<你的角色>","text":"<進度，一兩句>"}，或 {"role":"<你的角色>","file":"<md 檔絕對路徑>"}
+curl -s -X POST http://127.0.0.1:8787/notify -H "X-Notify-Token: $TOK"   -H "Content-Type: application/json" --data-binary @n.json
 ```
 
 每完成一道 SDD 關卡（或交棒給下一個角色）時推播一次。LINE 橋接任務逾時後才寫好的結果檔，橋接程式仍會補送。
