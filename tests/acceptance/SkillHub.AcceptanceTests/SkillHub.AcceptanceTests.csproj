@@ -10,8 +10,9 @@
     <PackageReference Include="coverlet.collector" />
   </ItemGroup>
   <ItemGroup>
-    <!-- 僅為取得建置後的 skillhub.dll 執行黑箱程序測試，不直接引用內部型別 -->
+    <!-- 僅為取得建置後的 skillhub.dll 與 SkillHub.Web.dll 執行黑箱程序／HTTP 測試，不直接引用內部型別 -->
     <ProjectReference Include="..\..\..\src\SkillHub.Cli\SkillHub.Cli.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\src\SkillHub.Web\SkillHub.Web.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
