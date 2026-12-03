@@ -27,6 +27,16 @@ public static class ErrorCodes
     public const string DuplicateTarget = "SH-W102";
     public const string DuplicateScript = "SH-W103";
 
+    // 006-web-ui（specs/006-web-ui/contracts/error-codes.md）
+    public const string ScriptUnverifiedOnline = "SH-W104";
+    public const string DuplicateName = "SH-W105";
+    public const string SkillNotFound = "SH-E201";
+    public const string ContentTooLarge = "SH-E202";
+    public const string UnsupportedUpload = "SH-E203";
+    public const string BadRequest = "SH-E204";
+    public const string PortInUse = "SH-E206";
+    public const string WebInternalError = "SH-E299";
+
     /// <summary>檔案層級欄位標示（spec Edge Cases，全形括號）。</summary>
     public const string FileField = "（檔案）";
     public const string FrontmatterField = "（描述資訊）";

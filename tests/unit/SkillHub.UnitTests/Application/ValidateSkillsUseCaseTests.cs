@@ -17,6 +17,9 @@ public class ValidateSkillsUseCaseTests
     {
         public Task<DocumentReadResult> ReadAsync(SkillSource source, CancellationToken cancellationToken) =>
             Task.FromResult(documents[source.Path]);
+
+        // 006：介面新增的記憶體內讀取；CLI 流程不使用
+        public DocumentReadResult Read(byte[] content) => throw new NotSupportedException();
     }
 
     private static DocumentReadResult Doc(string frontmatter) => DocumentReadResult.Ok(TestDocs.Parse(TestDocs.Md(frontmatter)));

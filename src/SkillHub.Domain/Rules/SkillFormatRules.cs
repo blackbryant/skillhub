@@ -30,8 +30,20 @@ public static class SkillFormatRules
         ["targets"] = "targets: [claude, codex, gemini]",
     };
 
-    public static SkillValidationResult Validate(string path, string skillDirectory, SkillDocument document, ISkillFileSystem fileSystem)
+    /// <param name="fileSystem"><see cref="ScriptCheckMode.FileSystem"/> 時必填；線上驗證（<see cref="ScriptCheckMode.SyntaxOnly"/>）不使用。</param>
+    /// <param name="mode">腳本檢查方式（006 research R2）：預設照 F01 檢查檔案系統。</param>
+    public static SkillValidationResult Validate(
+        string path,
+        string skillDirectory,
+        SkillDocument document,
+        ISkillFileSystem? fileSystem,
+        ScriptCheckMode mode = ScriptCheckMode.FileSystem)
     {
+        if (mode == ScriptCheckMode.FileSystem)
+        {
+            ArgumentNullException.ThrowIfNull(fileSystem);
+        }
+
         var context = new RuleContext(document);
 
         var name = RequiredScalar(context, "name");
@@ -70,7 +82,7 @@ public static class SkillFormatRules
 
         var targets = ReadTargets(context, out var declaredTargets);
         var minCli = ReadMinCli(context, declaredTargets);
-        var scripts = ReadScripts(context, skillDirectory, fileSystem);
+        var scripts = ReadScripts(context, skillDirectory, fileSystem, mode);
         ReportUnknownKeys(context);
 
         if (BodyRules.Check(document.Body, document.BodyStartLine) is { } bodyIssue)
@@ -232,7 +244,7 @@ public static class SkillFormatRules
         return result;
     }
 
-    private static IReadOnlyList<string> ReadScripts(RuleContext context, string skillDirectory, ISkillFileSystem fileSystem)
+    private static IReadOnlyList<string> ReadScripts(RuleContext context, string skillDirectory, ISkillFileSystem? fileSystem, ScriptCheckMode mode)
     {
         var result = new List<string>();
         var node = context.Find("scripts");
@@ -248,7 +260,9 @@ public static class SkillFormatRules
         }
 
         const string Suggestion = "把腳本放進 Skill 資料夾，並用相對路徑，例如 scripts/check.ps1";
-        var skillRoot = fileSystem.TryResolveRealPath(skillDirectory, out var resolvedRoot) ? resolvedRoot : Path.GetFullPath(skillDirectory);
+        var skillRoot = mode == ScriptCheckMode.FileSystem
+            ? (fileSystem!.TryResolveRealPath(skillDirectory, out var resolvedRoot) ? resolvedRoot : Path.GetFullPath(skillDirectory))
+            : "";
         var seen = new HashSet<string>(StringComparer.Ordinal);
 
         for (var i = 0; i < node.Items.Count; i++)
@@ -275,14 +289,24 @@ public static class SkillFormatRules
                 continue;
             }
 
+            if (mode == ScriptCheckMode.SyntaxOnly)
+            {
+                // FR-007：沒有 Skill 資料夾，存在與否、檔案或資料夾、符號連結指向都無法確認 → 警告，不判定失敗
+                context.Add(ErrorCodes.ScriptUnverifiedOnline, field, item.Line,
+                    $"線上驗證無法確認腳本檔案「{normalized}」是否存在、是不是檔案，以及符號連結指向哪裡",
+                    "在 Skill 資料夾中執行 skillhub validate 確認腳本檔案");
+                result.Add(normalized);
+                continue;
+            }
+
             var full = Path.GetFullPath(Path.Combine(skillDirectory, normalized));
-            if (!fileSystem.TryResolveRealPath(full, out var real))
+            if (!fileSystem!.TryResolveRealPath(full, out var real))
             {
                 context.Add(ErrorCodes.ScriptNotFile, field, item.Line, $"腳本「{normalized}」不存在", "確認檔案存在，且路徑指向檔案而不是資料夾");
                 continue;
             }
 
-            if (!IsUnder(real, skillRoot))
+            if (!PathContainment.IsUnder(real, skillRoot))
             {
                 context.Add(ErrorCodes.InvalidScriptPath, field, item.Line, $"腳本「{normalized}」解析符號連結後指向 Skill 資料夾以外", Suggestion);
                 continue;
@@ -298,14 +322,6 @@ public static class SkillFormatRules
         }
 
         return result;
-    }
-
-    private static bool IsUnder(string path, string root)
-    {
-        var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-        var p = path.Replace('\\', '/');
-        var r = root.Replace('\\', '/').TrimEnd('/') + "/";
-        return p.StartsWith(r, comparison);
     }
 
     private static void ReportUnknownKeys(RuleContext context)

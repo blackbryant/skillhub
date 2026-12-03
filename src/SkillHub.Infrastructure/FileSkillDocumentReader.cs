@@ -24,15 +24,22 @@ public sealed class FileSkillDocumentReader : ISkillDocumentReader
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return Fail(ErrorCodes.FileUnreadable, ErrorCodes.FileField, 0, "檔案不存在或無法讀取", "確認路徑正確，且有讀取權限");
+            return Fail(ErrorCodes.FileUnreadable, ErrorCodes.FileField, 0, "檔案不存在或無法讀取", "確認路徑正確，且有讀取權限")
+                with { SourceStatus = SourceStatus.Unreadable };
         }
 
-        if (bytes.Length == 0)
+        return Read(bytes);
+    }
+
+    public DocumentReadResult Read(byte[] content)
+    {
+        if (content.Length == 0)
         {
-            return Fail(ErrorCodes.FileUnreadable, ErrorCodes.FileField, 0, "檔案是空的（0 byte）", "在檔案中寫入描述資訊區塊與指令內容");
+            return Fail(ErrorCodes.FileUnreadable, ErrorCodes.FileField, 0, "檔案是空的（0 byte）", "在檔案中寫入描述資訊區塊與指令內容")
+                with { SourceText = "", SourceStatus = SourceStatus.Empty };
         }
 
-        if (HasUtf16Or32Bom(bytes))
+        if (HasUtf16Or32Bom(content))
         {
             return NotUtf8("檔案是 UTF-16 或 UTF-32 編碼，不是 UTF-8");
         }
@@ -40,15 +47,15 @@ public sealed class FileSkillDocumentReader : ISkillDocumentReader
         string text;
         try
         {
-            var offset = HasUtf8Bom(bytes) ? 3 : 0;
-            text = StrictUtf8.GetString(bytes, offset, bytes.Length - offset);
+            var offset = HasUtf8Bom(content) ? 3 : 0;
+            text = StrictUtf8.GetString(content, offset, content.Length - offset);
         }
         catch (DecoderFallbackException)
         {
             return NotUtf8("檔案不是 UTF-8 編碼");
         }
 
-        return FromText(text);
+        return FromText(text) with { SourceText = text, SourceStatus = SourceStatus.Ok };
     }
 
     /// <summary>從已解碼的文字切割並解析（單元測試也用這個入口）。</summary>
@@ -83,7 +90,8 @@ public sealed class FileSkillDocumentReader : ISkillDocumentReader
     }
 
     private static DocumentReadResult NotUtf8(string message) =>
-        Fail(ErrorCodes.NotUtf8, ErrorCodes.FileField, 1, message, "請用 UTF-8 重新儲存（可有或沒有 BOM）");
+        Fail(ErrorCodes.NotUtf8, ErrorCodes.FileField, 1, message, "請用 UTF-8 重新儲存（可有或沒有 BOM）")
+            with { SourceStatus = SourceStatus.NotUtf8 };
 
     private static DocumentReadResult Fail(string code, string field, int line, string message, string suggestion) =>
         DocumentReadResult.Failed([new ValidationIssue(code, field, line, message, suggestion)]);

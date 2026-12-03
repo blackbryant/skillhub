@@ -13,7 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\SkillHub.Web\SkillHub.Web.csproj" />
     <!-- SC-003 比對與 Fixtures：只要 CLI 的建置輸出，不參考其組件 -->
-    <ProjectReference Include="..\..\..\src\SkillHub.Cli\SkillHub.Cli.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\src\SkillHub.Cli\SkillHub.Cli.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
@@ -22,4 +22,11 @@
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+  <!-- WebAppFactory 與子程序都以測試輸出資料夾為 AppContext.BaseDirectory：把建置好的前端也放進來 -->
+  <Target Name="CopyClientForTests" AfterTargets="Build">
+    <ItemGroup>
+      <_TestClientFiles Include="$(MSBuildProjectDirectory)\..\..\..\src\SkillHub.Web\wwwroot\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_TestClientFiles)" DestinationFiles="@(_TestClientFiles->'$(OutDir)wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

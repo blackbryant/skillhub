@@ -3,6 +3,7 @@ using Serilog;
 using SkillHub.Application;
 using SkillHub.Domain;
 using SkillHub.Infrastructure;
+using SkillHub.Infrastructure.Logging;
 
 namespace SkillHub.Cli;
 

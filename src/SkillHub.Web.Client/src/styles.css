@@ -1,0 +1,80 @@
+/* 006：純 CSS，不使用行內樣式（CSP 沒有 'unsafe-inline'） */
+:root {
+  --fg: #1f2328;
+  --muted: #59636e;
+  --line: #d1d9e0;
+  --bg: #f6f8fa;
+  --ok: #1a7f37;
+  --ok-bg: #dafbe1;
+  --bad: #cf222e;
+  --bad-bg: #ffebe9;
+  --warn: #9a6700;
+  --warn-bg: #fff8c5;
+  --accent: #0969da;
+  font-family: "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  color: var(--fg);
+  background: #fff;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--accent); }
+code, pre, textarea.editor, .source { font-family: Consolas, "Cascadia Mono", "Noto Sans Mono", monospace; }
+
+.topbar { display: flex; align-items: center; gap: 24px; padding: 12px 24px; border-bottom: 1px solid var(--line); background: var(--bg); flex-wrap: wrap; }
+.brand { font-weight: 700; font-size: 1.2rem; text-decoration: none; color: var(--fg); }
+.nav { display: flex; gap: 16px; flex-wrap: wrap; }
+.nav a { text-decoration: none; padding: 4px 8px; border-radius: 6px; }
+.nav a.active { background: #ddf4ff; font-weight: 600; }
+.content { max-width: 1100px; margin: 0 auto; padding: 24px; }
+
+button { font: inherit; padding: 6px 14px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.primary { background: var(--ok); color: #fff; border-color: var(--ok); }
+
+.notice { border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; margin: 16px 0; background: var(--bg); }
+.notice h2 { margin-top: 0; font-size: 1.1rem; }
+.notice-error { border-color: var(--bad); background: var(--bad-bg); }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+.badge-ok { color: var(--ok); background: var(--ok-bg); }
+.badge-bad { color: var(--bad); background: var(--bad-bg); }
+.badge-warn { color: var(--warn); background: var(--warn-bg); }
+.tag { display: inline-block; padding: 1px 8px; margin-right: 4px; border: 1px solid var(--line); border-radius: 999px; font-size: 0.8rem; }
+
+.toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.toolbar input[type="search"] { flex: 1 1 260px; min-width: 200px; padding: 6px 10px; font: inherit; border: 1px solid var(--line); border-radius: 6px; }
+.toolbar select { font: inherit; padding: 6px; border: 1px solid var(--line); border-radius: 6px; }
+.count { color: var(--muted); margin: 8px 0; }
+
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; list-style: none; padding: 0; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-wrap: anywhere; }
+.card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.card dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0; font-size: 0.9rem; }
+.card dt { color: var(--muted); }
+.card dd { margin: 0; }
+
+.table-wrap { overflow-x: auto; margin: 8px 0 16px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { background: var(--bg); white-space: nowrap; }
+.meta-table th { width: 140px; }
+
+.markdown { border: 1px solid var(--line); border-radius: 8px; padding: 8px 20px; overflow-wrap: anywhere; }
+.markdown pre { background: var(--bg); padding: 10px; overflow-x: auto; }
+.link-text { text-decoration: underline dotted; }
+
+.source { border: 1px solid var(--line); border-radius: 8px; background: var(--bg); max-height: 70vh; overflow: auto; margin: 0; padding: 8px 0; font-size: 0.85rem; }
+.source-line { display: flex; white-space: pre-wrap; overflow-wrap: anywhere; }
+.source-line .ln { flex: 0 0 4.5em; padding-right: 10px; text-align: right; color: var(--muted); user-select: none; }
+
+textarea.editor { width: 100%; min-height: 320px; padding: 10px; font-size: 0.9rem; border: 1px solid var(--line); border-radius: 8px; }
+.actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+.hint { color: var(--muted); }
+
+/* Edge Cases：768px 仍可閱讀，按鈕不被截掉 */
+@media (max-width: 900px) {
+  .cards { grid-template-columns: 1fr; }
+  .content { padding: 16px; }
+  .topbar { padding: 10px 16px; gap: 12px; }
+}

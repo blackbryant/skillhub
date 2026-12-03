@@ -5,6 +5,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="YamlDotNet" />
+    <PackageReference Include="Serilog" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="SkillHub.UnitTests" />

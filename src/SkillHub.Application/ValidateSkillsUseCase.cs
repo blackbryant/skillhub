@@ -1,7 +1,6 @@
 using SkillHub.Application.Ports;
 using SkillHub.Domain.Abstractions;
 using SkillHub.Domain.Model;
-using SkillHub.Domain.Rules;
 
 namespace SkillHub.Application;
 
@@ -18,12 +17,11 @@ public sealed class ValidateSkillsUseCase(ISkillLocator locator, ISkillDocumentR
             results.Add(new SkillValidationResult(located.FailedPath ?? path, null, [located.Issue]));
         }
 
+        var validator = new SkillValidator(reader, fileSystem);
         foreach (var source in located.Sources)
         {
-            var read = await reader.ReadAsync(source, cancellationToken).ConfigureAwait(false);
-            results.Add(read.Document is null
-                ? new SkillValidationResult(source.Path, null, read.Issues)
-                : SkillFormatRules.Validate(source.Path, source.SkillDirectory, read.Document, fileSystem));
+            var (result, _) = await validator.ValidateAsync(source, cancellationToken).ConfigureAwait(false);
+            results.Add(result);
         }
 
         return new ValidationReport(results.OrderBy(r => r.Path, StringComparer.Ordinal).ToList());
