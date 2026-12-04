@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkillHub 006 改版方向 — 三版草稿比較入口</title>
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-subtle: #f1f0ec;
+      --ink: #18181b;
+      --ink-secondary: #52525b;
+      --ink-muted: #63636e;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+
+      --va-primary: #0f766e;
+      --va-soft: #e6f4f1;
+      --va-border: #99d5cc;
+
+      --vb-primary: #3730a3;
+      --vb-soft: #eef2ff;
+      --vb-border: #c7d2fe;
+
+      --vc-primary: #166534;
+      --vc-soft: #e6f4ea;
+      --vc-border: #86efac;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 2px 10px rgba(24, 24, 27, 0.05);
+
+      --font-sans: "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      --font-mono: "Cascadia Mono", Consolas, "Noto Sans Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    code, .mono { font-family: var(--font-mono); }
+
+    :focus-visible {
+      outline: 3px solid var(--va-primary);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      background: var(--ink);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      z-index: 1000;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .skip-link:focus { left: 12px; }
+
+    .hero {
+      background: #18181b;
+      color: #f4f4f5;
+      padding: 36px 24px 32px;
+      border-bottom: 1px solid #27272a;
+    }
+    .hero-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #99f6e4;
+      background: rgba(15, 118, 110, 0.25);
+      border: 1px solid rgba(153, 246, 228, 0.35);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.85rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0;
+      max-width: 780px;
+      color: #d4d4d8;
+      font-size: 0.98rem;
+    }
+
+    .main {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* 3 Version Cards */
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .ver-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .ver-accent-bar {
+      height: 6px;
+      width: 100%;
+    }
+    .bar-a { background: var(--va-primary); }
+    .bar-b { background: var(--vb-primary); }
+    .bar-c { background: var(--vc-primary); }
+
+    .ver-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+    .ver-tag-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ver-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+    }
+    .pill-a { background: var(--va-soft); color: var(--va-primary); border-color: var(--va-border); }
+    .pill-b { background: var(--vb-soft); color: var(--vb-primary); border-color: var(--vb-border); }
+    .pill-c { background: var(--vc-soft); color: var(--vc-primary); border-color: var(--vc-border); }
+
+    .rec-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      background: #18181b;
+      color: #ffffff;
+    }
+
+    .ver-card h2 {
+      margin: 0;
+      font-size: 1.32rem;
+    }
+    .ver-quote {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .ver-rationale {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+    .ver-points {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+    }
+    .ver-points li { margin-bottom: 5px; }
+
+    .ver-cta-wrap {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-open {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.94rem;
+      text-decoration: none;
+      color: #ffffff;
+    }
+    .btn-a { background: var(--va-primary); }
+    .btn-a:hover { background: #115e59; }
+    .btn-b { background: var(--vb-primary); }
+    .btn-b:hover { background: #312e81; }
+    .btn-c { background: var(--vc-primary); }
+    .btn-c:hover { background: #14532d; }
+
+    /* Sections */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel h2 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+    }
+    .panel-lead {
+      margin: 0 0 16px;
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Recommendation Highlight */
+    .rec-panel {
+      background: var(--va-soft);
+      border: 1px solid var(--va-border);
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+    }
+    .rec-panel h2 { margin: 0 0 8px; color: #115e59; font-size: 1.2rem; }
+    .rec-panel p { margin: 0 0 10px; color: var(--ink); font-size: 0.94rem; }
+    .rec-panel p:last-child { margin-bottom: 0; }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+    th {
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Compliance Chips */
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .check-box {
+      padding: 10px 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+
+    @media (max-width: 900px) {
+      .cards-3 { grid-template-columns: 1fr; }
+      .check-grid { grid-template-columns: 1fr; }
+      .hero { padding: 26px 16px; }
+      .main { padding: 20px 16px 48px; }
+      .panel, .rec-panel { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">跳到比較內容</a>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="eyebrow">006-WEB-UI REDESIGN · HTML PROTOTYPES</span>
+      <h1>SkillHub 網頁改版：三版互動草稿比較</h1>
+      <p>
+        針對使用者回饋「現況太制式化（灰白 GitHub 風、卡片用 dt/dd 欄位表、篩選用下拉選單、詳細與驗證都要跳頁）」，
+        在不超出 <code class="mono">spec 006</code> 範圍的前提下，從三種核心人物與工作情境出發，製作三套可互動的靜態 HTML 草稿供 PM 與團隊決策。
+      </p>
+    </div>
+  </header>
+
+  <main id="main-content" class="main">
+    <section aria-label="三版草稿入口">
+      <div class="cards-3">
+        <!-- Version A -->
+        <article class="ver-card">
+          <div class="ver-accent-bar bar-a" aria-hidden="true"></div>
+          <div class="ver-body">
+            <div class="ver-tag-row">
+              <span class="ver-pill pill-a">A 版 · 一般團隊成員</span>
+              <span class="rec-badge">UI/UX 首推主軸</span>
+            </div>
+            <h2>找得到</h2>
+            <p class="ver-quote">「我要快速找到一個支援我手邊 CLI、且驗證通過的 Skill。」</p>
+            <p class="ver-rationale">
+              <strong>設計理由：</strong>把「搜尋＋單鍵篩選＋免跳頁快速判斷」放到最前線。暖紙色底搭配精簡掃視清單與右側滑出預覽抽屜，讓成員不必離開搜尋結果就能看完整描述與指令。
+            </p>
+            <ul class="ver-points">
+              <li>大搜尋框置頂（支援按 <code class="mono">/</code> 快速聚焦）</li>
+              <li>CLI 與驗證狀態改為一目了然的可點 chips（附筆數）</li>
+              <li>點清單即開右側預覽抽屜，保留篩選脈絡，並可一鍵展開獨立詳細頁</li>
+              <li>徹底移除制式 <code class="mono">dt/dd</code> 卡片表，改為自然視覺層級</li>
+            </ul>
+            <div class="ver-cta-wrap">
+              <a href="v-a.html" class="btn-open btn-a">開啟 A 版互動草稿 →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Version B -->
+        <article class="ver-card">
+          <div class="ver-accent-bar bar-b" aria-hidden="true"></div>
+          <div class="ver-body">
+            <div class="ver-tag-row">
+              <span class="ver-pill pill-b">B 版 · Skill 作者</span>
+            </div>
+            <h2>作者工作台</h2>
+            <p class="ver-quote">「我寫的 SKILL.md 到底哪一行錯、要怎麼改才會過？」</p>
+            <p class="ver-rationale">
+              <strong>設計理由：</strong>以開發者熟悉的 IDE 工作台節奏設計，重點縮短「看錯誤 → 找行號 → 改完重驗」的除錯迴圈，並在目錄頂部直接呈現整體健康度。
+            </p>
+            <ul class="ver-points">
+              <li>目錄頂部健康度進度條（75% 通過）＋可點 KPI 卡片快篩失敗／警告</li>
+              <li>線上驗證左右分割：左暗色行號編輯區、右結構化錯誤／警告診斷</li>
+              <li>點任一錯誤自動跳到左側對應行號、標紅並帶出修改建議條</li>
+              <li>目錄與詳細頁皆可一鍵「帶入驗證器」直接試改</li>
+            </ul>
+            <div class="ver-cta-wrap">
+              <a href="v-b.html" class="btn-open btn-b">開啟 B 版互動草稿 →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Version C -->
+        <article class="ver-card">
+          <div class="ver-accent-bar bar-c" aria-hidden="true"></div>
+          <div class="ver-body">
+            <div class="ver-tag-row">
+              <span class="ver-pill pill-c">C 版 · 新人／第一次用</span>
+            </div>
+            <h2>第一次用</h2>
+            <p class="ver-quote">「剛打開 SkillHub，我不知道從哪裡開始，也不會寫 SKILL.md。」</p>
+            <p class="ver-rationale">
+              <strong>設計理由：</strong>消除空白頁面與專業術語焦慮。首頁用三張任務導向入口引導動線，線上驗證加上 3 步驟提示、一鍵範本與即時 5 個必填欄位打勾清單。
+            </p>
+            <ul class="ver-points">
+              <li>首頁三大任務入口：找現成 Skill／照範本寫一個／檢查手邊檔案</li>
+              <li>白話篩選提示（「你用哪個 AI CLI？」），降低首次使用門檻</li>
+              <li>一鍵帶入最小範本、含腳本範本或出錯練習題，邊改邊看欄位勾選</li>
+              <li>溫潤草木綠視覺與圓角大卡片，跳脫冰冷工具感</li>
+            </ul>
+            <div class="ver-cta-wrap">
+              <a href="v-c.html" class="btn-open btn-c">開啟 C 版互動草稿 →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="rec-panel" aria-labelledby="rec-heading">
+      <h2 id="rec-heading">UI/UX 推薦方向：以 A 版為主軸，吸收 B 版驗證器與 C 版最小範本</h2>
+      <p>
+        <strong>若單選一版：推薦 A 版「找得到」。</strong>最貼合 006 的 P1 核心情境（目錄瀏覽與快速判斷，對應 SC-004「2 分鐘找到 Skill 並說出支援 CLI」），改版視覺辨識度最高、日常重複使用零負擔，且 React 改造成本最可控。
+      </p>
+      <p>
+        <strong>若允許最佳混合：</strong>「Skill 目錄＋右側預覽抽屜」採 <strong>A 版</strong>；「線上驗證」採 <strong>B 版左右分割＋點錯誤跳行號標紅</strong>，並於工具列加入 <strong>C 版的「帶入最小範本」</strong>按鈕，同時滿足查找效率、除錯效率與新人上手。
+      </p>
+    </section>
+
+    <section class="panel" aria-labelledby="compare-heading">
+      <h2 id="compare-heading">三版重點對照表</h2>
+      <p class="panel-lead">以下比較皆以相同 4 筆假資料（<code class="mono">pr-check</code>、<code class="mono">gherkin-to-tests</code>、<code class="mono">log-redact</code> 與失敗範例 <code class="mono">broken/deploy-helper</code>）驗證。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>比較項目</th>
+              <th>A 版：找得到</th>
+              <th>B 版：作者工作台</th>
+              <th>C 版：第一次用</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>視覺語氣</th>
+              <td>暖紙底＋深墨字＋青綠主色（清爽雜誌／目錄感）</td>
+              <td>冷灰藍工作台＋靛藍主色＋暗色程式碼區（IDE 精準感）</td>
+              <td>柔米綠底＋深森綠主色＋大圓角卡片（友善教學感）</td>
+            </tr>
+            <tr>
+              <th>目錄呈現</th>
+              <td>精簡單欄列表，層級分明，一眼掃完名稱、說明與 CLI</td>
+              <td>頂部健康度進度條＋KPI 快篩＋高密度資料表</td>
+              <td>任務入口下方接雙欄大卡片，強調說明與明確按鈕</td>
+            </tr>
+            <tr>
+              <th>篩選互動</th>
+              <td>置頂大搜尋框（<code class="mono">/</code> 快捷鍵）＋可點 CLI／狀態 chips</td>
+              <td>KPI 卡片篩狀態＋工具列搜尋與 CLI chips</td>
+              <td>白話提問式 chips（「你用哪個 AI CLI？」）＋搜尋框</td>
+            </tr>
+            <tr>
+              <th>詳細檢視</th>
+              <td>右側滑出預覽抽屜（免跳頁），可一鍵切完整詳細頁</td>
+              <td>雙欄詳細檢視（左資訊指令、右錯誤與附行號原始碼）</td>
+              <td>麵包屑導覽＋三格摘要卡＋鼓勵式修正清單</td>
+            </tr>
+            <tr>
+              <th>線上驗證</th>
+              <td>單欄集中貼上／上傳，結果分區清楚、錯誤與警告分離</td>
+              <td>左右分割編輯器＋點錯誤即時跳行號標紅與建議橫幅</td>
+              <td>3 步驟引導＋一鍵帶入範本＋右側 5 必填欄位即時打勾</td>
+            </tr>
+            <tr>
+              <th>768px 窄螢幕</th>
+              <td>列表轉單欄、抽屜改全寬覆蓋、表格可水平捲動</td>
+              <td>左側欄收合為上方分頁列、左右分割改上下堆疊</td>
+              <td>三任務卡與引導步驟轉單欄堆疊，按鈕不截斷</td>
+            </tr>
+            <tr>
+              <th>最適用情境</th>
+              <td>團隊日常高頻找 Skill、確認是否支援手邊 CLI</td>
+              <td>大量撰寫或維護 SKILL.md、頻繁排查 CI 驗證錯誤</td>
+              <td>新進成員第一次接觸 SkillHub、團隊推廣初期</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="spec-heading">
+      <h2 id="spec-heading">Spec 006 限制與合規自我檢查</h2>
+      <p class="panel-lead">三版草稿均嚴格遵守 PM brief 與 <code class="mono">specs/006-web-ui/spec.md</code> 邊界：</p>
+      <ul class="check-grid">
+        <li class="check-box"><strong>不超出需求範圍：</strong>無安裝按鈕、無安裝數、無版本歷史、無登入流程。</li>
+        <li class="check-box"><strong>驗證欄位一致：</strong>錯誤顯示錯誤碼／欄位／行號／原因／建議；警告獨立分區（含 <code class="mono">SH-W104</code>）。</li>
+        <li class="check-box"><strong>腳本安全規則：</strong>附帶腳本僅顯示檔名與相對路徑，不顯示內容、無執行或下載按鈕。</li>
+        <li class="check-box"><strong>CSP 合規：</strong>全站僅使用 <code class="mono">&lt;style&gt;</code> 區塊與 CSS class，零 <code class="mono">style=""</code> 行內樣式（含 JS 互動）。</li>
+        <li class="check-box"><strong>無障礙 WCAG 2.1 AA：</strong>高對比配色、跳到主內容連結、可見焦點框、鍵盤可操作與 ARIA 標籤。</li>
+        <li class="check-box"><strong>768px 響應式：</strong>所有工具列、按鈕與表格在 768px 寬度下皆可閱讀且不截斷操作。</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
