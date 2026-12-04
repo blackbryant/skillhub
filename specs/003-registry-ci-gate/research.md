@@ -55,7 +55,7 @@
 ## R5. 機密掃描：直接使用 gitleaks 執行檔（不使用 gitleaks-action）
 
 - **Decision**：
-  - workflow 下載 gitleaks **v8.30.1**（2026-03 發佈，MIT）的 Linux 執行檔，**以官方 checksums 檔比對 sha256 後**才執行。實作時（T006）再查一次最新版並回寫。
+  - workflow 下載 gitleaks **v8.30.1**（2026-03 發佈，MIT）的 Linux 執行檔，**以官方 checksums 檔比對 sha256 後**才執行。T006（2026-12-04）以 GitHub API 再查一次：最新版仍是 v8.30.1，下載網址 `https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz`，checksums 檔 `…/v8.30.1/gitleaks_8.30.1_checksums.txt`。
   - 三個地方執行 gitleaks（寫法見 contracts/ci-workflows.md「gitleaks 步驟」）：
     1. `ci.yml` 的 `secrets` job：掃描每個 PR／push 的變更 commit，有命中就失敗。這是所有 PR 的必要檢查（`secrets`），涵蓋 SkillHub 程式碼本身（FR-022）。
     2. `registry-gate.yml` 的 `gate` job：PR diff 一份（FR-003）＋**整個 `skills/` 一份**（Skill 任一檔案有變更就整份重檢）。
@@ -148,6 +148,15 @@
   - **`SkillHub.sln` 必須包含 QA 的驗收測試專案** `tests/acceptance/SkillHub.AcceptanceTests`（目前沒有；T001 加入）。否則 `dotnet test SkillHub.sln` 會靜默漏跑驗收測試，其中 1 個符號連結測試也就無法在 CI 補測（QA analyze F1）。只修改 sln 的專案清單，不動驗收測試專案內容（QA 權責）。
   - **覆蓋率量測方式**（spec 要求寫在 plan）：coverlet.collector（已在 `Directory.Packages.props`）每個測試專案產生 Cobertura；`skillhub-registry coverage --threshold 80 --assemblies SkillHub.Domain,SkillHub.Application <cobertura...>` 依「組件＋原始檔＋行號」合併所有報告（同一行任一報告有命中就算有覆蓋），分別計算 Domain 與 Application 的行覆蓋率，任一低於 80% 結束碼 33。
   - **略過數 0**：`skillhub-registry coverage` 同時讀所有 `.trx`，`--max-skipped 0` 時任一略過就失敗並列出測試名稱（FR-023）。GitHub 的 Windows runner 以系統管理員執行、Linux 不需權限，兩者都能建立符號連結，所以 001／006 的 5 個 `SymlinkFact` 都會實際執行。
+- **版本查證（T006，2026-12-04，GitHub API `releases/latest` 與 tag 指向的 commit）**：workflow 一律以下列 commit SHA 釘選，註解寫版本號。
+
+  | action | 版本 | commit SHA | 發佈日 |
+  | --- | --- | --- | --- |
+  | `actions/checkout` | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` | 2026-07-20 |
+  | `actions/setup-dotnet` | v6.1.0 | `0f4a354dd5547a28c70b7853dbd95d5b67886e73` | 2026-11-03 |
+  | `actions/setup-node` | v7.2.0 | `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` | 2026-12-02 |
+  | `actions/upload-artifact` | v7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` | 2026-10-07 |
+  | `actions/download-artifact` | v8.0.2 | `9000827ccba6bdab643e8b6fd33ac0654aef8333` | 2026-10-07 |
 - **Rationale**：自己合併 Cobertura 只需要讀 XML，約百行程式，有單元測試；比引入 ReportGenerator（查證：`ReportGenerator` 5.6.1，2026-11-20，Apache-2.0；但 global tool 套件版本號查詢結果不一致）少一個需要追蹤版本的工具。
 - **Alternatives**：`coverlet.msbuild` 的 `/p:Threshold`：只能對單一測試專案算，無法跨專案合併，而 Application 的覆蓋分散在單元與整合測試，不採用。
 

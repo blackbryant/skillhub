@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "1.0",
+  "rules": [
+    {
+      "id": "net-invoke-webrequest",
+      "category": "network",
+      "description": "PowerShell 下載（Invoke-WebRequest、Invoke-RestMethod 與別名）",
+      "pattern": "(?<![\\$\\w-])(Invoke-WebRequest|iwr|Invoke-RestMethod|irm)\\b"
+    },
+    {
+      "id": "net-curl-wget",
+      "category": "network",
+      "description": "curl、wget",
+      "pattern": "(?<![\\w-])(curl|wget)(\\.exe)?\\b"
+    },
+    {
+      "id": "net-webclient",
+      "category": "network",
+      "description": ".NET WebClient／HttpClient 下載",
+      "pattern": "\\b(Net\\.WebClient|DownloadString|DownloadFile|DownloadData|HttpClient)\\b"
+    },
+    {
+      "id": "net-bits",
+      "category": "network",
+      "description": "BITS 傳輸",
+      "pattern": "\\b(Start-BitsTransfer|bitsadmin)\\b"
+    },
+    {
+      "id": "net-certutil",
+      "category": "network",
+      "description": "certutil 下載",
+      "pattern": "\\bcertutil(\\.exe)?\\b.*-urlcache"
+    },
+    {
+      "id": "net-socket",
+      "category": "network",
+      "description": "直接開網路連線",
+      "pattern": "\\b(nc|ncat|netcat|telnet)\\b\\s+\\S+\\s+\\d+|\\bNet\\.Sockets\\.TcpClient\\b|/dev/tcp/"
+    },
+    {
+      "id": "del-rm-rf",
+      "category": "recursive-delete",
+      "description": "rm 同時遞迴與強制（任意順序、分開寫）",
+      "pattern": "\\brm\\b(?=.*\\s(?:(?-i:-[fiIrRdv]*[rR][fiIrRdv]*)|--recursive)\\b)(?=.*\\s(?:(?-i:-[fiIrRdv]*f[fiIrRdv]*)|--force)\\b)"
+    },
+    {
+      "id": "del-rm-r",
+      "category": "recursive-delete",
+      "description": "rm 遞迴（無強制也算）",
+      "pattern": "\\brm\\b.*\\s(?:(?-i:-[fiIrRdv]*[rR][fiIrRdv]*)|--recursive)\\b"
+    },
+    {
+      "id": "del-remove-item-recurse",
+      "category": "recursive-delete",
+      "description": "PowerShell 遞迴刪除（Remove-Item -Recurse 與別名）",
+      "pattern": "\\b(Remove-Item|ri|rm|del|erase|rd|rmdir)\\b.*\\s-(r|re|rec|recu|recur|recurs|recurse)\\b"
+    },
+    {
+      "id": "del-cmd-s",
+      "category": "recursive-delete",
+      "description": "cmd 遞迴刪除",
+      "pattern": "\\b(rd|rmdir|del|erase)\\b.*\\s/s\\b"
+    },
+    {
+      "id": "del-format-disk",
+      "category": "recursive-delete",
+      "description": "格式化或清除磁碟",
+      "pattern": "\\b(Format-Volume|Clear-Disk|mkfs(\\.\\w+)?|diskpart)\\b|\\bdd\\b.*\\bof=/dev/"
+    },
+    {
+      "id": "exec-invoke-expression",
+      "category": "dynamic-execution",
+      "description": "PowerShell 動態執行（Invoke-Expression、iex）",
+      "pattern": "(?<![\\$\\w-])(Invoke-Expression|iex)\\b"
+    },
+    {
+      "id": "exec-pipe-to-shell",
+      "category": "dynamic-execution",
+      "description": "管線接 shell",
+      "pattern": "\\|\\s*(sudo\\s+)?(sh|bash|zsh|dash|ksh|pwsh|powershell)(\\.exe)?\\b"
+    },
+    {
+      "id": "exec-shell-substitution-download",
+      "category": "dynamic-execution",
+      "description": "以命令替換執行下載內容",
+      "pattern": "\\b(sh|bash|zsh)\\b\\s+-c\\s+[\"']?\\$\\("
+    },
+    {
+      "id": "exec-eval",
+      "category": "dynamic-execution",
+      "description": "shell／JavaScript 動態執行 eval",
+      "pattern": "(?<![\\w.])eval\\s*[\\(\\s\"'$]"
+    },
+    {
+      "id": "exec-encoded-command",
+      "category": "dynamic-execution",
+      "description": "PowerShell 編碼指令",
+      "pattern": "\\b(powershell|pwsh)(\\.exe)?\\b.*\\s-(e|ec|enc|enco|encod|encode|encoded|encodedc\\w*)\\b"
+    },
+    {
+      "id": "exec-scriptblock-create",
+      "category": "dynamic-execution",
+      "description": "動態產生指令區塊",
+      "pattern": "\\[ScriptBlock\\]::Create|\\bAdd-Type\\b.*-TypeDefinition"
+    },
+    {
+      "id": "exec-start-process-remote",
+      "category": "dynamic-execution",
+      "description": "執行網路位置的程式",
+      "pattern": "\\b(Start-Process|saps|start)\\b.*\\b(https?|ftp)://"
+    }
+  ]
+}

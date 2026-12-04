@@ -33,12 +33,12 @@ description: "003-registry-ci-gate 任務清單"
 
 **Purpose**: 專案、政策檔與工具版本
 
-- [ ] T001 建立 `src/SkillHub.Registry.Cli/SkillHub.Registry.Cli.csproj`（`OutputType Exe`、`AssemblyName skillhub-registry`、參考 Application 與 Infrastructure、`PackageReference Serilog`、`InternalsVisibleTo SkillHub.UnitTests`）與空的 `Program.cs`，加入 `SkillHub.sln`；同時把**既有的** QA 驗收專案 `tests/acceptance/SkillHub.AcceptanceTests/SkillHub.AcceptanceTests.csproj` 加入 `SkillHub.sln`（放在 `tests` 方案資料夾下新增的 `acceptance` 資料夾；只改 sln，不改該專案內容），讓 `dotnet test SkillHub.sln` 執行驗收測試（FR-022、FR-023，QA analyze F1）；確認 `dotnet build SkillHub.sln -c Release` 0 警告
-- [ ] T002 建立 `RIT/SkillHub.Registry.IntegrationTests.csproj`（xunit、coverlet.collector、參考 Domain／Application／Infrastructure／Registry.Cli），加入 `SkillHub.sln`
-- [ ] T003 [P] `UT/SkillHub.UnitTests.csproj` 加入 `src/SkillHub.Registry.Cli` 專案參考
-- [ ] T004 [P] 依 contracts/registry-files.md §2–§4 與 contracts/dangerous-commands.md 建立 `registry/policy/dangerous-commands.json`、`registry/policy/approved-licenses.json`、`registry/policy/approved-teams.txt`（內容為 `@example-org/dev-team-a`、`@example-org/dev-team-b`、`@example-org/qa-team`，涵蓋 001 完整範例與 3 份種子樣本的 `owner`，見 contracts/ci-workflows.md §6 佔位團隊表，QA analyze F6）
-- [ ] T005 [P] 建立 `.gitleaks.toml`（沿用預設規則，`[allowlist] paths` 只放行 `tests/**/Fixtures/secrets/`）；`.gitignore` 加入 `TestResults/`、`.registry-store/`
-- [ ] T006 查證並記錄外部版本到 `specs/003-registry-ci-gate/research.md`（R5、R13）：gitleaks 最新版與 checksums 檔網址、`actions/checkout`、`actions/setup-dotnet`、`actions/setup-node`、`actions/upload-artifact`、`actions/download-artifact` 的版本與 commit SHA
+- [X] T001 建立 `src/SkillHub.Registry.Cli/SkillHub.Registry.Cli.csproj`（`OutputType Exe`、`AssemblyName skillhub-registry`、參考 Application 與 Infrastructure、`PackageReference Serilog`、`InternalsVisibleTo SkillHub.UnitTests`）與空的 `Program.cs`，加入 `SkillHub.sln`；同時把**既有的** QA 驗收專案 `tests/acceptance/SkillHub.AcceptanceTests/SkillHub.AcceptanceTests.csproj` 加入 `SkillHub.sln`（放在 `tests` 方案資料夾下新增的 `acceptance` 資料夾；只改 sln，不改該專案內容），讓 `dotnet test SkillHub.sln` 執行驗收測試（FR-022、FR-023，QA analyze F1）；確認 `dotnet build SkillHub.sln -c Release` 0 警告
+- [X] T002 建立 `RIT/SkillHub.Registry.IntegrationTests.csproj`（xunit、coverlet.collector、參考 Domain／Application／Infrastructure／Registry.Cli），加入 `SkillHub.sln`
+- [X] T003 [P] `UT/SkillHub.UnitTests.csproj` 加入 `src/SkillHub.Registry.Cli` 專案參考
+- [X] T004 [P] 依 contracts/registry-files.md §2–§4 與 contracts/dangerous-commands.md 建立 `registry/policy/dangerous-commands.json`、`registry/policy/approved-licenses.json`、`registry/policy/approved-teams.txt`（內容為 `@example-org/dev-team-a`、`@example-org/dev-team-b`、`@example-org/qa-team`，涵蓋 001 完整範例與 3 份種子樣本的 `owner`，見 contracts/ci-workflows.md §6 佔位團隊表，QA analyze F6）
+- [X] T005 [P] 建立 `.gitleaks.toml`（沿用預設規則，`[allowlist] paths` 只放行 `tests/**/Fixtures/secrets/`）；`.gitignore` 加入 `TestResults/`、`.registry-store/`
+- [X] T006 查證並記錄外部版本到 `specs/003-registry-ci-gate/research.md`（R5、R13）：gitleaks 最新版與 checksums 檔網址、`actions/checkout`、`actions/setup-dotnet`、`actions/setup-node`、`actions/upload-artifact`、`actions/download-artifact` 的版本與 commit SHA
 
 ---
 

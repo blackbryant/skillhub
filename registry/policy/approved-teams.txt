@@ -1,0 +1,5 @@
+# 核准的 Skill 負責團隊（FR-007a）：一行一個 GitHub 團隊，與 CODEOWNERS 的 /skills/<…>/ 規則一致。
+# 修改需安全負責人核准（FR-005a）。佔位團隊見 specs/003-registry-ci-gate/contracts/ci-workflows.md §6。
+@example-org/dev-team-a
+@example-org/dev-team-b
+@example-org/qa-team
