@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkillHub — A 版草稿：找得到</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-subtle: #f3efe9;
+      --surface-hover: #f8f5f0;
+      --ink: #1c1917;
+      --ink-secondary: #57534e;
+      --ink-muted: #6b6560;
+      --border: #e5dfd6;
+      --border-strong: #cfc6b9;
+
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --accent-soft: #e6f4f1;
+      --accent-border: #99d5cc;
+
+      --ok-text: #166534;
+      --ok-bg: #dcfce7;
+      --ok-border: #86efac;
+
+      --bad-text: #b91c1c;
+      --bad-bg: #fee2e2;
+      --bad-border: #fca5a5;
+
+      --warn-text: #92400e;
+      --warn-bg: #fef3c7;
+      --warn-border: #fcd34d;
+
+      --cli-claude-bg: #f5ede6;
+      --cli-claude-fg: #7c2d12;
+      --cli-codex-bg: #e7f0fb;
+      --cli-codex-fg: #1e40af;
+      --cli-gemini-bg: #ede9fe;
+      --cli-gemini-fg: #5b21b6;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.06);
+      --shadow-drawer: -8px 0 32px rgba(28, 25, 23, 0.14);
+
+      --font-sans: "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      --font-mono: "Cascadia Mono", Consolas, "Noto Sans Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent-dark); }
+    code, pre, textarea.editor, .mono { font-family: var(--font-mono); }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      background: var(--ink);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      z-index: 1000;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .skip-link:focus { left: 12px; }
+
+    /* Prototype banner */
+    .proto-bar {
+      background: var(--ink);
+      color: #f5f5f4;
+      font-size: 0.85rem;
+      padding: 8px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .proto-bar a {
+      color: #99f6e4;
+      text-decoration: underline;
+      font-weight: 600;
+    }
+    .proto-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+    .nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-pill);
+      padding: 7px 16px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .nav-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+    .nav-btn[aria-current="page"] {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border-color: var(--accent-border);
+    }
+
+    /* Main Layout */
+    .main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    /* Hero Search Area */
+    .search-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 28px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+    }
+    .search-hero-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .search-hero h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+    .search-hero-sub {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 0.92rem;
+    }
+
+    .search-box-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      color: var(--ink-muted);
+      pointer-events: none;
+      font-size: 1.05rem;
+    }
+    .search-input {
+      width: 100%;
+      font: inherit;
+      font-size: 1.05rem;
+      padding: 13px 88px 13px 44px;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      color: var(--ink);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .search-input:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18);
+    }
+    .search-kbd {
+      position: absolute;
+      right: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 2px 8px;
+      pointer-events: none;
+    }
+
+    /* Filter Chips */
+    .filter-rows {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 28px;
+      align-items: center;
+    }
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-right: 2px;
+    }
+    .chip {
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 5px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+    }
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+    .chip[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .chip-count {
+      font-size: 0.78rem;
+      opacity: 0.85;
+      font-family: var(--font-mono);
+    }
+
+    /* Results meta bar */
+    .list-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      color: var(--ink-secondary);
+      font-size: 0.9rem;
+    }
+    .btn-ghost {
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: transparent;
+      color: var(--accent-dark);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-sm);
+      padding: 5px 12px;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { background: var(--accent-soft); }
+
+    .btn-primary {
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 8px 18px;
+      cursor: pointer;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
+    .btn-primary:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .btn-secondary {
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-subtle); }
+
+    /* Compact Scannable Skill List */
+    .skill-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .skill-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .skill-row:hover {
+      border-color: var(--accent-border);
+      background: var(--surface-hover);
+      box-shadow: var(--shadow-sm);
+    }
+    .skill-row.is-selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .skill-row-btn {
+      width: 100%;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: none;
+      padding: 16px 20px;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px 20px;
+      align-items: center;
+    }
+    .skill-row-title-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .skill-name {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .skill-version {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      background: var(--surface-subtle);
+      padding: 1px 8px;
+      border-radius: 6px;
+    }
+    .skill-desc {
+      margin: 0 0 10px;
+      color: var(--ink-secondary);
+      font-size: 0.95rem;
+    }
+    .skill-meta-line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+    .skill-row-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .preview-cue {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      white-space: nowrap;
+    }
+
+    /* Badges & CLI Pills */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge-ok { color: var(--ok-text); background: var(--ok-bg); border-color: var(--ok-border); }
+    .badge-bad { color: var(--bad-text); background: var(--bad-bg); border-color: var(--bad-border); }
+    .badge-warn { color: var(--warn-text); background: var(--warn-bg); border-color: var(--warn-border); }
+
+    .cli-tags {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .cli-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+    .cli-claude { background: var(--cli-claude-bg); color: var(--cli-claude-fg); }
+    .cli-codex { background: var(--cli-codex-bg); color: var(--cli-codex-fg); }
+    .cli-gemini { background: var(--cli-gemini-bg); color: var(--cli-gemini-fg); }
+
+    /* Empty State */
+    .notice-card {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 36px 24px;
+      text-align: center;
+    }
+    .notice-card h2 { margin: 0 0 8px; font-size: 1.15rem; }
+    .notice-card p { margin: 0 0 16px; color: var(--ink-secondary); }
+    .notice-error {
+      border-style: solid;
+      border-color: var(--bad-border);
+      background: var(--bad-bg);
+      color: var(--bad-text);
+      text-align: left;
+      padding: 16px 20px;
+    }
+
+    /* Slide-Over Preview Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.36);
+      z-index: 50;
+    }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(640px, 100vw);
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-drawer);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer-head {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      background: var(--bg);
+    }
+    .drawer-head h2 {
+      margin: 0 0 4px;
+      font-size: 1.3rem;
+      line-height: 1.3;
+    }
+    .drawer-path {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+    .drawer-head-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .drawer-body {
+      padding: 22px 24px 36px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* Shared Detail Blocks (used in Drawer & Full Detail) */
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+    .meta-cell-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+    .meta-cell-val {
+      font-size: 0.92rem;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .detail-section { margin-bottom: 22px; }
+    .detail-section h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .script-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .script-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+    }
+    .script-note {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .md-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      font-size: 0.95rem;
+    }
+    .md-box h4 { margin: 0 0 10px; font-size: 1.05rem; }
+    .md-box p { margin: 0 0 10px; }
+    .md-box ol, .md-box ul { margin: 0 0 10px; padding-left: 20px; }
+    .md-box code {
+      background: var(--surface-subtle);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.86rem;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+    table.issue-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    table.issue-table th,
+    table.issue-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+    table.issue-table th {
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    table.issue-table tr:last-child td { border-bottom: none; }
+    .code-pill-err {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--bad-text);
+      white-space: nowrap;
+    }
+    .code-pill-warn {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--warn-text);
+      white-space: nowrap;
+    }
+
+    /* Numbered Raw Source */
+    .raw-source {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fdfcfa;
+      max-height: 300px;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      padding: 8px 0;
+    }
+    .raw-line {
+      display: flex;
+      padding: 2px 12px 2px 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .raw-line.is-err { background: var(--bad-bg); }
+    .raw-line.is-warn { background: var(--warn-bg); }
+    .raw-ln {
+      flex: 0 0 3.5em;
+      text-align: right;
+      padding-right: 12px;
+      color: var(--ink-muted);
+      user-select: none;
+    }
+
+    /* Full Detail Page View */
+    .full-detail-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+    .back-bar {
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Online Validate View */
+    .validate-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-sm);
+    }
+    .validate-panel h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .validate-lead { margin: 0 0 18px; color: var(--ink-secondary); font-size: 0.94rem; }
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
+    textarea.editor {
+      width: 100%;
+      min-height: 280px;
+      padding: 14px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      resize: vertical;
+    }
+    textarea.editor:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+    }
+    .validate-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .file-upload-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .file-upload-label:hover { background: var(--surface-subtle); }
+    .file-upload-label:focus-within {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .sr-file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .hint-text { font-size: 0.88rem; color: var(--ink-muted); }
+    .sample-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+    }
+    .validate-result-box {
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .result-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .result-head h2 { margin: 0; font-size: 1.2rem; }
+
+    /* Format Doc View */
+    .doc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+    .doc-card h1 { margin-top: 0; font-size: 1.45rem; }
+
+    /* Responsive at 768px */
+    @media (max-width: 780px) {
+      .topbar-inner { padding: 12px 16px; }
+      .main { padding: 18px 16px 48px; }
+      .search-hero, .validate-panel, .full-detail-card, .doc-card { padding: 18px; }
+      .skill-row-btn {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .skill-row-right {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .meta-strip { grid-template-columns: 1fr; }
+      .drawer { width: 100vw; }
+      .drawer-head { flex-direction: column; align-items: stretch; }
+      .drawer-head-actions { justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">跳到主要內容</a>
+
+  <div class="proto-bar" role="region" aria-label="草稿版本導覽">
+    <span><strong>草稿 A 版「找得到」</strong> — 大搜尋框＋可點篩選 chips＋精簡列表＋右側預覽抽屜</span>
+    <div class="proto-links">
+      <a href="index.html">← 回三版比較入口</a>
+      <a href="v-b.html">看 B 版（作者工作台）</a>
+      <a href="v-c.html">看 C 版（第一次用）</a>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#catalog" class="brand" id="brand-link">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>SkillHub</span>
+      </a>
+      <nav class="nav" aria-label="主導覽">
+        <button type="button" class="nav-btn" data-view="catalog" aria-current="page">Skill 目錄</button>
+        <button type="button" class="nav-btn" data-view="validate">線上驗證</button>
+        <button type="button" class="nav-btn" data-view="format">格式說明</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="main">
+    <!-- VIEW 1: CATALOG -->
+    <section id="view-catalog" aria-labelledby="catalog-heading">
+      <div class="search-hero">
+        <div class="search-hero-head">
+          <h1 id="catalog-heading">找一個能用的 Skill</h1>
+          <p class="search-hero-sub">本機目錄：<code class="mono">skills/</code>（點任一筆即可在右側預覽，不需跳頁）</p>
+        </div>
+
+        <div class="search-box-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            aria-label="搜尋 Skill 名稱、說明或路徑"
+            placeholder="搜尋名稱、說明或路徑（例如 gherkin、PR、log）"
+            autocomplete="off"
+          >
+          <span class="search-kbd" aria-hidden="true">按 / 搜尋</span>
+        </div>
+
+        <div class="filter-rows">
+          <div class="filter-group" role="group" aria-label="支援的 CLI 篩選">
+            <span class="filter-label">支援的 CLI</span>
+            <button type="button" class="chip" data-cli="all" aria-pressed="true">全部 <span class="chip-count">4</span></button>
+            <button type="button" class="chip" data-cli="claude" aria-pressed="false">Claude <span class="chip-count">4</span></button>
+            <button type="button" class="chip" data-cli="codex" aria-pressed="false">Codex <span class="chip-count">2</span></button>
+            <button type="button" class="chip" data-cli="gemini" aria-pressed="false">Gemini <span class="chip-count">4</span></button>
+          </div>
+
+          <div class="filter-group" role="group" aria-label="驗證狀態篩選">
+            <span class="filter-label">驗證狀態</span>
+            <button type="button" class="chip" data-status="all" aria-pressed="true">全部</button>
+            <button type="button" class="chip" data-status="passed" aria-pressed="false">通過 <span class="chip-count">3</span></button>
+            <button type="button" class="chip" data-status="failed" aria-pressed="false">失敗 <span class="chip-count">1</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="list-meta">
+        <span id="catalog-count" aria-live="polite">共 4 個 Skill</span>
+        <button type="button" id="clear-filters-top" class="btn-ghost" hidden>清除條件</button>
+      </div>
+
+      <ul id="skill-list" class="skill-list" aria-label="Skill 清單"></ul>
+
+      <div id="catalog-empty" class="notice-card" hidden>
+        <h2>找不到符合條件的 Skill</h2>
+        <p>目前搜尋關鍵字與篩選條件交集為 0 筆，可重設條件重新瀏覽。</p>
+        <button type="button" id="clear-filters-empty" class="btn-primary">清除條件</button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: FULL DETAIL (deep link / expanded from drawer) -->
+    <section id="view-detail" aria-labelledby="full-detail-title" hidden>
+      <div class="back-bar">
+        <button type="button" id="back-to-catalog" class="btn-secondary">← 回到目錄</button>
+        <span class="hint-text">完整詳細頁檢視（對應路由 <code class="mono">/skill?path=...</code>）</span>
+      </div>
+      <article id="full-detail-content" class="full-detail-card"></article>
+    </section>
+
+    <!-- VIEW 3: ONLINE VALIDATE -->
+    <section id="view-validate" aria-labelledby="validate-heading" hidden>
+      <div class="validate-panel">
+        <h1 id="validate-heading">線上驗證 SKILL.md</h1>
+        <p class="validate-lead">貼上內容或上傳單一 <code class="mono">.md</code> 檔（上限 1 MB），直接以 F01 相同規則檢查格式。</p>
+
+        <div class="sample-bar">
+          <span>假資料快速測試：</span>
+          <button type="button" class="btn-ghost" data-load-sample="valid">載入正確範例（pr-check）</button>
+          <button type="button" class="btn-ghost" data-load-sample="broken">載入失敗範例（deploy-helper）</button>
+          <button type="button" class="btn-ghost" id="clear-editor-btn">清空</button>
+        </div>
+
+        <label for="skill-editor" class="field-label">
+          <span>SKILL.md 內容</span>
+          <span id="byte-counter" class="hint-text mono">0 B / 1,048,576 B</span>
+        </label>
+        <textarea
+          id="skill-editor"
+          class="editor"
+          spellcheck="false"
+          placeholder="---&#10;name: my-skill&#10;version: 1.0.0&#10;description: 一句話說明這個 Skill 的用途&#10;owner: &quot;@example-org/dev-team-a&quot;&#10;targets: [claude, gemini]&#10;---&#10;# 指令內容..."
+        ></textarea>
+
+        <div class="validate-actions">
+          <button type="button" id="run-validate-btn" class="btn-primary" disabled>驗證</button>
+          <label class="file-upload-label">
+            <span>上傳 .md 檔</span>
+            <input type="file" id="upload-md" class="sr-file-input" accept=".md">
+          </label>
+          <span id="validate-empty-hint" class="hint-text">請輸入或上傳 SKILL.md 內容</span>
+        </div>
+
+        <div id="validate-rejected" class="notice-card notice-error" role="alert" hidden></div>
+        <div id="validate-result" class="validate-result-box" aria-live="polite" hidden></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: FORMAT DOC -->
+    <section id="view-format" aria-labelledby="format-heading" hidden>
+      <div class="doc-card">
+        <h1 id="format-heading">SKILL.md 格式說明（摘要）</h1>
+        <p>本頁呈現 F01 規格 <code class="mono">contracts/skill-format.md</code>，供作者快速對照欄位規則。</p>
+        <div class="table-wrap">
+          <table class="issue-table">
+            <thead>
+              <tr>
+                <th>欄位</th>
+                <th>必填</th>
+                <th>規則</th>
+                <th>範例</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code class="mono">name</code></td><td>是</td><td>小寫英數與連字號，1–64 字元</td><td><code class="mono">pr-check</code></td></tr>
+              <tr><td><code class="mono">version</code></td><td>是</td><td>SemVer 2.0.0（不能加 v 或前導零）</td><td><code class="mono">1.0.0</code></td></tr>
+              <tr><td><code class="mono">description</code></td><td>是</td><td>單行文字，1–200 字</td><td>提交 PR 前執行編譯與檢查</td></tr>
+              <tr><td><code class="mono">owner</code></td><td>是</td><td>GitHub 團隊 <code class="mono">@組織/團隊</code></td><td><code class="mono">"@example-org/dev-team-a"</code></td></tr>
+              <tr><td><code class="mono">targets</code></td><td>是</td><td>清單，可填 claude、codex、gemini</td><td><code class="mono">[claude, gemini]</code></td></tr>
+              <tr><td><code class="mono">min_cli</code></td><td>否</td><td>鍵須出現在 targets，值為「主.次」</td><td><code class="mono">{ claude: "2.0" }</code></td></tr>
+              <tr><td><code class="mono">scripts</code></td><td>否</td><td>Skill 資料夾內相對路徑（不執行）</td><td><code class="mono">[scripts/check.ps1]</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RIGHT PREVIEW DRAWER -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside
+    id="preview-drawer"
+    class="drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-title"
+    hidden
+  >
+    <div class="drawer-head">
+      <div>
+        <h2 id="drawer-title">Skill 預覽</h2>
+        <p id="drawer-path" class="drawer-path mono"></p>
+      </div>
+      <div class="drawer-head-actions">
+        <button type="button" id="open-full-detail" class="btn-ghost">開成完整頁</button>
+        <button type="button" id="close-drawer" class="btn-secondary" aria-label="關閉預覽抽屜">關閉 (Esc)</button>
+      </div>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var MAX_BYTES = 1048576;
+
+      var SKILLS = [
+        {
+          path: "broken/deploy-helper/SKILL.md",
+          name: "deploy-helper",
+          version: "v1.2",
+          description: "檢查部署設定與回滾清單（驗證失敗範例）",
+          owner: "@alice",
+          targets: ["claude", "gemini"],
+          minCli: null,
+          scripts: null,
+          passed: false,
+          errors: [
+            {
+              code: "SH-E112",
+              field: "version",
+              line: 3,
+              reason: "版本必須是「主版號.次版號.修訂號」",
+              suggestion: "例如 1.2.0、1.3.0-beta.1"
+            },
+            {
+              code: "SH-E114",
+              field: "owner",
+              line: 5,
+              reason: "負責人必須是 GitHub 團隊，不接受個人帳號 @alice",
+              suggestion: "格式為 @<組織>/<團隊>，例如 @example-org/dev-team-a"
+            },
+            {
+              code: "SH-E118",
+              field: "scripts[0]",
+              line: 7,
+              reason: "腳本 ../shared/deploy.ps1 指向 Skill 資料夾以外",
+              suggestion: "把腳本放進 Skill 資料夾，並用相對路徑，例如 scripts/deploy.ps1"
+            }
+          ],
+          warnings: [
+            {
+              code: "SH-W101",
+              field: "tags",
+              line: 8,
+              reason: "不在格式定義內的鍵：tags",
+              suggestion: "確認拼字；可用的鍵：name、version、description、owner、targets、min_cli、scripts"
+            }
+          ],
+          bodyTitle: "部署前檢查",
+          bodyParagraphs: ["發布前確認回滾腳本與健康檢查端點。"],
+          bodyList: [
+            "確認環境變數與設定檔沒有遺漏。",
+            "確認資料庫 Migration 具備可執行的回滾步驟。"
+          ],
+          raw: [
+            "---",
+            "name: deploy-helper",
+            "version: v1.2",
+            "description: 檢查部署設定與回滾清單（驗證失敗範例）",
+            "owner: \"@alice\"",
+            "targets: [claude, gemini]",
+            "scripts: [../shared/deploy.ps1]",
+            "tags: [ops, release]",
+            "---",
+            "# 部署前檢查",
+            "",
+            "發布前確認回滾腳本與健康檢查端點。"
+          ].join("\n")
+        },
+        {
+          path: "gherkin-to-tests/SKILL.md",
+          name: "gherkin-to-tests",
+          version: "1.0.0",
+          description: "把 Gherkin 驗收情境轉成 xUnit 測試骨架（格式測試樣本）",
+          owner: "@example-org/qa-team",
+          targets: ["claude", "codex", "gemini"],
+          minCli: null,
+          scripts: [],
+          passed: true,
+          errors: [],
+          warnings: [],
+          bodyTitle: "Gherkin 轉測試（格式測試樣本）",
+          bodyParagraphs: ["依 spec.md 內的 Given / When / Then 情境，自動產生對應的 xUnit 測試骨架。"],
+          bodyList: [
+            "每個 Scenario 轉成獨立的 [Fact] 或 [Theory] 測試方法。",
+            "保留原始情境名稱作為測試顯示名稱，方便 QA 與 Developer 同源對照。",
+            "這份檔案為格式測試樣本，非正式指令內容。"
+          ],
+          raw: [
+            "---",
+            "name: gherkin-to-tests",
+            "version: 1.0.0",
+            "description: 把 Gherkin 驗收情境轉成 xUnit 測試骨架（格式測試樣本）",
+            "owner: \"@example-org/qa-team\"",
+            "targets: [claude, codex, gemini]",
+            "---",
+            "# Gherkin 轉測試（格式測試樣本）",
+            "",
+            "這份檔案只用來測試格式，不是正式的 Skill 內容。"
+          ].join("\n")
+        },
+        {
+          path: "log-redact/SKILL.md",
+          name: "log-redact",
+          version: "1.0.0",
+          description: "貼入 AI 前把 Log 中的個資與機密去識別化（格式測試樣本）",
+          owner: "@example-org/dev-team-b",
+          targets: ["claude", "gemini"],
+          minCli: null,
+          scripts: [],
+          passed: true,
+          errors: [],
+          warnings: [],
+          bodyTitle: "Log 去識別化（格式測試樣本）",
+          bodyParagraphs: ["在將系統日誌或 SQL 除錯紀錄交給外部工具前，遮罩所有敏感資訊。"],
+          bodyList: [
+            "遮罩資料庫連線字串、API Key、Bearer Token 與密碼。",
+            "將 Email、身分證字號與手機號碼替換為去識別化佔位符。",
+            "這份檔案為格式測試樣本，非正式指令內容。"
+          ],
+          raw: [
+            "---",
+            "name: log-redact",
+            "version: 1.0.0",
+            "description: 貼入 AI 前把 Log 中的個資與機密去識別化（格式測試樣本）",
+            "owner: \"@example-org/dev-team-b\"",
+            "targets:",
+            "  - claude",
+            "  - gemini",
+            "---",
+            "# Log 去識別化（格式測試樣本）",
+            "",
+            "這份檔案只用來測試格式，不是正式的 Skill 內容。"
+          ].join("\n")
+        },
+        {
+          path: "pr-check/SKILL.md",
+          name: "pr-check",
+          version: "1.0.0",
+          description: "提交 PR 前執行編譯、xUnit 與 OWASP 檢查清單（格式測試樣本）",
+          owner: "@example-org/dev-team-a",
+          targets: ["claude", "codex", "gemini"],
+          minCli: { claude: "2.0", codex: "0.40", gemini: "0.10" },
+          scripts: [{ name: "check.ps1", path: "scripts/check.ps1" }],
+          passed: true,
+          errors: [],
+          warnings: [],
+          bodyTitle: "PR 自檢（格式測試樣本）",
+          bodyParagraphs: ["提交 Pull Request 前，請依序完成下列自檢項目："],
+          bodyList: [
+            "執行 dotnet build，確認沒有新增警告。",
+            "執行 dotnet test，確認所有單元與整合測試通過。",
+            "對照 OWASP Top 10 檢查本次變更是否含注入或機密外洩風險。"
+          ],
+          raw: [
+            "---",
+            "name: pr-check",
+            "version: 1.0.0",
+            "description: 提交 PR 前執行編譯、xUnit 與 OWASP 檢查清單（格式測試樣本）",
+            "owner: \"@example-org/dev-team-a\"",
+            "targets: [claude, codex, gemini]",
+            "min_cli: { claude: \"2.0\", codex: \"0.40\", gemini: \"0.10\" }",
+            "scripts: [scripts/check.ps1]",
+            "---",
+            "# PR 自檢（格式測試樣本）",
+            "",
+            "這份檔案只用來測試格式，不是正式的 Skill 內容。"
+          ].join("\n")
+        }
+      ];
+
+      var CLI_LABELS = { claude: "Claude", codex: "Codex", gemini: "Gemini" };
+      var state = {
+        view: "catalog",
+        keyword: "",
+        cli: "all",
+        status: "all",
+        selectedPath: null,
+        lastTrigger: null
+      };
+
+      var els = {
+        navBtns: document.querySelectorAll(".nav-btn"),
+        views: {
+          catalog: document.getElementById("view-catalog"),
+          detail: document.getElementById("view-detail"),
+          validate: document.getElementById("view-validate"),
+          format: document.getElementById("view-format")
+        },
+        searchInput: document.getElementById("search-input"),
+        cliChips: document.querySelectorAll("[data-cli]"),
+        statusChips: document.querySelectorAll("[data-status]"),
+        count: document.getElementById("catalog-count"),
+        clearTop: document.getElementById("clear-filters-top"),
+        clearEmpty: document.getElementById("clear-filters-empty"),
+        list: document.getElementById("skill-list"),
+        empty: document.getElementById("catalog-empty"),
+        drawer: document.getElementById("preview-drawer"),
+        drawerBackdrop: document.getElementById("drawer-backdrop"),
+        drawerTitle: document.getElementById("drawer-title"),
+        drawerPath: document.getElementById("drawer-path"),
+        drawerBody: document.getElementById("drawer-body"),
+        closeDrawer: document.getElementById("close-drawer"),
+        openFullDetail: document.getElementById("open-full-detail"),
+        backToCatalog: document.getElementById("back-to-catalog"),
+        fullDetailContent: document.getElementById("full-detail-content"),
+        editor: document.getElementById("skill-editor"),
+        byteCounter: document.getElementById("byte-counter"),
+        validateBtn: document.getElementById("run-validate-btn"),
+        validateHint: document.getElementById("validate-empty-hint"),
+        uploadInput: document.getElementById("upload-md"),
+        validateRejected: document.getElementById("validate-rejected"),
+        validateResult: document.getElementById("validate-result"),
+        clearEditorBtn: document.getElementById("clear-editor-btn")
+      };
+
+      function el(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function createStatusBadge(passed, errorCount) {
+        return el(
+          "span",
+          passed ? "badge badge-ok" : "badge badge-bad",
+          passed ? "通過" : "失敗・" + errorCount + " 個錯誤"
+        );
+      }
+
+      function createCliTags(targets) {
+        if (!targets || targets.length === 0) return el("span", "", "—");
+        var wrap = el("span", "cli-tags");
+        targets.forEach(function (t) {
+          wrap.appendChild(el("span", "cli-tag cli-" + t, CLI_LABELS[t] || t));
+        });
+        return wrap;
+      }
+
+      function formatMinCli(minCli) {
+        if (!minCli) return "—";
+        var parts = ["claude", "codex", "gemini"]
+          .filter(function (k) { return Boolean(minCli[k]); })
+          .map(function (k) { return CLI_LABELS[k] + " " + minCli[k]; });
+        return parts.length ? parts.join("、") : "—";
+      }
+
+      function switchView(viewName) {
+        state.view = viewName;
+        closeDrawer();
+        Object.keys(els.views).forEach(function (k) {
+          els.views[k].hidden = k !== viewName;
+        });
+        els.navBtns.forEach(function (btn) {
+          var target = btn.getAttribute("data-view");
+          if (target === viewName || (viewName === "detail" && target === "catalog")) {
+            btn.setAttribute("aria-current", "page");
+          } else {
+            btn.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      function filteredSkills() {
+        var kw = state.keyword.trim().toLowerCase();
+        return SKILLS.filter(function (s) {
+          if (state.cli !== "all" && s.targets.indexOf(state.cli) === -1) return false;
+          if (state.status === "passed" && !s.passed) return false;
+          if (state.status === "failed" && s.passed) return false;
+          if (kw) {
+            var hay = ((s.name || "") + " " + (s.description || "") + " " + s.path).toLowerCase();
+            if (hay.indexOf(kw) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function isFiltering() {
+        return state.keyword.trim() !== "" || state.cli !== "all" || state.status !== "all";
+      }
+
+      function renderCatalog() {
+        var visible = filteredSkills();
+        els.count.textContent = isFiltering()
+          ? "顯示 " + visible.length + " / " + SKILLS.length + " 個 Skill"
+          : "共 " + SKILLS.length + " 個 Skill";
+        els.clearTop.hidden = !isFiltering();
+        els.list.innerHTML = "";
+
+        if (visible.length === 0) {
+          els.empty.hidden = false;
+          return;
+        }
+        els.empty.hidden = true;
+
+        visible.forEach(function (skill) {
+          var li = el("li", "skill-row" + (state.selectedPath === skill.path ? " is-selected" : ""));
+          var btn = el("button", "skill-row-btn");
+          btn.type = "button";
+          btn.setAttribute("aria-label", "預覽 " + (skill.name || skill.path));
+
+          var left = el("div");
+          var titleLine = el("div", "skill-row-title-line");
+          titleLine.appendChild(el("span", "skill-name", skill.name || skill.path));
+          titleLine.appendChild(el("span", "skill-version", skill.version || "—"));
+          titleLine.appendChild(createStatusBadge(skill.passed, skill.errors.length));
+          if (skill.warnings.length > 0) {
+            titleLine.appendChild(el("span", "badge badge-warn", skill.warnings.length + " 個警告"));
+          }
+          left.appendChild(titleLine);
+          left.appendChild(el("p", "skill-desc", skill.description || "—"));
+
+          var metaLine = el("div", "skill-meta-line");
+          metaLine.appendChild(el("span", "", "負責人：" + (skill.owner || "—")));
+          metaLine.appendChild(el("span", "mono", skill.path));
+          left.appendChild(metaLine);
+
+          var right = el("div", "skill-row-right");
+          right.appendChild(createCliTags(skill.targets));
+          right.appendChild(el("span", "preview-cue", "快速預覽 →"));
+
+          btn.appendChild(left);
+          btn.appendChild(right);
+          btn.addEventListener("click", function () {
+            state.lastTrigger = btn;
+            openDrawer(skill);
+          });
+
+          li.appendChild(btn);
+          els.list.appendChild(li);
+        });
+      }
+
+      function createIssueTable(issues, isWarning) {
+        var wrap = el("div", "table-wrap");
+        var table = el("table", "issue-table");
+        var thead = document.createElement("thead");
+        var trHead = document.createElement("tr");
+        ["錯誤碼", "欄位", "行號", "原因", "建議"].forEach(function (col) {
+          trHead.appendChild(el("th", "", col));
+        });
+        thead.appendChild(trHead);
+        table.appendChild(thead);
+
+        var tbody = document.createElement("tbody");
+        issues.forEach(function (item) {
+          var tr = document.createElement("tr");
+          tr.appendChild(el("td", isWarning ? "code-pill-warn" : "code-pill-err", item.code));
+          tr.appendChild(el("td", "mono", item.field));
+          tr.appendChild(el("td", "mono", item.line > 0 ? String(item.line) : "—"));
+          tr.appendChild(el("td", "", item.reason));
+          tr.appendChild(el("td", "", item.suggestion));
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        return wrap;
+      }
+
+      function buildDetailDom(skill, includeHeader) {
+        var frag = document.createDocumentFragment();
+
+        if (includeHeader) {
+          var h1 = el("h1", "", skill.name || skill.path);
+          h1.id = "full-detail-title";
+          frag.appendChild(h1);
+          frag.appendChild(el("p", "drawer-path mono", skill.path));
+        }
+
+        var statusRow = el("div", "skill-row-title-line");
+        statusRow.appendChild(createStatusBadge(skill.passed, skill.errors.length));
+        if (skill.warnings.length > 0) {
+          statusRow.appendChild(el("span", "badge badge-warn", skill.warnings.length + " 個警告"));
+        }
+        frag.appendChild(statusRow);
+
+        var descP = el("p", "skill-desc", skill.description || "—");
+        frag.appendChild(descP);
+
+        var strip = el("div", "meta-strip");
+        var metaItems = [
+          { label: "版本", val: skill.version || "—" },
+          { label: "負責人", val: skill.owner || "—" },
+          { label: "支援的 CLI", node: createCliTags(skill.targets) },
+          { label: "最低版本需求", val: formatMinCli(skill.minCli) }
+        ];
+        metaItems.forEach(function (m) {
+          var cell = el("div");
+          cell.appendChild(el("span", "meta-cell-label", m.label));
+          var valBox = el("div", "meta-cell-val");
+          if (m.node) valBox.appendChild(m.node);
+          else valBox.textContent = m.val;
+          cell.appendChild(valBox);
+          strip.appendChild(cell);
+        });
+        frag.appendChild(strip);
+
+        if (skill.errors.length > 0) {
+          var errSec = el("section", "detail-section");
+          errSec.appendChild(el("h3", "", "驗證錯誤（" + skill.errors.length + "）"));
+          errSec.appendChild(createIssueTable(skill.errors, false));
+          frag.appendChild(errSec);
+        }
+
+        if (skill.warnings.length > 0) {
+          var warnSec = el("section", "detail-section");
+          warnSec.appendChild(el("h3", "", "警告（" + skill.warnings.length + "）"));
+          warnSec.appendChild(createIssueTable(skill.warnings, true));
+          frag.appendChild(warnSec);
+        }
+
+        var scriptSec = el("section", "detail-section");
+        scriptSec.appendChild(el("h3", "", "附帶腳本"));
+        if (skill.scripts === null) {
+          scriptSec.appendChild(el("p", "hint-text", "—（驗證失敗，尚未解析腳本清單）"));
+        } else if (skill.scripts.length === 0) {
+          scriptSec.appendChild(el("p", "hint-text", "沒有附帶腳本"));
+        } else {
+          var ul = el("ul", "script-list");
+          skill.scripts.forEach(function (sc) {
+            var li = el("li", "script-item");
+            li.appendChild(el("span", "mono", sc.name + "  (" + sc.path + ")"));
+            li.appendChild(el("span", "script-note", "僅列出檔名與路徑，不顯示內容亦不提供執行"));
+            ul.appendChild(li);
+          });
+          scriptSec.appendChild(ul);
+        }
+        frag.appendChild(scriptSec);
+
+        var bodySec = el("section", "detail-section");
+        bodySec.appendChild(el("h3", "", "指令內容"));
+        var md = el("div", "md-box");
+        md.appendChild(el("h4", "", skill.bodyTitle));
+        skill.bodyParagraphs.forEach(function (p) { md.appendChild(el("p", "", p)); });
+        if (skill.bodyList && skill.bodyList.length) {
+          var ol = document.createElement("ol");
+          skill.bodyList.forEach(function (item) { ol.appendChild(el("li", "", item)); });
+          md.appendChild(ol);
+        }
+        bodySec.appendChild(md);
+        frag.appendChild(bodySec);
+
+        if (!skill.passed && skill.raw) {
+          var rawSec = el("section", "detail-section");
+          rawSec.appendChild(el("h3", "", "原始內容（含行號）"));
+          var errLines = skill.errors.map(function (e) { return e.line; });
+          var warnLines = skill.warnings.map(function (w) { return w.line; });
+          var rawBox = el("div", "raw-source");
+          skill.raw.split("\n").forEach(function (lineText, idx) {
+            var ln = idx + 1;
+            var cls = "raw-line";
+            if (errLines.indexOf(ln) !== -1) cls += " is-err";
+            else if (warnLines.indexOf(ln) !== -1) cls += " is-warn";
+            var row = el("div", cls);
+            row.appendChild(el("span", "raw-ln", String(ln)));
+            row.appendChild(el("span", "", lineText || " "));
+            rawBox.appendChild(row);
+          });
+          rawSec.appendChild(rawBox);
+          frag.appendChild(rawSec);
+        }
+
+        return frag;
+      }
+
+      function openDrawer(skill) {
+        state.selectedPath = skill.path;
+        els.drawerTitle.textContent = skill.name || skill.path;
+        els.drawerPath.textContent = skill.path;
+        els.drawerBody.innerHTML = "";
+        els.drawerBody.appendChild(buildDetailDom(skill, false));
+        els.drawerBackdrop.hidden = false;
+        els.drawer.hidden = false;
+        renderCatalog();
+        els.closeDrawer.focus();
+      }
+
+      function closeDrawer() {
+        if (els.drawer.hidden) return;
+        els.drawer.hidden = true;
+        els.drawerBackdrop.hidden = true;
+        state.selectedPath = null;
+        renderCatalog();
+        if (state.lastTrigger) {
+          state.lastTrigger.focus();
+          state.lastTrigger = null;
+        }
+      }
+
+      function openFullDetailPage() {
+        var found = SKILLS.find(function (s) { return s.path === state.selectedPath; });
+        if (!found) return;
+        closeDrawer();
+        els.fullDetailContent.innerHTML = "";
+        els.fullDetailContent.appendChild(buildDetailDom(found, true));
+        switchView("detail");
+        els.backToCatalog.focus();
+      }
+
+      function resetFilters() {
+        state.keyword = "";
+        state.cli = "all";
+        state.status = "all";
+        els.searchInput.value = "";
+        els.cliChips.forEach(function (c) {
+          c.setAttribute("aria-pressed", c.getAttribute("data-cli") === "all" ? "true" : "false");
+        });
+        els.statusChips.forEach(function (c) {
+          c.setAttribute("aria-pressed", c.getAttribute("data-status") === "all" ? "true" : "false");
+        });
+        renderCatalog();
+      }
+
+      /* Mock F01 Validator (for interactive HTML prototype) */
+      function utf8Bytes(str) {
+        return new TextEncoder().encode(str).length;
+      }
+
+      function mockValidate(text, fileName) {
+        var lines = text.replace(/\r\n/g, "\n").split("\n");
+        var errors = [];
+        var warnings = [];
+        var knownKeys = ["name", "version", "description", "owner", "targets", "min_cli", "scripts"];
+
+        if (lines[0].trim() !== "---") {
+          errors.push({
+            code: "SH-E103",
+            field: "（檔案）",
+            line: 1,
+            reason: "檔案開頭缺少描述資訊區塊，或區塊沒有用 --- 結尾",
+            suggestion: "檔案第 1 行寫 ---，描述資訊結束後再寫一行 ---"
+          });
+          return { fileName: fileName, passed: false, skill: null, errors: errors, warnings: warnings };
+        }
+
+        var endIdx = -1;
+        for (var i = 1; i < lines.length; i++) {
+          if (lines[i].trim() === "---") { endIdx = i; break; }
+        }
+        if (endIdx === -1) {
+          errors.push({
+            code: "SH-E103",
+            field: "（檔案）",
+            line: 1,
+            reason: "檔案開頭缺少描述資訊區塊，或區塊沒有用 --- 結尾",
+            suggestion: "在描述資訊結束後補上一行 ---"
+          });
+          return { fileName: fileName, passed: false, skill: null, errors: errors, warnings: warnings };
+        }
+
+        var fields = {};
+        var fieldLines = {};
+        for (var j = 1; j < endIdx; j++) {
+          var rawLine = lines[j];
+          if (!rawLine.trim() || rawLine.trim().charAt(0) === "#") continue;
+          if (/^\s+-\s+/.test(rawLine) && fields._lastKey) {
+            var itemVal = rawLine.replace(/^\s+-\s+/, "").trim().replace(/^["']|["']$/g, "");
+            if (!Array.isArray(fields[fields._lastKey])) fields[fields._lastKey] = [];
+            fields[fields._lastKey].push(itemVal);
+            continue;
+          }
+          var m = rawLine.match(/^([A-Za-z0-9_-]+)\s*:\s*(.*)$/);
+          if (m) {
+            var key = m[1];
+            var val = m[2].trim();
+            fieldLines[key] = j + 1;
+            fields._lastKey = key;
+            if (val.charAt(0) === "[" && val.charAt(val.length - 1) === "]") {
+              var inner = val.slice(1, -1).trim();
+              fields[key] = inner ? inner.split(",").map(function (x) { return x.trim().replace(/^["']|["']$/g, ""); }) : [];
+            } else {
+              fields[key] = val.replace(/^["']|["']$/g, "");
+            }
+            if (knownKeys.indexOf(key) === -1) {
+              warnings.push({
+                code: "SH-W101",
+                field: key,
+                line: j + 1,
+                reason: "不在格式定義內的鍵：" + key,
+                suggestion: "確認拼字；可用的鍵：name、version、description、owner、targets、min_cli、scripts"
+              });
+            }
+          }
+        }
+
+        var requiredLabels = {
+          name: "名稱",
+          version: "版本",
+          description: "說明",
+          owner: "負責人",
+          targets: "支援的 CLI"
+        };
+        Object.keys(requiredLabels).forEach(function (req) {
+          if (!fields[req] || (Array.isArray(fields[req]) && fields[req].length === 0)) {
+            errors.push({
+              code: "SH-E110",
+              field: req,
+              line: 1,
+              reason: "缺少必填欄位「" + requiredLabels[req] + "」(" + req + ")",
+              suggestion: "補上必填欄位 " + req
+            });
+          }
+        });
+
+        if (fields.name && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(fields.name)) {
+          errors.push({
+            code: "SH-E111",
+            field: "name",
+            line: fieldLines.name,
+            reason: "名稱只能用小寫英數和連字號，不能以連字號開頭或結尾",
+            suggestion: "例如 pr-check"
+          });
+        }
+        if (fields.version && !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(fields.version)) {
+          errors.push({
+            code: "SH-E112",
+            field: "version",
+            line: fieldLines.version,
+            reason: "版本必須是「主版號.次版號.修訂號」",
+            suggestion: "例如 1.2.0、1.3.0-beta.1"
+          });
+        }
+        if (fields.owner && !/^@[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+$/.test(fields.owner)) {
+          errors.push({
+            code: "SH-E114",
+            field: "owner",
+            line: fieldLines.owner,
+            reason: "負責人必須是 GitHub 團隊，不接受個人帳號 " + fields.owner,
+            suggestion: "格式為 @<組織>/<團隊>，例如 @example-org/dev-team-a"
+          });
+        }
+        if (Array.isArray(fields.targets)) {
+          fields.targets.forEach(function (t, idx) {
+            if (["claude", "codex", "gemini"].indexOf(t) === -1) {
+              errors.push({
+                code: "SH-E115",
+                field: "targets[" + idx + "]",
+                line: fieldLines.targets,
+                reason: t + " 不在支援清單內",
+                suggestion: "可以用的值：claude、codex、gemini"
+              });
+            }
+          });
+        }
+        if (Array.isArray(fields.scripts)) {
+          fields.scripts.forEach(function (sc, idx) {
+            if (!sc || sc.indexOf("..") !== -1 || sc.charAt(0) === "/" || /^[A-Za-z]:/.test(sc)) {
+              errors.push({
+                code: "SH-E118",
+                field: "scripts[" + idx + "]",
+                line: fieldLines.scripts,
+                reason: "腳本 " + sc + " 指向 Skill 資料夾以外",
+                suggestion: "把腳本放進 Skill 資料夾，並用相對路徑，例如 scripts/check.ps1"
+              });
+            } else {
+              warnings.push({
+                code: "SH-W104",
+                field: "scripts[" + idx + "]",
+                line: fieldLines.scripts,
+                reason: "線上驗證無法確認腳本檔案是否存在：" + sc,
+                suggestion: "請在本機使用 skillhub validate 確認腳本檔案存在"
+              });
+            }
+          });
+        }
+
+        var bodyText = lines.slice(endIdx + 1).join("\n").trim();
+        if (!bodyText) {
+          errors.push({
+            code: "SH-E105",
+            field: "（指令內容）",
+            line: endIdx + 2,
+            reason: "指令內容是空白",
+            suggestion: "在描述資訊區塊之後寫給 AI 看的指令"
+          });
+        }
+
+        errors.sort(function (a, b) { return a.line - b.line; });
+        warnings.sort(function (a, b) { return a.line - b.line; });
+
+        var passed = errors.length === 0;
+        return {
+          fileName: fileName,
+          passed: passed,
+          skill: passed ? {
+            name: fields.name,
+            version: fields.version,
+            owner: fields.owner,
+            targets: Array.isArray(fields.targets) ? fields.targets : []
+          } : null,
+          errors: errors,
+          warnings: warnings
+        };
+      }
+
+      function updateEditorState() {
+        var val = els.editor.value;
+        var bytes = utf8Bytes(val);
+        els.byteCounter.textContent = bytes.toLocaleString("en-US") + " B / 1,048,576 B";
+        var isBlank = val.trim().length === 0;
+        els.validateBtn.disabled = isBlank;
+        els.validateHint.hidden = !isBlank;
+      }
+
+      function showRejected(code, message, suggestion) {
+        els.validateResult.hidden = true;
+        els.validateRejected.hidden = false;
+        els.validateRejected.innerHTML = "";
+        els.validateRejected.appendChild(el("h2", "", code + "：" + message));
+        els.validateRejected.appendChild(el("p", "", "建議：" + suggestion));
+      }
+
+      function renderValidationOutcome(res) {
+        els.validateRejected.hidden = true;
+        els.validateResult.hidden = false;
+        els.validateResult.innerHTML = "";
+
+        var head = el("div", "result-head");
+        head.appendChild(el("h2", "", "驗證結果"));
+        head.appendChild(createStatusBadge(res.passed, res.errors.length));
+        if (res.warnings.length > 0) {
+          head.appendChild(el("span", "badge badge-warn", res.warnings.length + " 個警告"));
+        }
+        head.appendChild(el("span", "hint-text mono", "檔案：" + res.fileName));
+        els.validateResult.appendChild(head);
+
+        if (res.skill) {
+          var strip = el("div", "meta-strip");
+          [
+            { label: "名稱", val: res.skill.name },
+            { label: "版本", val: res.skill.version },
+            { label: "負責人", val: res.skill.owner },
+            { label: "支援的 CLI", node: createCliTags(res.skill.targets) }
+          ].forEach(function (m) {
+            var cell = el("div");
+            cell.appendChild(el("span", "meta-cell-label", m.label));
+            var v = el("div", "meta-cell-val");
+            if (m.node) v.appendChild(m.node);
+            else v.textContent = m.val;
+            cell.appendChild(v);
+            strip.appendChild(cell);
+          });
+          els.validateResult.appendChild(strip);
+        }
+
+        if (res.errors.length > 0) {
+          var errSec = el("section", "detail-section");
+          errSec.appendChild(el("h3", "", "錯誤（" + res.errors.length + "）"));
+          errSec.appendChild(createIssueTable(res.errors, false));
+          els.validateResult.appendChild(errSec);
+        }
+
+        if (res.warnings.length > 0) {
+          var warnSec = el("section", "detail-section");
+          warnSec.appendChild(el("h3", "", "警告（" + res.warnings.length + "）"));
+          warnSec.appendChild(createIssueTable(res.warnings, true));
+          els.validateResult.appendChild(warnSec);
+        }
+      }
+
+      /* Event wiring */
+      els.navBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          switchView(btn.getAttribute("data-view"));
+        });
+      });
+
+      document.getElementById("brand-link").addEventListener("click", function (e) {
+        e.preventDefault();
+        switchView("catalog");
+      });
+
+      els.searchInput.addEventListener("input", function () {
+        state.keyword = els.searchInput.value;
+        renderCatalog();
+      });
+
+      els.cliChips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          state.cli = chip.getAttribute("data-cli");
+          els.cliChips.forEach(function (c) {
+            c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+          });
+          renderCatalog();
+        });
+      });
+
+      els.statusChips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          state.status = chip.getAttribute("data-status");
+          els.statusChips.forEach(function (c) {
+            c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+          });
+          renderCatalog();
+        });
+      });
+
+      els.clearTop.addEventListener("click", resetFilters);
+      els.clearEmpty.addEventListener("click", resetFilters);
+      els.closeDrawer.addEventListener("click", closeDrawer);
+      els.drawerBackdrop.addEventListener("click", closeDrawer);
+      els.openFullDetail.addEventListener("click", openFullDetailPage);
+      els.backToCatalog.addEventListener("click", function () { switchView("catalog"); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !els.drawer.hidden) {
+          closeDrawer();
+        } else if (
+          e.key === "/" &&
+          state.view === "catalog" &&
+          els.drawer.hidden &&
+          document.activeElement !== els.searchInput &&
+          document.activeElement.tagName !== "TEXTAREA" &&
+          document.activeElement.tagName !== "INPUT"
+        ) {
+          e.preventDefault();
+          els.searchInput.focus();
+        }
+      });
+
+      els.editor.addEventListener("input", updateEditorState);
+
+      els.validateBtn.addEventListener("click", function () {
+        var text = els.editor.value;
+        if (!text.trim()) return;
+        if (utf8Bytes(text) > MAX_BYTES) {
+          showRejected("SH-E202", "內容超過 1 MB（1,048,576 bytes）上限", "縮短內容，或在本機用 skillhub validate 驗證");
+          return;
+        }
+        renderValidationOutcome(mockValidate(text, "貼上內容（SKILL.md）"));
+      });
+
+      els.uploadInput.addEventListener("change", function () {
+        var file = els.uploadInput.files && els.uploadInput.files[0];
+        els.uploadInput.value = "";
+        if (!file) return;
+        if (!/\.md$/i.test(file.name)) {
+          showRejected("SH-E203", "只接受副檔名為 .md 的單一文字檔", "改上傳 SKILL.md");
+          return;
+        }
+        if (file.size > MAX_BYTES) {
+          showRejected("SH-E202", "內容超過 1 MB（1,048,576 bytes）上限", "縮短內容，或在本機用 skillhub validate 驗證");
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function () {
+          var content = String(reader.result || "");
+          if (content.indexOf("\u0000") !== -1) {
+            showRejected("SH-E204", "檔案含有空位元組，不是有效的文字檔", "確認檔案是 UTF-8 純文字 SKILL.md");
+            return;
+          }
+          els.editor.value = content;
+          updateEditorState();
+          renderValidationOutcome(mockValidate(content, file.name));
+        };
+        reader.readAsText(file, "UTF-8");
+      });
+
+      document.querySelectorAll("[data-load-sample]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var kind = btn.getAttribute("data-load-sample");
+          var sample = kind === "valid"
+            ? SKILLS.find(function (s) { return s.name === "pr-check"; })
+            : SKILLS.find(function (s) { return s.name === "deploy-helper"; });
+          if (!sample) return;
+          els.editor.value = sample.raw;
+          updateEditorState();
+          renderValidationOutcome(mockValidate(sample.raw, sample.path));
+        });
+      });
+
+      els.clearEditorBtn.addEventListener("click", function () {
+        els.editor.value = "";
+        els.validateRejected.hidden = true;
+        els.validateResult.hidden = true;
+        updateEditorState();
+      });
+
+      renderCatalog();
+      updateEditorState();
+    })();
+  </script>
+</body>
+</html>
