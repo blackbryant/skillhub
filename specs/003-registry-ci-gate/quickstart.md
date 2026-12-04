@@ -28,7 +28,14 @@ dotnet build SkillHub.sln -c Release
 dotnet test SkillHub.sln -c Release --no-build --collect:"XPlat Code Coverage" --logger trx --results-directory TestResults
 ```
 
-預期：全部通過。Windows 未開開發人員模式時，符號連結測試會略過——這是本機限制，CI 上必須為 0（§9.2）。
+預期：全部通過，而且結果中有 5 個測試專案：`SkillHub.UnitTests`、`SkillHub.IntegrationTests`、`SkillHub.Web.IntegrationTests`、`SkillHub.Registry.IntegrationTests`、`SkillHub.AcceptanceTests`（QA 驗收測試已加入 sln，不必另外執行）。Windows 未開開發人員模式時，符號連結測試會略過——這是本機限制，CI 上必須為 0（§9.2）。
+
+程式碼 CI 的機密掃描（`ci.yml` 的 `secrets` job）在本機的對應做法：
+
+```powershell
+gitleaks git --log-opts "origin/main..HEAD" --redact=100 --report-format json --report-path gitleaks-ci.json --exit-code 0
+(Get-Content gitleaks-ci.json -Raw | ConvertFrom-Json).Count   # 預期 0
+```
 
 ## 2. PR 品質閘門：樣本集逐一判定（US1、SC-001）
 
@@ -59,7 +66,9 @@ $LASTEXITCODE   # 合格樣本 0；其他 30；外部服務樣本 75
 | 兩個 Skill，一個失敗 | — | 兩個都有結果，整體失敗 | Edge Cases |
 | 刪除已發佈 Skill（`--index` 指向含該 Skill 的 index.json） | SH-E311 | | Edge Cases |
 | 修改已發佈 Skill 但版本未提高 | SH-W303 | 結束碼 0 | Edge Cases |
-| 不給 `--secrets-report` | SH-E313 | 結束碼 30 | FR-010 |
+| 不給 `--secrets-report`（也沒有 `--skip-secrets`） | SH-E313 | 結束碼 30 | FR-010 |
+| 同一 PR 兩個 Skill **各含一個**假機密（單一 `gitleaks dir skills` 報告） | SH-E301 × 2 | 兩個 Skill 都失敗，命中都沒有遺漏 | FR-003、QA analyze F3 |
+| 只修改 `registry/deprecations.json`（Phase B） | SH-E314（格式錯誤時） | `skills` 為空，`repository` 區段有 `deprecations` 檢查 | FR-019 |
 
 另外確認：
 
@@ -122,7 +131,7 @@ git tag pr-check@1.3.0
 
 ## 8. Workflow 靜態檢查
 
-`WorkflowContractTests` 解析 `.github/workflows/*.yml`：觸發條件、`permissions`、matrix 兩個 OS、`--max-skipped 0`、`--threshold 80`、publish 與 index 使用同一個 concurrency group、沒有 `pull_request_target`、action 以 SHA 釘選。
+`WorkflowContractTests` 解析 `.github/workflows/*.yml`：觸發條件、`permissions`、matrix 兩個 OS、`--max-skipped 0`、`--threshold 80`、`ci.yml` 有 `secrets` job（gitleaks、checksum 驗證、`--redact=100`）、gate 與 publish 只用一份 `gitleaks dir skills` 報告、四個必要檢查的 job 名稱唯一、publish 與 index 使用同一個 concurrency group、沒有 `pull_request_target`、action 以 SHA 釘選。另外檢查 `SkillHub.sln` 包含 5 個測試專案，以及 `approved-teams.txt` 與 CODEOWNERS 的團隊一致。
 
 ## 9. GitHub 實機（啟用真實 repo 後；之前標示「未測」）
 

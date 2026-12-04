@@ -25,7 +25,7 @@ GitHub Actions 提供四個 workflow（`ci`、`registry-gate`、`registry-publis
 **Language/Version**: C# 12 / .NET 8 LTS（沿用 `global.json`、`Directory.Build.props`）；GitHub Actions YAML
 **Primary Dependencies**: 既有 Domain／Application／Infrastructure、YamlDotNet、Serilog（沿用）；BCL 的 `HttpClient`、`System.Text.Json`、`System.IO.Compression`、`TimeProvider`。**不新增 NuGet／npm 套件**（research R17）。外部工具：gitleaks 8.30.1 執行檔（MIT，由 workflow 下載並驗證 checksums，research R5）
 **Storage**: 無資料庫。Registry 資料＝repo 檔案（`skills/`、`registry/`）＋GitHub Release（套件、`release-record.json`、`registry-index` 的 `index.json`）
-**Testing**: xUnit 單元測試（`tests/unit/SkillHub.UnitTests`，擴充）；新整合測試專案 `tests/integration/SkillHub.Registry.IntegrationTests`（暫存 git repo、假 HTTP handler、`FileReleaseStore`／`FileIndexStore`、子程序執行 `skillhub-registry`）；既有 F01／006 測試與 QA `tests/acceptance` 作回歸
+**Testing**: xUnit 單元測試（`tests/unit/SkillHub.UnitTests`，擴充）；新整合測試專案 `tests/integration/SkillHub.Registry.IntegrationTests`（暫存 git repo、假 HTTP handler、`FileReleaseStore`／`FileIndexStore`、子程序執行 `skillhub-registry`）；既有 F01／006 測試與 QA `tests/acceptance` 作回歸。5 個 .NET 測試專案全部在 `SkillHub.sln` 中，CI 以 `dotnet test SkillHub.sln` 一次執行
 **Target Platform**: GitHub Actions `ubuntu-latest`、`windows-latest`；本機 Windows／Linux 演練
 **Project Type**: CLI 工具（CI 專用）＋ CI 設定
 **Performance Goals**: 10 個 Skill 以內的 PR，CI 檢查 ≤ 10 分鐘（SC-002，實機）；tag 到 index.json 可讀 ≤ 15 分鐘（SC-003，實機）。本機 `gate` 對 10 個 Skill（不含網路查詢）≤ 5 秒
@@ -51,7 +51,7 @@ GitHub Actions 提供四個 workflow（`ci`、`registry-gate`、`registry-publis
 | III 測試先行 | 每個 User Story 的測試任務排在實作之前；沒跑過的不寫通過 | tasks.md 每個 Phase 先列測試再列實作。GitHub 實機項目在任何報告中標示「未測」直到實際執行。本次不實作，不宣稱任何測試通過 | ✅ | ✅ |
 | IV 架構與程式規範 | .NET 8；依賴向內；async I/O；`SH-Exxx`；Serilog；套件查證 | `Registry.Cli → Application → Domain`，Infrastructure 實作 port。啟動外部程序（git）只在 Registry.Cli，架構測試新增限制（research R2）。HTTP、檔案 I/O 全部 async。錯誤碼 `SH-E3xx`／`SH-W3xx` 見 [contracts/error-codes.md](./contracts/error-codes.md)。時間用 `DateTimeOffset`＋`TimeProvider`。不新增套件；外部工具 gitleaks 已查證（research R5） | ✅ | ✅ |
 | V 簡單優先 | 只做 spec 範圍；新增專案要說明 | 不做網頁顯示 index、安裝、簽章、統計、PR 留言機器人。不引入 Octokit、JSON Schema 函式庫、ReportGenerator。新增 1 個主控台專案＋1 個整合測試專案，見 Complexity Tracking | ✅ | ✅ |
-| 資安紅線 | 不寫真實機密；腳本不執行；CI 含 gitleaks 與危險指令掃描 | 測試樣本的機密一律假值（`.gitleaks.toml` 以路徑 allowlist 只放行 `tests/**/Fixtures/secrets/`，需安全負責人核准）；gitleaks 報告只取位置與規則；Token 只從環境變數讀、不輸出；workflow 不用 `pull_request_target`、不把不可信文字放進 `${{ }}`；action 以 SHA 釘選 | ✅ | ✅ |
+| 資安紅線 | 不寫真實機密；腳本不執行；CI 含 gitleaks 與危險指令掃描 | `ci.yml` 的 `secrets` job 對所有 PR／push 執行 gitleaks 並列為必要檢查；`registry-gate`、`registry-publish` 另以 gitleaks 掃描 `skills/` 併入檢查結果；危險指令掃描在 `gate`（research R5）。測試樣本的機密一律假值（`.gitleaks.toml` 以路徑 allowlist 只放行 `tests/**/Fixtures/secrets/`，需安全負責人核准）；gitleaks 報告只取位置與規則；Token 只從環境變數讀、不輸出；workflow 不用 `pull_request_target`、不把不可信文字放進 `${{ }}`；action 以 SHA 釘選 | ✅ | ✅ |
 | 品質閘門（合併至 main MUST 通過 CI） | 建置、單元測試、覆蓋率、安全掃描、回歸 | 本功能就是這道閘門的實作（US4），必要檢查名稱見 contracts/ci-workflows.md §5 | ✅ | ✅ |
 | 回滾方案 | 發版須可回滾、狀態異動可逆或有補償 | 發佈失敗刪除 draft；公開後 index 失敗改回 draft（補償）；index.json 一律由來源資料重建，可隨時以 `index` 指令重產；下架不刪套件 | ✅ | ✅ |
 
@@ -153,7 +153,7 @@ CODEOWNERS                                   # 修改（三方共同治理）
 | `FieldPatterns` 新增 `TryParseSemVer`（共用既有 regex） | 版本排序與 tag 解析不另寫規則 | F01 版本相關單元測試、QA 驗收測試不改且必須通過 |
 | `LayerDependencyTests`、`NoScriptExecutionTests` 擴充 | Registry.Cli 也是外層；只有它能啟動 `git` | 既有斷言保留 |
 | `CODEOWNERS` 改 GitHub 語法並新增安全負責人 | FR-001、FR-005a | 三方核准（共同治理） |
-| `SkillHub.sln` 加入 2 個專案 | | `dotnet build SkillHub.sln` 0 警告 |
+| `SkillHub.sln` 加入 3 個專案：`SkillHub.Registry.Cli`、`SkillHub.Registry.IntegrationTests`，以及**既有但未在 sln 中的** QA `tests/acceptance/SkillHub.AcceptanceTests` | `ci.yml` 用 `dotnet test SkillHub.sln` 執行全部測試；驗收專案不在 sln 中就會被靜默漏跑（FR-022、FR-023、QA analyze F1）。只改 sln 的專案清單，不改驗收專案內容（QA 權責） | `dotnet build SkillHub.sln` 0 警告；`WorkflowContractTests` 檢查 sln 包含全部 5 個測試專案 |
 
 001 的 `ValidateSkillsUseCase` 與 `skillhub validate` 輸出完全不變；`GateFormatParityTests` 檢查 gate 的 `format` 結果與 `skillhub validate --ci` 的 (code, field, line) 完全相同（FR-002）。
 

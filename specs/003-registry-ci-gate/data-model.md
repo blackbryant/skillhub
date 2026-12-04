@@ -67,7 +67,7 @@
 | `Ecosystem` | enum `Npm`／`NuGet` | |
 | `Name` | string | npm 依原樣；NuGet 比對時不分大小寫 |
 | `VersionText` | string | 宣告中的原文 |
-| `ExactVersion` | string 或 null | 確定版本才有值；否則 SH-E307 |
+| `ExactVersion` | string 或 null | 確定版本才有值；否則 SH-E307。NuGet Central Package Management：`.csproj` 沒寫版本時取 Skill 資料夾內最近的 `Directory.Packages.props`（`VersionOverride` 優先），找不到 → SH-E307（research R9） |
 | `File`、`Line` | string、int | 宣告位置；lock 檔中的間接相依以 lock 檔位置回報 |
 | `IsTransitive` | bool | 來自 lock 檔 |
 
@@ -149,6 +149,7 @@ IIndexStore
   AcquireAsync(timeout)     → IAsyncDisposable 鎖（FileIndexStore：獨占 FileStream；GitHub：no-op，由 concurrency group 負責）
 ```
 
+- `GitHubIndexStore.WriteAsync`：`registry-index` Release 不存在就自動建立；上傳前先刪除殘留的 `index.next.json`；寫入步驟見 research R18。
 - `IndexUpdateUseCase`：取鎖（逾時 → SH-E327）→ 讀來源（公開 Release 的 record、deprecations）→ Build → Invariants → 與現有內容相同就結束 → `WriteAsync`；`Conflict` 從頭重試，最多 3 次 → SH-E327。
 
 ## 3. 程式碼 CI（Phase A）

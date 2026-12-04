@@ -55,8 +55,13 @@
 ## R5. 機密掃描：直接使用 gitleaks 執行檔（不使用 gitleaks-action）
 
 - **Decision**：
-  - workflow 下載 gitleaks **v8.30.1**（2026-03 發佈，MIT）的 Linux 執行檔，**以官方 checksums 檔比對 sha256 後**才執行。實作時（T010）再查一次最新版並回寫。
-  - 掃描範圍：PR 的變更檔案（`gitleaks git --log-opts "<base>..<head>"`）＋所有受影響 Skill 資料夾的完整內容（`gitleaks dir skills/<x>`，因為 Skill 任一檔案有變更就整份重檢）。一律加 `--redact=100`，輸出 JSON 報告。
+  - workflow 下載 gitleaks **v8.30.1**（2026-03 發佈，MIT）的 Linux 執行檔，**以官方 checksums 檔比對 sha256 後**才執行。實作時（T006）再查一次最新版並回寫。
+  - 三個地方執行 gitleaks（寫法見 contracts/ci-workflows.md「gitleaks 步驟」）：
+    1. `ci.yml` 的 `secrets` job：掃描每個 PR／push 的變更 commit，有命中就失敗。這是所有 PR 的必要檢查（`secrets`），涵蓋 SkillHub 程式碼本身（FR-022）。
+    2. `registry-gate.yml` 的 `gate` job：PR diff 一份（FR-003）＋**整個 `skills/` 一份**（Skill 任一檔案有變更就整份重檢）。
+    3. `registry-publish.yml`：整個 `skills/` 一份。
+  - 第 2、3 點都**只掃整個 `skills/`、只產生一份報告**，由工具依受影響 Skill（publish 時依 tag 的 `name`）篩選命中。shell 不需要重寫 `ChangedSkillResolver` 的定位邏輯，多個 Skill 也不會互相覆蓋報告（QA analyze F3）。兩份報告中同一命中以（檔案、行號、規則）去除重複。
+  - 一律加 `--redact=100`，輸出 JSON 報告。
   - `skillhub-registry gate --secrets-report <file>` 讀報告併入 Gate Report。讀取時**只取檔案、行號、規則 ID**，丟棄 `Match`、`Secret` 欄位，所以即使 gitleaks 沒遮蔽，結果與日誌也不會有原文（FR-003）。
   - 報告不存在、格式錯誤、gitleaks 結束碼不是 0／1 → SH-E313，判定失敗（FR-010）。
   - 設定檔 `.gitleaks.toml`、忽略清單 `.gitleaksignore` 由安全負責人保護（FR-005a）。
@@ -68,7 +73,7 @@
 - **Decision**：三層保護：
   1. **永遠整份重新產生**：index.json 是「公開 Release 的 `release-record.json` ＋ main 上的 `registry/deprecations.json` ＋ UTC 日期」的純函式，任何寫入者都從來源資料重建，不在舊 index.json 上「加一筆」。所以只要寫入不交錯，就不會蓋掉別人的結果。
   2. **GitHub Actions concurrency group**：發佈的 index 區段、每日 stale 重算、下架後更新，三個 job 都用同一個 `concurrency: { group: skillhub-registry-index, cancel-in-progress: false, queue: max }`。查證：2026-05-07 起 concurrency group 支援 `queue: max`（最多 100 個排隊）；沒有設定時，新的排隊者會取消舊的排隊者。實作時（T080）以官方文件再確認語法。
-  3. **樂觀鎖**：`IIndexStore.ReadAsync` 回傳內容與版本標記（GitHub 資產 id＋`updated_at`；本機檔案版為 sha256）。寫入前再讀一次標記，不同就重試整個「讀來源 → 產生 → 寫入」，最多 3 次；工具內等待鎖的總時間上限 10 分鐘（`--lock-timeout`），逾時回 SH-E327、結束碼 32，index.json 不變，可重新執行。
+  3. **樂觀鎖**：`IIndexStore.ReadAsync` 回傳內容與版本標記（GitHub 資產 id＋`updated_at`；本機檔案版為 sha256）。寫入前再讀一次標記，不同就重試整個「讀來源 → 產生 → 寫入」，最多 3 次；工具內等待鎖的總時間上限 10 分鐘（`--index-lock-timeout`），逾時回 SH-E327、結束碼 32，index.json 不變，可重新執行。
 - **本機自動化驗證**（不需要 GitHub）：`FileIndexStore`（以 `FileStream` 獨占鎖＋sha256 版本標記）搭配多工作並行測試：兩個 tag 同時發佈、發佈與 stale 重算同時、發佈與下架同時、鎖等候逾時。驗證最終 index.json 同時包含所有已完成的變更、逾時者失敗且 index.json 仍可通過結構驗證（[quickstart.md](./quickstart.md) §7）。
 - **Alternatives**：把 index.json commit 到一個分支、靠 git push 的 fast-forward 檢查當鎖：可行，但改變 spec 定案的位置，也讓 main 以外多一條受保護分支，不採用。
 
@@ -95,6 +100,7 @@
 
 - **Decision**：
   - 掃描 Skill 資料夾內的相依宣告檔：npm 的 `package.json`（`dependencies`、`devDependencies`、`optionalDependencies`、`peerDependencies`）、`package-lock.json`（v2／v3 的 `packages` 區段＝含間接相依）；NuGet 的 `*.csproj`／`*.fsproj`／`Directory.Packages.props` 的 `PackageReference`／`PackageVersion`、`packages.config`、`packages.lock.json`（含 `Transitive`）。
+  - **NuGet Central Package Management**（QA analyze F7）：`.csproj` 的 `<PackageReference Include="X" />` 沒有 `Version` 時，版本取自同一 Skill 資料夾內、從該 `.csproj` 所在資料夾往上（不超出 Skill 資料夾）最近的 `Directory.Packages.props` 的 `<PackageVersion Include="X" Version="…" />`；有 `VersionOverride` 時以它為準。找不到版本 → SH-E307（訊息「找不到套件 X 的版本」），回報位置是 `.csproj` 的那一行。`Directory.Packages.props` 中沒被任何 `.csproj` 使用的 `PackageVersion` 也照樣檢查（它是宣告）。
   - 「確定版本」：npm 只接受精確 SemVer（不可有 `^`、`~`、`>`、`*`、`x`、`latest`、URL、`file:`、`git+`）；NuGet 接受 `1.2.3` 與 `[1.2.3]`，拒絕區間 `[1,2)`、浮動 `1.*`。不確定 → SH-E307。
   - 查詢來源（只用官方公開 API，不需要 Token）：
     - npm：`https://registry.npmjs.org/<name>/<version>` 的 `license` 欄位（SPDX 運算式）。
@@ -126,7 +132,7 @@
 ## R12. Gate Report 呈現（FR-009）
 
 - **Decision**：同一份結果輸出三種形式：
-  1. `gate-report.json`（[contracts/gate-report.schema.json](./contracts/gate-report.schema.json)），上傳為 workflow artifact，保留 90 天。
+  1. `gate-report.json`（[contracts/gate-report.schema.json](./contracts/gate-report.schema.json)），上傳為 workflow artifact，保留 90 天。schema 中的選填屬性（`field`、`rule`、`package`、`related`、`skippedReason`）沒有值時**省略不輸出**（`JsonIgnoreCondition.WhenWritingNull`），不輸出 `null`；schema 明定可為 `null` 的屬性（`base`、`name`、`package.license`）則照常輸出 `null`（QA analyze F7）。
   2. Markdown 摘要寫到 `$GITHUB_STEP_SUMMARY`（每個 Skill 一張表：檢查項目、結果、檔案、行號、原因、修正方式；採用的例外另列一節並加上「須安全負責人核准」）。
   3. 每筆錯誤輸出 GitHub workflow annotation（`::error file=…,line=…,title=SH-E302::…`），在 PR 的「Files changed」直接標在該行。
 - 訊息內容一律經過跳脫（`%`、`\r`、`\n`、`::`），避免 Skill 內容注入 workflow 指令。
@@ -136,7 +142,10 @@
 ## R13. 程式碼 CI 與覆蓋率（FR-022、FR-023、US4）
 
 - **Decision**：
-  - `.github/workflows/ci.yml`：matrix `windows-latest`、`ubuntu-latest`；步驟：checkout → setup-dotnet（`global.json`）→ setup-node 24（前端）→ `dotnet build SkillHub.sln -c Release` → `dotnet test`（單元、整合、驗收；`--collect:"XPlat Code Coverage"`、`--logger trx`）→ `npm ci && npm test`（`src/SkillHub.Web.Client`）→ 覆蓋率與略過數檢查 → gitleaks（只在 Linux job）。
+  - `.github/workflows/ci.yml` 有兩個 job：
+    - `build-test`：matrix `windows-latest`、`ubuntu-latest`；步驟：checkout → setup-dotnet（`global.json`）→ setup-node 24（前端）→ `dotnet build SkillHub.sln -c Release` → `dotnet test SkillHub.sln`（`--collect:"XPlat Code Coverage"`、`--logger trx`）→ `npm ci && npm test`（`src/SkillHub.Web.Client`）→ 覆蓋率與略過數檢查。
+    - `secrets`：`ubuntu-latest`，gitleaks 掃描本次變更的 commit，有命中就失敗（R5 第 1 點）。
+  - **`SkillHub.sln` 必須包含 QA 的驗收測試專案** `tests/acceptance/SkillHub.AcceptanceTests`（目前沒有；T001 加入）。否則 `dotnet test SkillHub.sln` 會靜默漏跑驗收測試，其中 1 個符號連結測試也就無法在 CI 補測（QA analyze F1）。只修改 sln 的專案清單，不動驗收測試專案內容（QA 權責）。
   - **覆蓋率量測方式**（spec 要求寫在 plan）：coverlet.collector（已在 `Directory.Packages.props`）每個測試專案產生 Cobertura；`skillhub-registry coverage --threshold 80 --assemblies SkillHub.Domain,SkillHub.Application <cobertura...>` 依「組件＋原始檔＋行號」合併所有報告（同一行任一報告有命中就算有覆蓋），分別計算 Domain 與 Application 的行覆蓋率，任一低於 80% 結束碼 33。
   - **略過數 0**：`skillhub-registry coverage` 同時讀所有 `.trx`，`--max-skipped 0` 時任一略過就失敗並列出測試名稱（FR-023）。GitHub 的 Windows runner 以系統管理員執行、Linux 不需權限，兩者都能建立符號連結，所以 001／006 的 5 個 `SymlinkFact` 都會實際執行。
 - **Rationale**：自己合併 Cobertura 只需要讀 XML，約百行程式，有單元測試；比引入 ReportGenerator（查證：`ReportGenerator` 5.6.1，2026-11-20，Apache-2.0；但 global tool 套件版本號查詢結果不一致）少一個需要追蹤版本的工具。
@@ -145,14 +154,14 @@
 ## R14. 分支保護、CODEOWNERS 與必要檢查（FR-001、FR-005a）
 
 - **Decision**：
-  - main 以 GitHub Ruleset 保護：需要 PR、需要 CODEOWNERS 審查、必要檢查 `registry-gate / gate`、`ci / build-test (ubuntu-latest)`、`ci / build-test (windows-latest)`、`ci / secrets`；禁止 force push 與刪除。Ruleset 以 JSON 匯出保存在 `.github/rulesets/main.json`、`.github/rulesets/skill-tags.json`（保護 `*@*` tag 不可更新、刪除），由 [contracts/ci-workflows.md](./contracts/ci-workflows.md) 定義，管理者在 repo 啟用時匯入。
+  - main 以 GitHub Ruleset 保護：需要 PR、需要 CODEOWNERS 審查、必要檢查 `build-test (ubuntu-latest)`、`build-test (windows-latest)`、`secrets`（以上來自 `ci.yml`）與 `gate`（來自 `registry-gate.yml`）；四個 job 名稱在所有 workflow 中唯一。禁止 force push 與刪除。Ruleset 以 JSON 匯出保存在 `.github/rulesets/main.json`、`.github/rulesets/skill-tags.json`（保護 `*@*` tag 不可更新、刪除），由 [contracts/ci-workflows.md](./contracts/ci-workflows.md) 定義，管理者在 repo 啟用時匯入。
   - `CODEOWNERS` 改為 GitHub 語法（最後符合的規則優先，與 GitLab 相同），新增 `@example-org/security-owners` 保護 FR-005a 全部 8 類檔案。實際團隊名稱由使用者提供後替換。
   - `CODEOWNERS` 屬三方共同治理檔，修改要三方核准；tasks 中標示。
 - **Rationale**：分支保護只能在 GitHub 上設定，本機無法自動驗證，屬於 Success Criteria 的「GitHub 實機」層；把設定寫成檔案可以審查、可以重建。
 
 ## R15. 002 轉換器的相依（Phase B）
 
-- **Decision**：Application 定義 port `ISkillPackager`／`ISkillConverter`：輸入 Skill 資料夾與 CLI，輸出「相對路徑＋位元組」清單與警告。Phase B 開始時以 002 實際的 use case 實作這個 port（轉換到暫存資料夾再讀回）。002 的 plan 尚未產生，Phase B 的轉換相關任務標示「待 002 #7 完成」。
+- **Decision**：Application 定義 port `ISkillConverter`：輸入 Skill 資料夾與 CLI，輸出「相對路徑＋位元組」清單與警告；打包由 Domain 的 `DeterministicZip` 負責。Phase B 開始時以 002 實際的 use case 實作這個 port（轉換到暫存資料夾再讀回）。002 的 plan 尚未產生，Phase B 的轉換相關任務標示「待 002 #7 完成」。
 - **Rationale**：Phase A 完全不碰轉換；Phase B 其他部分（tag 解析、index 產生、sha256、Release 操作、序列化）可以先以假轉換器開發與測試，等 002 完成再接上，不必整個 Phase B 等待。
 
 ## R16. 時間與確定性
@@ -171,8 +180,16 @@
 
 ## R18. GitHub API 介接
 
-- **Decision**：`GitHubReleaseClient`（Infrastructure）用 `HttpClient` 呼叫 REST API（`2022-11-28` 版本標頭）：列出 Releases（分頁）、依 tag 取 Release（含 draft，需要 `contents: write` Token）、建立／更新／刪除 Release、上傳資產（`uploads.github.com`）、刪除與重新命名資產、下載資產。Token 只從環境變數 `GITHUB_TOKEN` 讀，絕不寫進日誌、例外訊息與 Gate Report。
-- index.json 替換步驟：上傳 `index.next.json` → 下載比對 sha256 → 刪除舊 `index.json` → 把 `index.next.json` 改名為 `index.json`。中間有短暫（一次 API 呼叫）的時間讀不到 index.json，004 的下載重試（RFC SH-E006：重試 3 次）可涵蓋；這點寫入 [contracts/index.md](./contracts/index.md) 給 004。
+- **Decision**：Infrastructure 中三個類別：
+  - `GitHubApiClient`：用 `HttpClient` 呼叫 REST API（`2022-11-28` 版本標頭）：列出 Releases（分頁）、依 tag 取 Release（含 draft，需要 `contents: write` Token）、建立／更新／刪除 Release、上傳資產（`uploads.github.com`）、刪除與重新命名資產、下載資產。Token 只從環境變數 `GITHUB_TOKEN` 讀，絕不寫進日誌、例外訊息與 Gate Report。
+  - `GitHubReleaseStore`（實作 `IReleaseStore`）與 `GitHubIndexStore`（實作 `IIndexStore`），都透過 `GitHubApiClient`。
+- `GitHubIndexStore.WriteAsync` 的步驟（QA analyze F5）：
+  1. 取得 `registry-index` Release；**不存在就自動建立**（公開、非預發布、`make_latest: false`、tag `registry-index` 指向 main 最新 commit），讓第一次部署只要執行一次 `registry-index` workflow 就有 `skills: []` 的 index.json（FR-017）。
+  2. **先刪除殘留的 `index.next.json`**（上一次在上傳後、改名前中斷時會留下；不刪就上傳會得到 `422 already_exists`）。
+  3. 上傳 `index.next.json` → 下載比對 sha256。
+  4. 再讀一次 `index.json` 的版本標記（資產 id＋`updated_at`），與 `expectedToken` 不同 → 刪除 `index.next.json`，回傳 `Conflict`。
+  5. 刪除舊 `index.json`（不存在則略過）→ 把 `index.next.json` 改名為 `index.json`。
+  - 步驟 5 中間有短暫（一次 API 呼叫）的時間讀不到 index.json，004 的下載重試（RFC SH-E006：重試 3 次）可涵蓋；這點已寫入 [contracts/index.md](./contracts/index.md) 給 004。步驟 5 在刪除後、改名前中斷時，下一次寫入從步驟 2 開始即可恢復。
 - **Alternatives**：Octokit.NET：功能遠多於需要，且要另外查證與追版本，不採用。
 
 ## R19. 日誌

@@ -33,10 +33,10 @@ description: "003-registry-ci-gate 任務清單"
 
 **Purpose**: 專案、政策檔與工具版本
 
-- [ ] T001 建立 `src/SkillHub.Registry.Cli/SkillHub.Registry.Cli.csproj`（`OutputType Exe`、`AssemblyName skillhub-registry`、參考 Application 與 Infrastructure、`PackageReference Serilog`、`InternalsVisibleTo SkillHub.UnitTests`）與空的 `Program.cs`，加入 `SkillHub.sln`
+- [ ] T001 建立 `src/SkillHub.Registry.Cli/SkillHub.Registry.Cli.csproj`（`OutputType Exe`、`AssemblyName skillhub-registry`、參考 Application 與 Infrastructure、`PackageReference Serilog`、`InternalsVisibleTo SkillHub.UnitTests`）與空的 `Program.cs`，加入 `SkillHub.sln`；同時把**既有的** QA 驗收專案 `tests/acceptance/SkillHub.AcceptanceTests/SkillHub.AcceptanceTests.csproj` 加入 `SkillHub.sln`（放在 `tests` 方案資料夾下新增的 `acceptance` 資料夾；只改 sln，不改該專案內容），讓 `dotnet test SkillHub.sln` 執行驗收測試（FR-022、FR-023，QA analyze F1）；確認 `dotnet build SkillHub.sln -c Release` 0 警告
 - [ ] T002 建立 `RIT/SkillHub.Registry.IntegrationTests.csproj`（xunit、coverlet.collector、參考 Domain／Application／Infrastructure／Registry.Cli），加入 `SkillHub.sln`
 - [ ] T003 [P] `UT/SkillHub.UnitTests.csproj` 加入 `src/SkillHub.Registry.Cli` 專案參考
-- [ ] T004 [P] 依 contracts/registry-files.md §2–§4 與 contracts/dangerous-commands.md 建立 `registry/policy/dangerous-commands.json`、`registry/policy/approved-licenses.json`、`registry/policy/approved-teams.txt`（團隊用 `@example-org/...` 佔位）
+- [ ] T004 [P] 依 contracts/registry-files.md §2–§4 與 contracts/dangerous-commands.md 建立 `registry/policy/dangerous-commands.json`、`registry/policy/approved-licenses.json`、`registry/policy/approved-teams.txt`（內容為 `@example-org/dev-team-a`、`@example-org/dev-team-b`、`@example-org/qa-team`，涵蓋 001 完整範例與 3 份種子樣本的 `owner`，見 contracts/ci-workflows.md §6 佔位團隊表，QA analyze F6）
 - [ ] T005 [P] 建立 `.gitleaks.toml`（沿用預設規則，`[allowlist] paths` 只放行 `tests/**/Fixtures/secrets/`）；`.gitignore` 加入 `TestResults/`、`.registry-store/`
 - [ ] T006 查證並記錄外部版本到 `specs/003-registry-ci-gate/research.md`（R5、R13）：gitleaks 最新版與 checksums 檔網址、`actions/checkout`、`actions/setup-dotnet`、`actions/setup-node`、`actions/upload-artifact`、`actions/download-artifact` 的版本與 commit SHA
 
@@ -56,7 +56,7 @@ description: "003-registry-ci-gate 任務清單"
 - [ ] T010 [P] `UT/Domain/Registry/GateIssueTests.cs`：`GateIssue.FromValidation` 保留 code、field、line、message、suggestion，檔案設為該 `SKILL.md` 的 repo 相對路徑（`/` 分隔）；排序「檔案 → 行號 → 碼」
 - [ ] T011 [P] `RIT/Support/TempGitRepo.cs` ＋ `RIT/GitCliTests.cs`：暫存 repo 中驗證 `GetChangesAsync`（A／M／D、`--no-renames` 把改名拆成 D＋A）、`MergeBaseAsync`、`IsAncestorAsync`、`ReadFileAtAsync(commit, path)`、`ListFilesAtAsync(commit, dir)`；參數含空白與中文路徑
 - [ ] T012 [P] `UT/Architecture/RegistryArchitectureTests.cs`：`skillhub-registry` 不參考 `skillhub`、`SkillHub.Web`；Domain／Application／Infrastructure 仍不參考 `System.Diagnostics.Process`；原始碼掃描 `src/SkillHub.Registry.Cli` 中 `ProcessStartInfo` 只出現在 `Adapters/GitCli.cs`，且 `FileName` 為 `"git"`、`UseShellExecute = false`
-- [ ] T013 [P] `UT/RegistryCli/RegistryCommandLineTests.cs`：`gate`／`publish`／`index`／`coverage` 的必要參數與選項（contracts/registry-cli.md）；缺少參數、未知選項 → `SH-E390` 與結束碼 64；`--help`、`--version`
+- [ ] T013 [P] `UT/RegistryCli/RegistryCommandLineTests.cs`：`gate`／`publish`／`index`／`coverage` 的必要參數與選項（contracts/registry-cli.md）；缺少參數、未知選項 → `SH-E390` 與結束碼 64；`--secrets-report` 可給多次；`--secrets-report` 與 `--skip-secrets` 同時出現、兩者都沒給（gate／publish 都適用）、`--annotations` 與 `--format` 同時出現、`index` 的 `--github` 與 `--store` 同時出現或都沒給 → SH-E390；`publish` 與 `index` 都接受 `--index-lock-timeout`（預設 10 分鐘）；`--help`、`--version`
 
 ### 實作
 
@@ -85,7 +85,7 @@ description: "003-registry-ci-gate 任務清單"
 - [ ] T023 [P] [US1] `UT/Domain/Registry/DangerousCommandPolicyTests.cs`：政策檔缺少、JSON 錯誤、`id` 重複、`pattern` 無法編譯、未知 `category` → 整份無效；contracts/dangerous-commands.md 表格中的 `id` 集合與 JSON 相同（`DangerousCommandPolicyDocTests`）
 - [ ] T024 [P] [US1] `UT/Domain/Registry/ExceptionListTests.cs`：contracts/registry-files.md §1 每條欄位規則；缺 `file`／`line`／`reason`、`reason` 空白、絕對路徑、含 `..`、未知鍵、重複項目、YAML 錯誤 → SH-E303 且 `List = null`；`\` 正規化為 `/`；錯誤行號正確
 - [ ] T025 [P] [US1] `UT/Domain/Registry/ExceptionMatcherTests.cs`：整行序數完全相同才算登記（多一個空白就不算）；CRLF 檔案去掉 `\r` 後比對；同檔已登記一行＋另一行未登記 → 只回報未登記那行（US1-AS5）；一筆登記涵蓋同一行多條規則；未對應命中的登記 → SH-W302；採用的例外列入 `exceptionsUsed` 並產生 SH-W301（US1-AS4）；例外清單無效時全部命中都是 SH-E302
-- [ ] T026 [P] [US1] `UT/Domain/Registry/DependencyParserTests.cs`：`package.json` 四種相依區段、`package-lock.json` v2／v3 `packages`（間接相依 `IsTransitive`）、`*.csproj`／`Directory.Packages.props`（`PackageReference`、`PackageVersion`）、`packages.config`、`packages.lock.json`（含 `Transitive`）；回報行號；同一套件版本只回報一次
+- [ ] T026 [P] [US1] `UT/Domain/Registry/DependencyParserTests.cs`：`package.json` 四種相依區段、`package-lock.json` v2／v3 `packages`（間接相依 `IsTransitive`）、`*.csproj`／`Directory.Packages.props`（`PackageReference`、`PackageVersion`）、`packages.config`、`packages.lock.json`（含 `Transitive`）；**Central Package Management**：`.csproj` 的 `PackageReference` 沒有 `Version` 時取 Skill 資料夾內最近的 `Directory.Packages.props`，`VersionOverride` 優先，找不到 → SH-E307 指向 `.csproj` 該行（research R9，QA analyze F7）；回報行號；同一套件版本只回報一次
 - [ ] T027 [P] [US1] `UT/Domain/Registry/ExactVersionRulesTests.cs`：npm `1.2.3` 接受，`^1.2.3`、`~1.2.3`、`>=1`、`*`、`1.x`、`latest`、`file:`、`git+`、`https:` → SH-E307；NuGet `1.2.3`、`[1.2.3]` 接受，`[1.0,2.0)`、`1.*`、`(1.0,)` → SH-E307
 - [ ] T028 [P] [US1] `UT/Domain/Registry/LicenseExpressionTests.cs`：`MIT`、`(MIT OR GPL-3.0-only)` 通過；`MIT AND GPL-3.0-only` 失敗；`Apache-2.0 WITH LLVM-exception` 以主授權判斷；`AND` 優先於 `OR`；大小寫不敏感；`LicenseRef-x`、`UNLICENSED`、`SEE LICENSE IN x`、語法錯誤 → 查不到授權
 - [ ] T029 [P] [US1] `UT/Domain/Registry/OwnerTeamRulesTests.cs`、`NameUniquenessRulesTests.cs`：`approved-teams.txt` 解析（註解、空行、格式錯誤 → SH-E313）、不分大小寫比對、SH-E309 行號取 `owner` 值行號（US1-AS7）；名稱重複 SH-E308 列出所有衝突路徑（序數排序）
@@ -93,20 +93,20 @@ description: "003-registry-ci-gate 任務清單"
 - [ ] T031 [P] [US1] `UT/Application/Registry/ChangedSkillResolverTests.cs`：變更檔案歸屬最近的 Skill 資料夾（含巢狀 `skills/team/x/`）；只改腳本也算該 Skill 修改；整個資料夾刪除 → `Deleted`；改名 → 舊的 `Deleted`＋新的 `Added`；`skills/` 以外的檔案不屬於任何 Skill；修改 FR-005a 保護檔 → SH-W305
 - [ ] T032 [P] [US1] `UT/Infrastructure/Registry/PackageRegistryClientTests.cs`（假 `HttpMessageHandler`）：npm `license` 字串／物件／缺少；NuGet `licenseExpression`、只有 `licenseUrl`（→ 查不到授權）；404 → `NotFound`；逾時、503、連線失敗重試 3 次（1s／2s／4s，以 `TimeProvider` 控制不實際等待）後 `Unavailable`；URL 中 NuGet id 轉小寫；同一次執行快取
 - [ ] T033 [P] [US1] `UT/Infrastructure/Registry/GitleaksReportReaderTests.cs`：讀出檔案、行號、規則 ID；報告含 `Match`、`Secret` 欄位時讀取結果與任何 `ToString()` 都不含其內容；空陣列＝無命中；檔案缺少或 JSON 錯誤 → SH-E313
-- [ ] T034 [P] [US1] `UT/Application/Registry/GateUseCaseTests.cs`（全部 port 用假物件）：每個 Skill 依固定順序執行 8 項檢查、前一項失敗不跳過後面；`format` 失敗讀不到 owner → `owner-team` 為 `skipped`；`encoding` 失敗的檔案不做危險指令掃描；機密命中依路徑分配到 Skill 或 `repository`；沒有 secrets 報告 → SH-E313；兩個 Skill 一個失敗 → 兩者都有結果、整體失敗；刪除已發佈 Skill → SH-E311；修改已發佈 Skill 未提版本 → SH-W303；`--index` 讀不到（404）＝沒有已發佈版本；授權服務無法連線 → SH-E312 且結束碼 75（只有這類失敗時）
-- [ ] T035 [P] [US1] `UT/RegistryCli/GateOutputWritersTests.cs`：JSON 符合 `contracts/gate-report.schema.json` 的屬性名稱與必要欄位（測試讀 schema 檔比對）、UTF-8 無 BOM、結尾換行、輸出兩次位元組相同；Markdown 每個 Skill 一張表、例外另列並註明「須安全負責人核准」；annotation 格式 `::error file=…,line=…,title=SH-E302::…`，`%`、`\r`、`\n` 依 GitHub 規則跳脫，訊息含 `::` 也不會產生新指令
-- [ ] T036 [US1] `RIT/Fixtures/gate/` 建立 SC-001 樣本（合格、缺 owner、`Password=` 假值放在 `Fixtures/secrets/`、未登記危險指令、同檔多一行、未宣告檔案含危險指令、已登記例外、例外清單格式錯誤、GPL 套件、名稱重複、owner 不在核准團隊、UTF-16 檔、含 `0x00` 檔、兩個 Skill 一個失敗）與 `RIT/Support/FakePackageRegistryHandler.cs`、`RIT/Support/RegistryCliRunner.cs`
+- [ ] T034 [P] [US1] `UT/Application/Registry/GateUseCaseTests.cs`（全部 port 用假物件）：每個 Skill 依固定順序執行 8 項檢查、前一項失敗不跳過後面；`format` 失敗讀不到 owner → `owner-team` 為 `skipped`；`encoding` 失敗的檔案不做危險指令掃描；機密命中依路徑分配到 Skill 或 `repository`，**單一份 `skills/` 報告中兩個受影響 Skill 各有命中 → 兩個都回報**（QA analyze F3）、未受影響 Skill 中的命中忽略、diff 報告與 `skills/` 報告的同一命中（檔案、行號、規則）只回報一次；沒有 secrets 報告 → SH-E313；沒有任何受影響 Skill（只改 `registry/` 或程式碼）→ `skills` 為空、只執行 `repository` 區段的 `secrets`／`protected-files` 檢查；兩個 Skill 一個失敗 → 兩者都有結果、整體失敗；刪除已發佈 Skill → SH-E311；修改已發佈 Skill 未提版本 → SH-W303；`--index` 讀不到（404）＝沒有已發佈版本；授權服務無法連線 → SH-E312 且結束碼 75（只有這類失敗時）
+- [ ] T035 [P] [US1] `UT/RegistryCli/GateOutputWritersTests.cs`：JSON 符合 `contracts/gate-report.schema.json` 的屬性名稱與必要欄位（測試讀 schema 檔比對）、UTF-8 無 BOM、結尾換行、輸出兩次位元組相同；選填屬性（`field`、`rule`、`package`、`related`、`skippedReason`）沒有值時**不出現在 JSON 中**（不輸出 `null`），`base`、`name`、`package.license` 為 null 時照常輸出 `null`（QA analyze F7）；`--annotations` 時 stdout 只有 annotation 行；Markdown 每個 Skill 一張表、例外另列並註明「須安全負責人核准」；annotation 格式 `::error file=…,line=…,title=SH-E302::…`，`%`、`\r`、`\n` 依 GitHub 規則跳脫，訊息含 `::` 也不會產生新指令
+- [ ] T036 [US1] `RIT/Fixtures/gate/` 建立 SC-001 樣本（合格、缺 owner、`Password=` 假值放在 `Fixtures/secrets/`、未登記危險指令、同檔多一行、未宣告檔案含危險指令、已登記例外、例外清單格式錯誤、GPL 套件、名稱重複、owner 不在核准團隊、UTF-16 檔、含 `0x00` 檔、兩個 Skill 一個失敗、兩個 Skill 各含一個假機密（QA analyze F3）、`.csproj` 搭配 `Directory.Packages.props` 的 CPM 樣本（QA analyze F7））。機密樣本附一份**預先產生的 gitleaks 報告** `gitleaks-report.json`（格式與 gitleaks 8.x 相同，刻意保留 `Match`、`Secret` 欄位與假值，用來驗證工具不會輸出它們），讓 `build-test` job 不需要安裝 gitleaks、也不會因此略過測試；gitleaks 實際偵測這些樣本由 quickstart §2 手動演練與 `secrets` job 涵蓋與 `RIT/Support/FakePackageRegistryHandler.cs`、`RIT/Support/RegistryCliRunner.cs`
 - [ ] T037 [US1] `RIT/GateSampleSetTests.cs`：每個樣本在暫存 git repo（base＝政策檔＋空 `skills/`，head＝加入樣本）以子程序執行 `skillhub-registry gate`，比對結束碼、碼、檔案、行號（quickstart §2 表格逐列一個測試）；外部服務無法連線樣本結束碼 75
 - [ ] T038 [P] [US1] `RIT/GateFormatParityTests.cs`：同一份 Skill，gate `format` 檢查的 (code, field, line) 與 `skillhub validate --ci` 完全相同（FR-002、US1-AS1）
 - [ ] T039 [P] [US1] `RIT/GateSecretLeakTests.cs`：機密樣本執行後，stdout、stderr（`--verbose`）、`gate-report.json`、Markdown 摘要中搜尋假值字串都是 0 筆（FR-003、US1-AS2）
-- [ ] T040 [P] [US1] `UT/Workflows/WorkflowContractTests.cs`（gate 部分）：解析 `.github/workflows/registry-gate.yml`，檢查 contracts/ci-workflows.md §2：只用 `pull_request`、頂層 `permissions: {}`、job `secrets` 與 `gate`、`gate` needs `secrets`、gitleaks 有 checksum 驗證步驟、有 `--redact=100`、action 以 40 字元 SHA 釘選、`run:` 中沒有 `github.event.pull_request.title`／`body`／`head.ref`
+- [ ] T040 [P] [US1] `UT/Workflows/WorkflowContractTests.cs`（gate 部分）：解析 `.github/workflows/registry-gate.yml`，檢查 contracts/ci-workflows.md §2：只用 `pull_request`、頂層 `permissions: {}`、只有一個 job `gate`（job 名稱不與 `ci.yml` 重複）、gitleaks 有 checksum 驗證步驟、有 `--redact=100`、Skill 掃描是單一指令 `gitleaks dir skills` 寫出單一報告（不在 shell 迴圈中逐一掃描 Skill 資料夾，QA analyze F3）、`gate` 指令帶兩個 `--secrets-report`、action 以 40 字元 SHA 釘選、`run:` 中沒有 `github.event.pull_request.title`／`body`／`head.ref`；另外檢查 `registry/policy/approved-teams.txt` 每個團隊都出現在 `CODEOWNERS`，且 CODEOWNERS 中 `/skills/<…>/` 行的團隊都在 `approved-teams.txt`（FR-007a，QA analyze F6）
 
 ### 實作
 
 - [ ] T041 [P] [US1] `src/SkillHub.Domain/Registry/TextEncodingRules.cs`
 - [ ] T042 [P] [US1] `src/SkillHub.Domain/Registry/DangerousCommandPolicy.cs`（由 JSON 文字建立；Regex `IgnoreCase | CultureInvariant`、逾時 1 秒）、`DangerousCommandScanner.cs`（逐行，回傳 `CommandHit`；`skillhub-exceptions.yml` 本身不掃描）
 - [ ] T043 [P] [US1] `src/SkillHub.Domain/Registry/ExceptionList.cs`（`ExceptionList`／`ExceptionEntry` 與欄位驗證，輸入是已解析的原始項目）、`ExceptionMatcher.cs`。YAML 解析放在 T049 的 `ExceptionListReader`，因為 Domain 不可參考 YamlDotNet
-- [ ] T044 [P] [US1] `src/SkillHub.Domain/Registry/Dependencies/`：`DependencyDeclaration.cs`、`ExactVersionRules.cs`；JSON／XML 解析器 `NpmManifestParser`、`NpmLockParser`、`NuGetProjectParser`、`PackagesConfigParser`、`NuGetLockParser`（只用 BCL `System.Text.Json`、`System.Xml.Linq`，含行號）
+- [ ] T044 [P] [US1] `src/SkillHub.Domain/Registry/Dependencies/`：`DependencyDeclaration.cs`、`ExactVersionRules.cs`；JSON／XML 解析器 `NpmManifestParser`、`NpmLockParser`、`NuGetProjectParser`、`PackagesConfigParser`、`NuGetLockParser`（只用 BCL `System.Text.Json`、`System.Xml.Linq`，含行號）；`NuGetProjectParser` 支援 Central Package Management（research R9）
 - [ ] T045 [P] [US1] `src/SkillHub.Domain/Registry/LicenseExpression.cs`
 - [ ] T046 [P] [US1] `src/SkillHub.Domain/Registry/OwnerTeamRules.cs`、`NameUniquenessRules.cs`
 - [ ] T047 [US1] `src/SkillHub.Application/Registry/RegistryPolicyLoader.cs`、`ChangedSkillResolver.cs`（保護檔清單與 contracts/ci-workflows.md §6 一致）
@@ -114,8 +114,8 @@ description: "003-registry-ci-gate 任務清單"
 - [ ] T049 [P] [US1] `src/SkillHub.Infrastructure/Registry/GitleaksReportReader.cs`（只反序列化 `File`、`StartLine`、`RuleID`）、`ExceptionListReader.cs`、`PublishedVersionsReader.cs`（從 index.json 檔案或網址只讀 `name`＋`version`；404／檔案不存在＝空）
 - [ ] T050 [US1] `src/SkillHub.Application/Registry/Checks/`：`EncodingCheck`、`FormatCheck`（呼叫 001 `SkillValidator`，`GateIssue.FromValidation`）、`OwnerTeamCheck`、`UniqueNameCheck`、`DangerousCommandCheck`、`LicenseCheck`、`SecretsCheck`、`SourceDeletionCheck`
 - [ ] T051 [US1] `src/SkillHub.Application/Registry/GateUseCase.cs`：`pr` 模式（base/head 差異）與 `full` 模式（指定 commit 的整個 Skill，供 US2 FR-012 重用），組成 `GateReport`
-- [ ] T052 [US1] `src/SkillHub.Registry.Cli/Output/GateJsonWriter.cs`、`GateTextWriter.cs`、`GateMarkdownWriter.cs`、`GitHubAnnotationWriter.cs`；`RegistryCliApp` 接上 `gate` 指令（`--out`、`--summary`、`--annotations`、`--skip-secrets`）與結束碼 0／30／75
-- [ ] T053 [US1] `.github/workflows/registry-gate.yml`（contracts/ci-workflows.md §2；gitleaks 版本與 SHA 用 T006 查證結果）
+- [ ] T052 [US1] `src/SkillHub.Registry.Cli/Output/GateJsonWriter.cs`、`GateTextWriter.cs`、`GateMarkdownWriter.cs`、`GitHubAnnotationWriter.cs`；`RegistryCliApp` 接上 `gate` 指令（`--out`、`--summary`、`--annotations`（stdout 只有 annotation，與 `--format` 互斥）、`--secrets-report`（多次）、`--skip-secrets`）與結束碼 0／30／75；`GateJsonWriter` 對選填屬性使用 `JsonIgnoreCondition.WhenWritingNull`
+- [ ] T053 [US1] `.github/workflows/registry-gate.yml`（contracts/ci-workflows.md「gitleaks 步驟」與 §2：單一 job `gate`，gitleaks 產生 `gitleaks-diff.json` 與 `gitleaks-skills.json` 兩份報告；gitleaks 版本與 SHA 用 T006 查證結果）
 - [ ] T054 [US1] `.github/rulesets/main.json`（contracts/ci-workflows.md §5）；`CODEOWNERS` 改為 GitHub 語法並追加 §6 的安全負責人規則——**CODEOWNERS 為共同治理檔，PR 需 PM、Developer、QA 三方核准**
 
 **Checkpoint**: T021–T040 全部通過；quickstart §2、§3 手動演練結果與表格一致。US1 可單獨交付（Phase A MVP）
@@ -133,13 +133,13 @@ description: "003-registry-ci-gate 任務清單"
 - [ ] T055 [P] [US4] `UT/Infrastructure/Registry/CoberturaReaderTests.cs`、`TrxReaderTests.cs`：小型 XML 樣本；路徑分隔符號正規化；`NotExecuted` 計為略過並取得測試名稱
 - [ ] T056 [P] [US4] `UT/Application/Registry/CoverageAggregatorTests.cs`：兩份報告同一行一份有命中 → 算覆蓋；只計算指定組件；兩個組件各自計算；79.99% 未達、80.00% 達標；略過 1 > 上限 0 → 不通過
 - [ ] T057 [P] [US4] `RIT/CoverageCommandTests.cs`：子程序執行 `coverage`，達標結束碼 0、未達或有略過結束碼 33，輸出格式符合 contracts/registry-cli.md
-- [ ] T058 [P] [US4] `UT/Workflows/WorkflowContractTests.cs`（ci 部分）：`ci.yml` 觸發 `pull_request`、`push main`、沒有 `paths`；matrix 同時有 `ubuntu-latest`、`windows-latest`，`fail-fast: false`；有 `dotnet test SkillHub.sln`（不以 filter 排除任何測試專案）、`npm test`、`--threshold 80`、`--assemblies SkillHub.Domain,SkillHub.Application`、`--max-skipped 0`
+- [ ] T058 [P] [US4] `UT/Workflows/WorkflowContractTests.cs`（ci 部分）：`ci.yml` 觸發 `pull_request`、`push main`、沒有 `paths`；matrix 同時有 `ubuntu-latest`、`windows-latest`，`fail-fast: false`；有 `dotnet test SkillHub.sln`（不以 filter 排除任何測試專案）、`npm test`、`--threshold 80`、`--assemblies SkillHub.Domain,SkillHub.Application`、`--max-skipped 0`；**`SkillHub.sln` 包含 5 個測試專案**（`SkillHub.UnitTests`、`SkillHub.IntegrationTests`、`SkillHub.Web.IntegrationTests`、`SkillHub.Registry.IntegrationTests`、`SkillHub.AcceptanceTests`，QA analyze F1）；**有 job `secrets`**（`ubuntu-latest`、`permissions: contents: read`、gitleaks checksum 驗證、`--redact=100`、`pull_request` 與 `push` 都掃描變更 commit，QA analyze F2）；`ci.yml` 與 `registry-gate.yml` 的 job 名稱沒有重複，`.github/rulesets/main.json` 的必要檢查正好是 `build-test (ubuntu-latest)`、`build-test (windows-latest)`、`secrets`、`gate`
 
 ### 實作
 
 - [ ] T059 [P] [US4] `src/SkillHub.Infrastructure/Registry/CoberturaReader.cs`、`TrxReader.cs`
 - [ ] T060 [US4] `src/SkillHub.Application/Registry/Coverage/CoverageAggregator.cs`、`CoverageVerdict.cs`；`RegistryCliApp` 接上 `coverage` 指令（結束碼 0／33，輸出寫入 stdout，CI 另以 `>> $GITHUB_STEP_SUMMARY` 附加）
-- [ ] T061 [US4] `.github/workflows/ci.yml`（contracts/ci-workflows.md §1）
+- [ ] T061 [US4] `.github/workflows/ci.yml`（contracts/ci-workflows.md「gitleaks 步驟」與 §1）：job `build-test`（雙 OS matrix）與 job `secrets`（gitleaks 掃描 PR／push 的變更 commit，有命中即失敗，摘要只列檔案、行號、規則）
 - [ ] T062 [US4] 在本機 Windows 執行 quickstart §1、§4，記錄目前 Domain／Application 覆蓋率；若低於 80%，在 `UT` 補單元測試直到達標（列出補了哪些檔案），**不得**以排除規則規避
 
 **Checkpoint**: Phase A（US1＋US4）完成，可送 QA #8 驗收 Phase A；GitHub 實機項目在啟用真實 repo 前標示「未測」
@@ -161,7 +161,7 @@ description: "003-registry-ci-gate 任務清單"
 - [ ] T067 [P] [US3] `UT/Domain/Registry/IndexSchemaSyncTests.cs`：`contracts/index.schema.json` 每個物件的 `properties` 與 `required` 和 C# 序列化後的屬性名稱完全一致（防止 schema 與程式漂移，research R17）
 - [ ] T068 [P] [US3] `UT/Infrastructure/Registry/FileIndexStoreTests.cs`：不存在時讀回 `(null, null)`；版本標記＝sha256；`WriteAsync` 標記不符 → `Conflict`；`AcquireAsync` 逾時丟出可辨識的例外
 - [ ] T069 [P] [US3] `UT/Application/Registry/IndexUpdateUseCaseTests.cs`：內容沒變不寫入；`Conflict` 從「讀來源」重試、第 3 次仍衝突 → SH-E327；鎖等待逾時 → SH-E327；不變條件失敗 → SH-E328 且不寫入
-- [ ] T070 [P] [US3] `UT/Infrastructure/Registry/GitHubReleaseStoreReadTests.cs`（假 handler）：列出 Releases 分頁、只取 tag 符合 `SkillTag` 且非 draft 者、下載 `release-record.json`；`GitHubIndexStore` 讀取與版本標記（資產 id＋`updated_at`）、替換步驟 `index.next.json` → 驗證 → 刪舊 → 改名（research R18）；Token 不出現在例外訊息與日誌
+- [ ] T070 [P] [US3] `UT/Infrastructure/Registry/GitHubReleaseStoreReadTests.cs`（假 handler）：列出 Releases 分頁、只取 tag 符合 `SkillTag` 且非 draft 者、下載 `release-record.json`；`GitHubIndexStore` 讀取與版本標記（資產 id＋`updated_at`）、替換步驟 `index.next.json` → 驗證 → 再讀版本標記 → 刪舊 → 改名（research R18）；**上一次中斷留下 `index.next.json` 時，先刪除殘留再上傳，不會遇到 422**；**`registry-index` Release 不存在時自動建立公開 Release 並寫入**（第一次部署產生 `skills: []`，FR-017）；刪除舊 `index.json` 後、改名前中斷，下一次寫入可恢復（QA analyze F5）；Token 不出現在例外訊息與日誌
 - [ ] T071 [US3] `RIT/ConcurrentIndexWriteTests.cs`（**FR-020，QA 提醒 3**）：同一個 `FileIndexStore`／`FileReleaseStore`，(a) 兩個不同 Skill 的發佈同時完成並各自觸發 index 更新 (b) 發佈＋stale 重算 (c) 發佈＋下架 (d) 10 個寫入者並行 (e) 一個持有鎖、另一個 `--index-lock-timeout` 很短 → 後者 SH-E327／32 且 index.json 未變且合法、重跑成功 (f) 讀取與寫入之間注入內容替換 → 重試後成功。每個情境的最終 index.json 包含所有已完成變更並通過不變條件
 - [ ] T072 [US3] `RIT/IndexScenarioTests.cs`：3 份種子樣本 record（`pr-check` 1.2.0、1.3.0）→ `index --store` 結果符合 US3-AS1；加入下架 → US3-AS3（zip 仍在 store）；`--as-of` 前後跨 180 天 → US3-AS2；同一 `asOf` 重產兩次位元組相同 → US3-AS4
 - [ ] T073 [P] [US3] `UT/Workflows/WorkflowContractTests.cs`（index 部分）：`registry-index.yml` 有 `schedule`、`push main paths registry/deprecations.json`、`workflow_dispatch`；`permissions: contents: write`；concurrency group 為 `skillhub-registry-index`、`cancel-in-progress: false`
@@ -172,9 +172,9 @@ description: "003-registry-ci-gate 任務清單"
 - [ ] T075 [P] [US3] `src/SkillHub.Domain/Registry/Index/RegistryIndex.cs`、`IndexBuilder.cs`、`IndexInvariants.cs`、`IndexSerializer.cs`
 - [ ] T076 [US3] `src/SkillHub.Application/Registry/Ports/IReleaseStore.cs`、`IIndexStore.cs`；`src/SkillHub.Application/Registry/IndexUpdateUseCase.cs`
 - [ ] T077 [P] [US3] `src/SkillHub.Infrastructure/Registry/FileReleaseStore.cs`、`FileIndexStore.cs`（獨占 `FileStream` 鎖、sha256 標記、先寫暫存檔再 `File.Move(overwrite)`）
-- [ ] T078 [P] [US3] `src/SkillHub.Infrastructure/Registry/GitHubApiClient.cs`（REST `2022-11-28`、分頁、`GITHUB_TOKEN`）、`GitHubReleaseStore.cs`（讀取部分）、`GitHubIndexStore.cs`
+- [ ] T078 [P] [US3] `src/SkillHub.Infrastructure/Registry/GitHubApiClient.cs`（REST `2022-11-28`、分頁、`GITHUB_TOKEN`）、`GitHubReleaseStore.cs`（讀取部分）、`GitHubIndexStore.cs`（`WriteAsync` 依 research R18 步驟 1–5：自動建立 `registry-index` Release、先清除殘留 `index.next.json`）
 - [ ] T079 [US3] `src/SkillHub.Application/Registry/Checks/DeprecationsCheck.cs` 接入 `GateUseCase` 的 `repository` 區段（PR 修改 `registry/deprecations.json` 時執行，SH-E314）；`RegistryCliApp` 接上 `index` 指令（`--store`、`--as-of`、`--index-lock-timeout`）
-- [ ] T080 [US3] 以官方文件確認 concurrency `queue: max` 語法（plan 待決事項 5），建立 `.github/workflows/registry-index.yml`（contracts/ci-workflows.md §4）並建立 `registry-index` Release 的初始化說明（空 index.json）
+- [ ] T080 [US3] 以官方文件確認 concurrency `queue: max` 語法（plan 待決事項 5），建立 `.github/workflows/registry-index.yml`（contracts/ci-workflows.md §4）；第一次部署只要手動執行一次 `workflow_dispatch`，工具會自動建立 `registry-index` Release 與 `skills: []` 的 index.json（不需要手動初始化）
 
 **Checkpoint**: US3 可單獨演練：手工 record → index.json 正確、並發安全
 
@@ -194,7 +194,7 @@ description: "003-registry-ci-gate 任務清單"
 - [ ] T084 [US2] **（等 002 #7 完成）** `RIT/ConverterAdapterTests.cs`：以 001 完整範例與 3 份種子樣本呼叫 002 轉換器，`ConverterAdapter` 回傳的檔案清單與 002 快照一致；002 回報的警告原樣轉成 SH-W304
 - [ ] T085 [US2] `RIT/PublishScenarioTests.cs`：暫存 git repo（main＋tag）＋`--dry-run --store`，逐一執行 quickstart §5 表格每一列，比對結束碼、錯誤碼、store 與 index.json 是否變更（SC-005）；成功發佈後從 store 讀回每份 zip 重算 sha256 與 index.json 一致（SC-004）
 - [ ] T086 [P] [US2] `RIT/DeterministicPackageTests.cs`：同一 Skill 版本在兩個獨立 store 各發佈一次，所有 sha256 相同（SC-004）
-- [ ] T087 [P] [US2] `UT/Workflows/WorkflowContractTests.cs`（publish 部分）：`registry-publish.yml` 只由 `push.tags: ['*@*']` 觸發；`permissions: contents: write` 只在 publish job；concurrency group 與 index 相同；tag 以環境變數傳入、`run:` 中沒有直接展開 `github.ref_name`
+- [ ] T087 [P] [US2] `UT/Workflows/WorkflowContractTests.cs`（publish 部分）：`registry-publish.yml` 只由 `push.tags: ['*@*']` 觸發；`permissions: contents: write` 只在 publish job；concurrency group 與 index 相同；tag 以環境變數傳入、`run:` 中沒有直接展開 `github.ref_name`；gitleaks 有 checksum 驗證與 `--redact=100`，掃描指令是 `gitleaks dir skills`（不在 shell 中以資料夾名稱定位 Skill，QA analyze F4）；`publish` 指令帶 `--secrets-report`
 
 ### 實作
 
@@ -202,7 +202,7 @@ description: "003-registry-ci-gate 任務清單"
 - [ ] T089 [US2] `src/SkillHub.Application/Registry/Ports/ISkillConverter.cs`；`src/SkillHub.Application/Registry/PublishUseCase.cs`（步驟 1–9；index 區段呼叫 `IndexUpdateUseCase`）
 - [ ] T090 [US2] `src/SkillHub.Infrastructure/Registry/GitHubReleaseStore.cs` 寫入部分（建立／上傳／驗證／公開／改回 draft／刪除）
 - [ ] T091 [US2] **（等 002 #7 完成）** `src/SkillHub.Infrastructure/Registry/ConverterAdapter.cs`：呼叫 002 use case 轉換到暫存資料夾、讀回檔案位元組、刪除暫存資料夾；依 002 contracts 補上 contracts/registry-files.md §5 各 CLI 的根目錄名稱
-- [ ] T092 [US2] `RegistryCliApp` 接上 `publish` 指令（`--dry-run --store`、`--secrets-report`、`--index-lock-timeout`；發佈紀錄寫 stdout 與 `$GITHUB_STEP_SUMMARY`；結束碼 0／31／32／75）
+- [ ] T092 [US2] `RegistryCliApp` 接上 `publish` 指令（`--dry-run --store`、`--secrets-report`（整個 `skills/` 的報告，只採用 tag 對應 Skill 資料夾的命中）、`--skip-secrets`、`--index-lock-timeout`；發佈紀錄寫 stdout 與 `$GITHUB_STEP_SUMMARY`；結束碼 0／31／32／75）
 - [ ] T093 [US2] `.github/workflows/registry-publish.yml`（contracts/ci-workflows.md §3）、`.github/rulesets/skill-tags.json`（§5）
 
 **Checkpoint**: Phase B（US3＋US2）完成，可送 QA #8 驗收 Phase B

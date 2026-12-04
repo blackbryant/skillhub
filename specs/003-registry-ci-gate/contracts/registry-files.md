@@ -52,8 +52,11 @@ exceptions:
 ```text
 # 一行一個 GitHub 團隊；與 CODEOWNERS 使用的團隊一致
 @example-org/dev-team-a
+@example-org/dev-team-b
 @example-org/qa-team
 ```
+
+- 初始內容就是上面 3 個佔位團隊：001 完整範例與 3 份種子樣本的 `owner` 都在其中（見 [ci-workflows.md](./ci-workflows.md) §6 佔位團隊表）。
 
 - 每行去掉前後空白；空行與 `#` 開頭的行略過。
 - 必須符合 001 的 `owner` 格式 `@<組織>/<團隊>`，否則整份無效 → SH-E313。
