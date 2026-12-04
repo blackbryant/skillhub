@@ -165,13 +165,17 @@ CODEOWNERS                                   # 修改（三方共同治理）
 | 2 | 只有預發布版時 Skill 層級欄位取值 | [index.md](./contracts/index.md)「代表版本」：最高未下架正式版 → 最高未下架預發布版 → 最高版本；`IndexBuilderTests` 有「只有 `0.1.0-beta.1`」案例 |
 | 3 | FR-020 並發寫入本機驗證 | research R6 三層保護；`ConcurrentIndexWriteTests` 涵蓋雙 tag、發佈＋stale、發佈＋下架、10 個並行、排隊逾時、樂觀鎖衝突（quickstart §7） |
 
-## 待決事項（不阻擋 plan，Spec Freeze 前請 PM／安全負責人確認）
+## 待決事項與決議
 
-1. **Immutable releases**（research R3）：GitHub 的 Immutable releases 能更強地保證 FR-014，但會一併鎖住固定位置的 index.json Release。本計畫照 spec 不啟用，改以工具檢查＋tag Ruleset 保證不可覆蓋。若要啟用，index.json 須改放 GitHub Pages 等位置，需要 PM 修改 spec Clarification。
-2. **核准授權清單**是否加入 ISC、0BSD（research R9）。
-3. **真實 GitHub repo 與團隊帳號**：CODEOWNERS、`approved-teams.txt`、Ruleset 需要實際名稱；提供前 GitHub 實機驗收標示「未測」。
-4. **FR-024 發佈指南**放在 `docs/registry/`（PM 權責目錄），由 Developer 起草、PM 核准；或由 PM 指定其他位置。
-5. **concurrency `queue: max`**（research R6）是 2026-05 的新功能，implement 時以官方文件再確認語法；若不可用，退回「新的排隊者取消舊的排隊者」＋工具內樂觀鎖，被取消的動作視為失敗、可重新執行（仍符合 FR-020）。
+2026-12-04 PM 回覆（第 1–4 項）：
+
+| # | 事項 | 狀態 |
+| --- | --- | --- |
+| 1 | **Immutable releases**（research R3） | **已決議：不啟用。** 照本計畫以工具檢查（SH-E324）＋`skill-tags` Ruleset 防止覆蓋；index.json 維持放在固定的 `registry-index` Release |
+| 2 | **核准授權清單**是否加入 ISC、0BSD（research R9） | **暫列**於 `approved-licenses.json`，待安全負責人確認；不同意就從清單刪除，程式不必改 |
+| 3 | **真實 GitHub repo 與團隊帳號** | **待使用者提供。** 在那之前用 `@example-org/...` 佔位，GitHub 實機驗收標示「未測」 |
+| 4 | **FR-024 發佈指南**與 **CODEOWNERS** | **已決議：** 發佈指南由 Developer 起草於 `docs/registry/`、PM 審核；CODEOWNERS 修改走三方核准（T054、T094） |
+| 5 | **concurrency `queue: max`**（research R6） | 開發時處理（T080）：以官方文件確認語法；若不可用，改為「新排隊者取消舊排隊者」＋工具內樂觀鎖，被取消的動作視為失敗、可重新執行（仍符合 FR-020） |
 
 ## Complexity Tracking
 

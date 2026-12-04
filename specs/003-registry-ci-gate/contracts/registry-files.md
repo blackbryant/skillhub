@@ -89,7 +89,7 @@ exceptions:
 }
 ```
 
-- SPDX 識別碼，比對不分大小寫。必須至少包含 MIT、Apache-2.0、BSD-2-Clause、BSD-3-Clause（spec）。ISC、0BSD 待安全負責人於 Spec Freeze 確認（research R9）。
+- SPDX 識別碼，比對不分大小寫。必須至少包含 MIT、Apache-2.0、BSD-2-Clause、BSD-3-Clause（spec）。ISC、0BSD 依 PM 決議先暫列，待安全負責人確認（research R9）。
 - `WITH` 例外子句：`Apache-2.0 WITH LLVM-exception` 以主授權 `Apache-2.0` 判斷。
 - `LicenseRef-*`、`UNLICENSED`、`SEE LICENSE IN …`、空字串 → 查不到授權 SH-E305。
 

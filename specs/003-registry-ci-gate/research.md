@@ -35,7 +35,7 @@
   - **不**啟用 GitHub 的 Immutable releases。「已發佈不可覆蓋」由 (a) 發佈工具在任何寫入前先查「這個 tag 已經有公開的 Release」就失敗（SH-E324）、(b) GitHub Ruleset 保護 `*@*` tag 不可更新或刪除、(c) Release 寫入權限只給 workflow，三者共同保證。
 - **Rationale**：
   - 這是 spec Clarification 的決定（PM 採建議方案）。
-  - 查證（2026-12-04）：GitHub Immutable releases 已 GA（2025-10-28）。啟用後「發佈後的 Release 不能再新增、替換、刪除資產」，draft 仍可修改，正好對應 FR-014／FR-015。但這個設定是整個 repo（或組織）生效，**固定位置的 `registry-index` Release 也會被鎖住，index.json 就無法更新**。要兩者兼得，index.json 必須搬到 Release 以外（例如 GitHub Pages）。這會改變 spec 已定案的位置，所以本計畫維持 spec，並在回報中請 PM 決定是否改用「Immutable releases＋index.json 放 Pages」（見 plan.md「待決事項」）。
+  - 查證（2026-12-04）：GitHub Immutable releases 已 GA（2025-10-28）。啟用後「發佈後的 Release 不能再新增、替換、刪除資產」，draft 仍可修改，正好對應 FR-014／FR-015。但這個設定是整個 repo（或組織）生效，**固定位置的 `registry-index` Release 也會被鎖住，index.json 就無法更新**。要兩者兼得，index.json 必須搬到 Release 以外（例如 GitHub Pages）。這會改變 spec 已定案的位置，所以本計畫維持 spec。**2026-12-04 PM 決議：不啟用 Immutable releases**（見 plan.md「待決事項與決議」第 1 項）。
 - **Alternatives**：
   - GitHub Packages／NuGet feed：三種 CLI 套件不是 .NET 套件，下載需要 Token，不採用。
   - 自架套件伺服器：spec 明定不另外架。
@@ -101,7 +101,7 @@
     - NuGet：`https://api.nuget.org/v3/registration5-gz-semver2/<id-lowercase>/<version>.json` → `catalogEntry` 的 `licenseExpression`。只有 `licenseUrl`（舊格式）或內嵌授權檔 → 視為「查不到授權」SH-E305。
   - 套件或版本 404 → SH-E306；逾時（10 秒）、5xx、連線失敗重試 3 次（1s、2s、4s）後仍失敗 → SH-E312（外部服務問題，可重新執行；FR-010 不可預設通過）。
   - SPDX 運算式自行解析（只需要 `AND`、`OR`、括號、`WITH`，`WITH` 例外子句連同主授權一起判斷）：`OR` 任一在核准清單即可；`AND` 每一個都要在核准清單（spec FR-006）。
-  - 核准清單 `registry/policy/approved-licenses.json`，初始為 MIT、Apache-2.0、BSD-2-Clause、BSD-3-Clause、ISC、0BSD（ISC、0BSD 為寬鬆授權，與前四者同類；加入與否請安全負責人在 Spec Freeze 時確認，不同意就刪除，程式不受影響）。
+  - 核准清單 `registry/policy/approved-licenses.json`，初始為 MIT、Apache-2.0、BSD-2-Clause、BSD-3-Clause、ISC、0BSD（ISC、0BSD 為寬鬆授權，與前四者同類。2026-12-04 PM 決議：先暫列，待安全負責人確認；不同意就刪除，程式不受影響）。
   - 同一次執行內以 `(registry, name, version)` 快取查詢結果。
 - **Rationale**：只用官方 registry、不需 Token，CI 與本機行為一致；測試以假 `HttpMessageHandler` 驗證所有分支，包括逾時。
 - **Alternatives**：ClearlyDefined、deps.dev：多一個第三方依賴且資料延遲，不採用；`dotnet list package --vulnerable`／`npm view`：需要安裝工具與啟動程序，違反 R2。
