@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skillhub.example/schemas/registry-index-1.0.json",
+  "title": "SkillHub Registry index.json",
+  "description": "003-registry-ci-gate contracts/index.md。排序與代表版本等跨欄位規則見 index.md「不變條件」。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "asOf", "staleAfterDays", "skills"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "asOf": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "staleAfterDays": { "const": 180 },
+    "skills": { "type": "array", "items": { "$ref": "#/$defs/skill" } }
+  },
+  "$defs": {
+    "utc": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
+    "cli": { "enum": ["claude", "codex", "gemini"] },
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description", "owner", "stale", "allDeprecated", "lastPublishedAt", "versions"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 64 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "owner": { "type": "string", "pattern": "^@[^/\\s]+/[^/\\s]+$" },
+        "stale": { "type": "boolean" },
+        "allDeprecated": { "type": "boolean" },
+        "lastPublishedAt": { "$ref": "#/$defs/utc" },
+        "versions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/version" } }
+      }
+    },
+    "version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "prerelease", "deprecated", "deprecation", "targets", "minCli", "publishedAt", "packages"],
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-((0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(\\.(0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?$"
+        },
+        "prerelease": { "type": "boolean" },
+        "deprecated": { "type": "boolean" },
+        "deprecation": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["reason", "deprecatedAt"],
+              "properties": {
+                "reason": { "type": "string", "pattern": "\\S" },
+                "deprecatedAt": { "$ref": "#/$defs/utc" }
+              }
+            }
+          ]
+        },
+        "targets": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/cli" } },
+        "minCli": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "claude": { "type": "string" },
+            "codex": { "type": "string" },
+            "gemini": { "type": "string" }
+          }
+        },
+        "publishedAt": { "$ref": "#/$defs/utc" },
+        "packages": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/package" } }
+      }
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cli", "url", "sha256", "size"],
+      "properties": {
+        "cli": { "$ref": "#/$defs/cli" },
+        "url": { "type": "string", "pattern": "^https://github\\.com/[^/]+/[^/]+/releases/download/[^/]+/[^/]+\\.zip$" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "size": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}
