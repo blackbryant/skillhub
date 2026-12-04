@@ -152,7 +152,7 @@ describe("ValidatePage", () => {
     setText(editor, "edited");
     await user.click(button());
     expect(textMock).toHaveBeenCalledWith("edited");
-    expect(await screen.findByText("通過")).toBeInTheDocument();
+    expect(within(await screen.findByRole("region", { name: "驗證結果" })).getByText("通過")).toBeInTheDocument();
   });
 
   it("rejects non-.md uploads in the browser", async () => {

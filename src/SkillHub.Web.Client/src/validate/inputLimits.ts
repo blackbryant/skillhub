@@ -15,6 +15,13 @@ export function isBlank(text: string): boolean {
   return text.trim() === "";
 }
 
+/** 編輯區下方的大小顯示（只是提示；上限判斷仍用 exceedsLimit）。 */
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < MAX_CONTENT_BYTES) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / MAX_CONTENT_BYTES).toFixed(2)} MB`;
+}
+
 export function isMarkdownFileName(name: string): boolean {
   return name.toLowerCase().endsWith(".md");
 }

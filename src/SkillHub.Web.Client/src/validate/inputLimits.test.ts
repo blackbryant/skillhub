@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exceedsLimit, isBlank, isMarkdownFileName, MAX_CONTENT_BYTES, utf8ByteLength } from "./inputLimits";
+import { exceedsLimit, formatBytes, isBlank, isMarkdownFileName, MAX_CONTENT_BYTES, utf8ByteLength } from "./inputLimits";
 
 // 006 T050：前端輸入檢查（FR-005、contracts/ui-pages.md「3. 線上驗證」）
 describe("inputLimits", () => {
@@ -32,5 +32,12 @@ describe("inputLimits", () => {
     expect(isMarkdownFileName("SKILL.md.txt")).toBe(false);
     expect(isMarkdownFileName("md")).toBe(false);
     expect(isMarkdownFileName(".md")).toBe(true);
+  });
+
+  it("formats the size hint", () => {
+    expect(formatBytes(0)).toBe("0 B");
+    expect(formatBytes(1023)).toBe("1023 B");
+    expect(formatBytes(2048)).toBe("2.0 KB");
+    expect(formatBytes(MAX_CONTENT_BYTES)).toBe("1.00 MB");
   });
 });

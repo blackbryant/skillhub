@@ -155,4 +155,37 @@ describe("DetailPage", () => {
     expect(Array.from(container.querySelectorAll("a")).every((a) => !/^(javascript|data):/i.test(a.getAttribute("href") ?? ""))).toBe(true);
     expect((window as { __xss?: number }).__xss).toBeUndefined();
   });
+
+  it("has a breadcrumb back to the catalog and a single h1", async () => {
+    skillMock.mockResolvedValue({ kind: "ok", data: passingDetail() });
+    renderAt("/skill?path=pr-check%2FSKILL.md");
+
+    const crumb = await screen.findByRole("navigation", { name: "目前位置" });
+    expect(within(crumb).getByRole("link", { name: "回到目錄" })).toHaveAttribute("href", "/");
+    expect(within(crumb).getByText("pr-check")).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    // 指令內容的標題降一級，不會出現第二個 h1
+    expect(within(section("指令內容")).getByRole("heading", { level: 2, name: "PR 自檢" })).toBeInTheDocument();
+  });
+
+  it("lists scripts as file name plus relative path only", async () => {
+    skillMock.mockResolvedValue({ kind: "ok", data: passingDetail() });
+    renderAt("/skill?path=pr-check%2FSKILL.md");
+
+    const scripts = section(await screen.findByRole("heading", { name: "附帶腳本" }).then((h) => h.textContent!));
+    expect(within(scripts).getByText("check.ps1")).toBeInTheDocument();
+    expect(within(scripts).getByText("scripts/check.ps1")).toBeInTheDocument();
+  });
+
+  it("highlights the lines that have errors or warnings in the source", async () => {
+    skillMock.mockResolvedValue({ kind: "ok", data: failedDetail() });
+    const { container } = renderAt("/skill?path=missing-owner%2FSKILL.md");
+
+    await screen.findByRole("heading", { name: "原始內容" });
+    const lines = container.querySelectorAll(".source-line");
+    expect(lines[0]).toHaveClass("is-err");
+    expect(lines[1]).not.toHaveClass("is-err");
+    expect(screen.getByRole("heading", { name: "錯誤（1）" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "警告（1）" })).toBeInTheDocument();
+  });
 });
