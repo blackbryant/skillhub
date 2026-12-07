@@ -218,3 +218,10 @@ implement 時確定、計畫文件沒有寫明的細節：
 - **例外清單不是 UTF-8**：`encoding` 回 SH-E310，`dangerous-commands` 另回 SH-E303（例外清單不生效）。
 - **NuGet `catalogEntry` 是網址時**：只跟隨 `https://api.nuget.org/` 的網址，其他網址視為查不到授權（SH-E305），不對任意主機發出請求。
 - **CODEOWNERS 與 rulesets**：目前單人帳號 `@blackbryant`。`/skills/<…>/` 行同時列佔位團隊（與 `approved-teams.txt` 一致，T040 檢查）與 `@blackbryant`——GitHub 上不存在的團隊不算核准者，只列佔位團隊會讓該路徑沒有有效的 code owner。`main.json` 的必要檢查以 `integration_id: 15368`（GitHub Actions）綁定來源，其他 App 或 commit status 不能冒充；單人帳號無法核准自己的 PR（`require_last_push_approval`），PM 匯入時需決定是否暫時加管理者 bypass。
+
+## R21. Phase 4 實作補充（2026-12-07）
+
+- **Cobertura 路徑鍵**：只讀 `class` 直接底下的 `lines/line`（`method` 底下是重複資料）；相對 `filename` 在只有一個 `sources/source` 時接上該 source，分隔符號統一為 `/`，讓各測試專案的報告以相同鍵合併。
+- **百分比顯示**：無條件捨去到小數 2 位，判定用整數比較（`covered × 100 ≥ threshold × total`），不會出現顯示 80% 卻未達標。
+- **前端**：`build-test` 加 `actions/setup-node`（v7.2.0，SHA 已以 `gh api` 對過 tag）。`SkillHub.Web` 的建置本身會執行 `npm ci`、`npm run build`，因此 Node 必須在 `dotnet build` 之前安裝。
+- **本機 T062 結果**（Windows，quickstart §1、§4）：Domain 96.69%（879/909）、Application 96.73%（534/552），都達標，不需補測試。略過 5 筆（符號連結，本機沒有建立符號連結權限）→ 結束碼 33，與 quickstart 預期相同；CI 的 Windows runner 以管理者身分執行，預期不會略過，實機結果見 1207-003-gate 報告。

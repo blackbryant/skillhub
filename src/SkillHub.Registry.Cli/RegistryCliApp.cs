@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text;
 using Serilog;
 using SkillHub.Application.Registry;
+using SkillHub.Application.Registry.Coverage;
 using SkillHub.Application.Registry.Ports;
 using SkillHub.Domain;
 using SkillHub.Infrastructure;
@@ -57,8 +58,10 @@ public static class RegistryCliApp
                     return RegistryExitCodes.Success;
                 case RegistryCommand.Gate:
                     return await GateAsync(options, stdout, stderr, logger, dependencies, cancellationToken).ConfigureAwait(false);
+                case RegistryCommand.Coverage:
+                    return await CoverageAsync(options, stdout, stderr, cancellationToken).ConfigureAwait(false);
                 default:
-                    // coverage（Phase 4）、publish／index（Phase B）在後續任務接上
+                    // publish／index（Phase B）在後續任務接上
                     await stderr.WriteLineAsync($"{ErrorCodes.RegistryInternalError} 指令「{options.Command.ToString().ToLowerInvariant()}」尚未提供").ConfigureAwait(false);
                     return RegistryExitCodes.InternalError;
             }
@@ -134,6 +137,39 @@ public static class RegistryCliApp
         return report.Passed ? RegistryExitCodes.Success
             : GateVerdict.OnlyExternalServiceFailures(report) ? RegistryExitCodes.ExternalUnavailable
             : RegistryExitCodes.GateFailed;
+    }
+
+    /// <summary>contracts/registry-cli.md coverage：達標 0、未達或略過超過上限 33；輸入檔讀不到或格式錯誤 64。</summary>
+    private static async Task<int> CoverageAsync(RegistryOptions options, TextWriter stdout, TextWriter stderr, CancellationToken cancellationToken)
+    {
+        var lines = new List<CoverageLine>();
+        var tests = new List<TestOutcome>();
+        foreach (var input in options.Inputs)
+        {
+            try
+            {
+                var text = await File.ReadAllTextAsync(input, cancellationToken).ConfigureAwait(false);
+                if (input.EndsWith(".trx", StringComparison.OrdinalIgnoreCase))
+                {
+                    tests.AddRange(TrxReader.Read(text));
+                }
+                else
+                {
+                    lines.AddRange(CoberturaReader.Read(text));
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CoverageInputException)
+            {
+                var reason = ex is CoverageInputException ? ex.Message : "檔案不存在或無法讀取";
+                await stderr.WriteLineAsync($"{ErrorCodes.RegistryUsageError} {Path.GetFileName(input)}：{reason}").ConfigureAwait(false);
+                return RegistryExitCodes.UsageError;
+            }
+        }
+
+        var verdict = CoverageAggregator.Evaluate(lines, tests, options.Assemblies, options.Threshold, options.MaxSkipped);
+        await stdout.WriteAsync(options.Format == RegistryOutputFormat.Json ? CoverageWriter.Json(verdict) : CoverageWriter.Text(verdict)).ConfigureAwait(false);
+        await stdout.FlushAsync(cancellationToken).ConfigureAwait(false);
+        return verdict.Passed ? RegistryExitCodes.Success : RegistryExitCodes.CoverageFailed;
     }
 
     /// <summary>Serilog 只輸出到 stderr；預設 Warning，--verbose 為 Debug。</summary>

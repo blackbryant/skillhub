@@ -130,17 +130,17 @@ description: "003-registry-ci-gate 任務清單"
 
 ### 測試（先寫）
 
-- [ ] T055 [P] [US4] `UT/Infrastructure/Registry/CoberturaReaderTests.cs`、`TrxReaderTests.cs`：小型 XML 樣本；路徑分隔符號正規化；`NotExecuted` 計為略過並取得測試名稱
-- [ ] T056 [P] [US4] `UT/Application/Registry/CoverageAggregatorTests.cs`：兩份報告同一行一份有命中 → 算覆蓋；只計算指定組件；兩個組件各自計算；79.99% 未達、80.00% 達標；略過 1 > 上限 0 → 不通過
-- [ ] T057 [P] [US4] `RIT/CoverageCommandTests.cs`：子程序執行 `coverage`，達標結束碼 0、未達或有略過結束碼 33，輸出格式符合 contracts/registry-cli.md
-- [ ] T058 [P] [US4] `UT/Workflows/WorkflowContractTests.cs`（ci 部分）：`ci.yml` 觸發 `pull_request`、`push main`、沒有 `paths`；matrix 同時有 `ubuntu-latest`、`windows-latest`，`fail-fast: false`；有 `dotnet test SkillHub.sln`（不以 filter 排除任何測試專案）、`npm test`、`--threshold 80`、`--assemblies SkillHub.Domain,SkillHub.Application`、`--max-skipped 0`；**`SkillHub.sln` 包含 5 個測試專案**（`SkillHub.UnitTests`、`SkillHub.IntegrationTests`、`SkillHub.Web.IntegrationTests`、`SkillHub.Registry.IntegrationTests`、`SkillHub.AcceptanceTests`，QA analyze F1）；**有 job `secrets`**（`ubuntu-latest`、`permissions: contents: read`、gitleaks checksum 驗證、`--redact=100`、`pull_request` 與 `push` 都掃描變更 commit，QA analyze F2）；`ci.yml` 與 `registry-gate.yml` 的 job 名稱沒有重複，`.github/rulesets/main.json` 的必要檢查正好是 `build-test (ubuntu-latest)`、`build-test (windows-latest)`、`secrets`、`gate`
+- [X] T055 [P] [US4] `UT/Infrastructure/Registry/CoberturaReaderTests.cs`、`TrxReaderTests.cs`：小型 XML 樣本；路徑分隔符號正規化；`NotExecuted` 計為略過並取得測試名稱
+- [X] T056 [P] [US4] `UT/Application/Registry/CoverageAggregatorTests.cs`：兩份報告同一行一份有命中 → 算覆蓋；只計算指定組件；兩個組件各自計算；79.99% 未達、80.00% 達標；略過 1 > 上限 0 → 不通過
+- [X] T057 [P] [US4] `RIT/CoverageCommandTests.cs`：子程序執行 `coverage`，達標結束碼 0、未達或有略過結束碼 33，輸出格式符合 contracts/registry-cli.md
+- [X] T058 [P] [US4] `UT/Workflows/WorkflowContractTests.cs`（ci 部分）：`ci.yml` 觸發 `pull_request`、`push main`、沒有 `paths`；matrix 同時有 `ubuntu-latest`、`windows-latest`，`fail-fast: false`；有 `dotnet test SkillHub.sln`（不以 filter 排除任何測試專案）、`npm test`、`--threshold 80`、`--assemblies SkillHub.Domain,SkillHub.Application`、`--max-skipped 0`；**`SkillHub.sln` 包含 5 個測試專案**（`SkillHub.UnitTests`、`SkillHub.IntegrationTests`、`SkillHub.Web.IntegrationTests`、`SkillHub.Registry.IntegrationTests`、`SkillHub.AcceptanceTests`，QA analyze F1）；**有 job `secrets`**（`ubuntu-latest`、`permissions: contents: read`、gitleaks checksum 驗證、`--redact=100`、`pull_request` 與 `push` 都掃描變更 commit，QA analyze F2）；`ci.yml` 與 `registry-gate.yml` 的 job 名稱沒有重複，`.github/rulesets/main.json` 的必要檢查正好是 `build-test (ubuntu-latest)`、`build-test (windows-latest)`、`secrets`、`gate`
 
 ### 實作
 
-- [ ] T059 [P] [US4] `src/SkillHub.Infrastructure/Registry/CoberturaReader.cs`、`TrxReader.cs`
-- [ ] T060 [US4] `src/SkillHub.Application/Registry/Coverage/CoverageAggregator.cs`、`CoverageVerdict.cs`；`RegistryCliApp` 接上 `coverage` 指令（結束碼 0／33，輸出寫入 stdout，CI 另以 `>> $GITHUB_STEP_SUMMARY` 附加）
-- [ ] T061 [US4] `.github/workflows/ci.yml`（contracts/ci-workflows.md「gitleaks 步驟」與 §1）：job `build-test`（雙 OS matrix）與 job `secrets`（gitleaks 掃描 PR／push 的變更 commit，有命中即失敗，摘要只列檔案、行號、規則）
-- [ ] T062 [US4] 在本機 Windows 執行 quickstart §1、§4，記錄目前 Domain／Application 覆蓋率；若低於 80%，在 `UT` 補單元測試直到達標（列出補了哪些檔案），**不得**以排除規則規避
+- [X] T059 [P] [US4] `src/SkillHub.Infrastructure/Registry/CoberturaReader.cs`、`TrxReader.cs`
+- [X] T060 [US4] `src/SkillHub.Application/Registry/Coverage/CoverageAggregator.cs`、`CoverageVerdict.cs`；`RegistryCliApp` 接上 `coverage` 指令（結束碼 0／33，輸出寫入 stdout，CI 另以 `>> $GITHUB_STEP_SUMMARY` 附加）
+- [X] T061 [US4] `.github/workflows/ci.yml`（contracts/ci-workflows.md「gitleaks 步驟」與 §1）：job `build-test`（雙 OS matrix）與 job `secrets`（gitleaks 掃描 PR／push 的變更 commit，有命中即失敗，摘要只列檔案、行號、規則）
+- [X] T062 [US4] 在本機 Windows 執行 quickstart §1、§4，記錄目前 Domain／Application 覆蓋率；若低於 80%，在 `UT` 補單元測試直到達標（列出補了哪些檔案），**不得**以排除規則規避
 
 **Checkpoint**: Phase A（US1＋US4）完成，可送 QA #8 驗收 Phase A；GitHub 實機項目在啟用真實 repo 前標示「未測」
 

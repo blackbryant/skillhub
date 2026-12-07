@@ -161,3 +161,97 @@ public class WorkflowContractTests
         Assert.True(lines[index].Split(' ', StringSplitOptions.RemoveEmptyEntries).Length >= 2, "必須指定核准者");
     }
 }
+
+// T058（ci 部分）：contracts/ci-workflows.md §1；QA analyze F1、F2
+public class CiWorkflowContractTests
+{
+    private static readonly YamlMappingNode Ci = WorkflowYaml.Load("ci.yml");
+
+    private static YamlMappingNode Job(string name) => Ci.Map("jobs").Map(name);
+
+    private static string Runs(string job) => string.Join("\n", Job(job).Runs());
+
+    private static IEnumerable<string> Seq(YamlNode? node) => ((YamlSequenceNode)node!).Children.Select(c => ((YamlScalarNode)c).Value!);
+
+    [Fact]
+    public void Triggers_on_pull_request_and_push_to_main_without_paths()
+    {
+        var on = Ci.Map("on");
+        Assert.Equal(["pull_request", "push"], on.Keys());
+        Assert.Equal(["main"], Seq(on.Map("push").Get("branches")));
+        Assert.Equal(["main"], Seq(on.Map("pull_request").Get("branches")));
+        Assert.All(on.Children.Values.Cast<YamlMappingNode>(), t => Assert.Null(t.Get("paths")));
+        Assert.Empty(Ci.Map("permissions").Children);
+    }
+
+    [Fact]
+    public void Build_test_runs_on_both_os_without_fail_fast()
+    {
+        var strategy = Job("build-test").Map("strategy");
+        Assert.Equal("false", strategy.Scalar("fail-fast"));
+        Assert.Equal(["ubuntu-latest", "windows-latest"], Seq(strategy.Map("matrix").Get("os")));
+        Assert.Equal("read", Job("build-test").Map("permissions").Scalar("contents"));
+    }
+
+    [Fact]
+    public void Build_test_runs_every_test_project_front_end_and_coverage_gate()
+    {
+        var runs = Runs("build-test");
+        var test = Job("build-test").Runs().Single(r => r.Contains("dotnet test", StringComparison.Ordinal));
+        Assert.Contains("dotnet test SkillHub.sln", test);
+        Assert.DoesNotContain("--filter", test);
+        Assert.Contains("npm test", runs);
+        Assert.Contains("--threshold 80", runs);
+        Assert.Contains("--assemblies SkillHub.Domain,SkillHub.Application", runs);
+        Assert.Contains("--max-skipped 0", runs);
+        Assert.All(Job("build-test").Runs(), r => Assert.DoesNotContain("${{", r));
+    }
+
+    [Fact]
+    public void Solution_contains_the_five_test_projects()
+    {
+        var sln = File.ReadAllText(RepoPaths.Combine("SkillHub.sln"));
+        var tests = Regex.Matches(sln, @"""(SkillHub\.[\w.]*Tests)""").Select(m => m.Groups[1].Value).Order(StringComparer.Ordinal);
+        Assert.Equal(
+            ["SkillHub.AcceptanceTests", "SkillHub.IntegrationTests", "SkillHub.Registry.IntegrationTests", "SkillHub.UnitTests", "SkillHub.Web.IntegrationTests"],
+            tests);
+    }
+
+    [Fact]
+    public void Secrets_job_scans_changed_commits_for_pr_and_push()
+    {
+        var job = Job("secrets");
+        Assert.Equal("ubuntu-latest", job.Scalar("runs-on"));
+        Assert.Equal(["contents"], job.Map("permissions").Keys());
+        Assert.Equal("read", job.Map("permissions").Scalar("contents"));
+        var runs = Runs("secrets");
+        Assert.Contains("sha256sum --check", runs);
+        var scans = runs.Split('\n').Where(l => Regex.IsMatch(l, @"^\s*gitleaks (git|dir)\b")).ToList();
+        Assert.NotEmpty(scans);
+        Assert.All(scans, s => Assert.Contains("--redact=100", s));
+        Assert.Contains("--log-opts \"$PR_BASE_SHA..$PR_HEAD_SHA\"", runs);
+        Assert.Contains("--log-opts \"$BEFORE_SHA..$AFTER_SHA\"", runs);
+        Assert.DoesNotContain(".Secret", runs);
+        Assert.DoesNotContain(".Match", runs);
+        Assert.All(job.Runs(), r => Assert.DoesNotContain("${{", r));
+    }
+
+    [Fact]
+    public void Actions_are_pinned_to_full_commit_sha() =>
+        Assert.All(Ci.Uses(), u => Assert.Matches(@"^[\w.-]+/[\w.-]+@[0-9a-f]{40}$", u));
+
+    [Fact]
+    public void Job_names_are_unique_and_ruleset_requires_exactly_the_four_checks()
+    {
+        var gateJobs = WorkflowYaml.Load("registry-gate.yml").Map("jobs").Keys();
+        Assert.Empty(Ci.Map("jobs").Keys().Intersect(gateJobs));
+
+        using var ruleset = System.Text.Json.JsonDocument.Parse(File.ReadAllText(RepoPaths.Combine(".github", "rulesets", "main.json")));
+        var contexts = ruleset.RootElement.GetProperty("rules").EnumerateArray()
+            .Single(r => r.GetProperty("type").GetString() == "required_status_checks")
+            .GetProperty("parameters").GetProperty("required_status_checks").EnumerateArray()
+            .Select(c => c.GetProperty("context").GetString()!)
+            .Order(StringComparer.Ordinal);
+        Assert.Equal(["build-test (ubuntu-latest)", "build-test (windows-latest)", "gate", "secrets"], contexts);
+    }
+}
