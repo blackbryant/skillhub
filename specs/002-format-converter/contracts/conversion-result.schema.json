@@ -46,7 +46,7 @@
         "name": { "type": ["string", "null"], "description": "001 驗證失敗而讀不到時為 null" },
         "version": { "type": ["string", "null"] },
         "targets": {
-          "description": "本次轉換的 CLI，依 claude、codex、gemini 順序；失敗時 files 為空陣列",
+          "description": "本次轉換的 CLI，依 claude、codex、antigravity 順序；失敗時 files 為空陣列",
           "type": "array",
           "items": { "$ref": "#/$defs/target" }
         },
@@ -59,7 +59,7 @@
       "additionalProperties": false,
       "required": ["cli", "minCli", "files"],
       "properties": {
-        "cli": { "enum": ["claude", "codex", "gemini"] },
+        "cli": { "enum": ["claude", "codex", "antigravity"] },
         "minCli": { "type": ["string", "null"], "description": "min_cli 中這個 CLI 的值；未宣告為 null" },
         "files": {
           "type": "array",

@@ -1,6 +1,6 @@
 # Data Model: 格式轉換器（002-format-converter）
 
-**Feature**: 002-format-converter | **Owner**: Developer | **Date**: 2026-12-07
+**Feature**: 002-format-converter | **Owner**: Developer | **Date**: 2026-12-08（Gemini 改為 Antigravity）
 
 本功能沒有資料庫；「資料」是來源檔、記憶體物件與輸出資料夾中的檔案。層：D＝`SkillHub.Domain/Conversion`、A＝`SkillHub.Application/Conversion`、I＝`SkillHub.Infrastructure/Conversion`、C＝`SkillHub.Cli`。
 
@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | `SourcePath` | string | 檔案或資料夾；路徑規則同 001 |
 | `OutputDirectory` | string | 必填；R9 檢查 |
-| `Targets` | `IReadOnlyList<CliTarget>?` | null＝每份 Skill 宣告的全部 CLI；已去除重複並依 claude、codex、gemini 排序 |
+| `Targets` | `IReadOnlyList<CliTarget>?` | null＝每份 Skill 宣告的全部 CLI；已去除重複並依 claude、codex、antigravity 排序 |
 
 ### SkillSnapshot（D）
 
@@ -35,18 +35,27 @@
 
 `Normalize(string) → string`：去 BOM、`\r\n`／`\r` → `\n`。純函式。
 
-### ITargetRenderer（D）— 每個 CLI 一個實作
+### CliTarget（D，001 既有列舉）
+
+`Claude`、`Codex`、`Antigravity`（2026-12-08 由 `Gemini` 改名；YAML 值 `antigravity`，research R13）。
+
+### ITargetRenderer（D）— 每種輸出格式一個實作
 
 ```text
 Render(SkillSnapshot) → RenderResult
-  ClaudeRenderer   → .claude/skills/<name>/…
-  CodexRenderer    → .agents/skills/<name>/…、.skillhub/agents-md/<name>.md
-  GeminiRenderer   → .gemini/commands/<name>.toml、.gemini/skillhub/<name>/…
+  ClaudeRenderer          → .claude/skills/<name>/…                     （claude）
+  AgentSkillRenderer      → .agents/skills/<name>/…                     （codex、antigravity 共用）
+  AgentsMdBlockRenderer   → .skillhub/agents-md/<name>.md               （codex）
 ```
 
+- CLI 與 renderer 的對應：claude＝`ClaudeRenderer`；codex＝`AgentSkillRenderer`＋`AgentsMdBlockRenderer`；antigravity＝`AgentSkillRenderer`。同一次轉換中 `AgentSkillRenderer` 最多執行一次，結果給 codex 與 antigravity 共用（同一個 `OutputFile` 物件，FR-005 逐位元相同）。
 - `RenderResult`：`Files`（`OutputFile` 清單）、`Units`（受管理單位，contracts/output-formats.md §1）、`Errors`、`Warnings`（001 `ValidationIssue` 型別，四欄位結構相同）。有錯誤時 `Files` 為空。
-- 掃描器（D）：`GeminiSyntaxScanner`（SH-E212、SH-W211、SH-W212）、`SkillHubMarkerScanner`（SH-E213）——輸入指令內容與起始行號，回傳命中行號。
-- 字串跳脫（D）：`YamlScalar.DoubleQuoted`、`TomlString.Basic`、`TomlString.MultilineBasic`。
+- 掃描器（D）：
+  - `CliSyntaxRules`：contracts/cli-syntax.md 的資料表（CLI、規則編號、比對方式、拒絕或警告、碼）。
+  - `CliSyntaxScanner.Scan(SkillSnapshot, CliTarget) → (Errors, Warnings)`：依規則掃描指令內容與描述資訊最上層的鍵（SH-E212、SH-W210、SH-W211）。只在該 CLI 是本次目標時呼叫。
+  - `SkillHubMarkerScanner`（SH-E213）：輸入說明、指令內容與起始行號，回傳命中行號。
+- 字串跳脫（D）：`YamlScalar.DoubleQuoted`。
+- 大小警告：`AgentsMdBlockRenderer` → SH-W214（> 32768 位元組）；目標含 antigravity 時，`AgentSkillRenderer` 產生的 `SKILL.md` > 24000 位元組 → SH-W215。
 
 ### OutputFile（D）— spec Key Entity「轉換輸出」的一個檔案
 
@@ -58,7 +67,7 @@ Render(SkillSnapshot) → RenderResult
 
 ### TargetOutput（A）
 
-`Cli`、`MinCli`（string?）、`Files`（序數排序）。
+`Cli`、`MinCli`（string?）、`Files`（序數排序）。codex 與 antigravity 的 `Files` 可以包含同一批 `.agents/skills/<name>/…` 路徑。
 
 ## 3. 結果
 
@@ -89,6 +98,7 @@ WriteAsync(outputDirectory, IReadOnlyList<ManagedUnit> units, IReadOnlyList<Outp
 ```
 
 - 步驟見 research R8。透過 `IOutputFileSystem`（I 內部介面）存取磁碟，測試注入失敗。
+- `units`、`files` 由 use case 先合併、去除重複（codex 與 antigravity 共用的單位只出現一次）再傳入；writer 不需要知道 CLI。
 
 ### OutputPathGuard（I）
 
