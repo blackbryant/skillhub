@@ -125,3 +125,5 @@ MVP 的 Must 項目依下表各跑一次 `speckit-specify`（PM），把上方�
 | 插隊 | `006-web-ui` | F10（第一版：本機目錄、詳細、線上驗證） | — | 001 |
 
 RFC-001 第 9 節決議已於 2026-12-03 確認（GitHub、project 範圍、三個種子 Skill、Codex fallback 至 AGENTS.md），`speckit-specify` / `speckit-clarify` 直接採用。
+
+2026-12-07 決議（003 授權核准清單）：ISC、0BSD 正式列入核准授權清單（與 MIT、Apache-2.0、BSD-2-Clause、BSD-3-Clause 同為無傳染性的寬鬆授權）。不涉及 003 規格 FR-006（「至少包含」四種）變更，不需重新凍結；由 Developer 更新 `plan.md` 待決事項與 `research.md` R9。
