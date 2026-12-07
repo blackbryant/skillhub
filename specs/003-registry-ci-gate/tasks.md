@@ -50,23 +50,23 @@ description: "003-registry-ci-gate 任務清單"
 
 ### 測試（先寫）
 
-- [ ] T007 [P] `UT/Domain/Registry/SemVersionTests.cs`：解析（共用 001 regex）、SemVer 2.0.0 §11 優先順序（`1.0.0-alpha < 1.0.0-alpha.1 < 1.0.0-beta < 1.0.0`、數字識別碼比數字）、`Build` 不參與比較、`HasBuild`
-- [ ] T008 [P] `UT/Domain/Registry/SkillTagTests.cs`：`pr-check@1.3.0` 合法；`v0.2.0`、`pr-check`、`Pr-Check@1.0.0`、`a@b@1.0.0`、`pr-check@1.2` 回傳 null；`pr-check@1.2.0+build.1` 解析成功但 `HasBuild = true`（交給 publish 回 SH-E322）
-- [ ] T009 [P] `UT/Domain/Registry/RegistryErrorCodesTests.cs`：`ErrorCodes` 所有常數值唯一；003 新碼都在 `SH-E3xx`／`SH-W3xx`；與 contracts/error-codes.md 的碼清單一致（測試讀 contracts 檔案比對）
-- [ ] T010 [P] `UT/Domain/Registry/GateIssueTests.cs`：`GateIssue.FromValidation` 保留 code、field、line、message、suggestion，檔案設為該 `SKILL.md` 的 repo 相對路徑（`/` 分隔）；排序「檔案 → 行號 → 碼」
-- [ ] T011 [P] `RIT/Support/TempGitRepo.cs` ＋ `RIT/GitCliTests.cs`：暫存 repo 中驗證 `GetChangesAsync`（A／M／D、`--no-renames` 把改名拆成 D＋A）、`MergeBaseAsync`、`IsAncestorAsync`、`ReadFileAtAsync(commit, path)`、`ListFilesAtAsync(commit, dir)`；參數含空白與中文路徑
-- [ ] T012 [P] `UT/Architecture/RegistryArchitectureTests.cs`：`skillhub-registry` 不參考 `skillhub`、`SkillHub.Web`；Domain／Application／Infrastructure 仍不參考 `System.Diagnostics.Process`；原始碼掃描 `src/SkillHub.Registry.Cli` 中 `ProcessStartInfo` 只出現在 `Adapters/GitCli.cs`，且 `FileName` 為 `"git"`、`UseShellExecute = false`
-- [ ] T013 [P] `UT/RegistryCli/RegistryCommandLineTests.cs`：`gate`／`publish`／`index`／`coverage` 的必要參數與選項（contracts/registry-cli.md）；缺少參數、未知選項 → `SH-E390` 與結束碼 64；`--secrets-report` 可給多次；`--secrets-report` 與 `--skip-secrets` 同時出現、兩者都沒給（gate／publish 都適用）、`--annotations` 與 `--format` 同時出現、`index` 的 `--github` 與 `--store` 同時出現或都沒給 → SH-E390；`publish` 與 `index` 都接受 `--index-lock-timeout`（預設 10 分鐘）；`--help`、`--version`
+- [X] T007 [P] `UT/Domain/Registry/SemVersionTests.cs`：解析（共用 001 regex）、SemVer 2.0.0 §11 優先順序（`1.0.0-alpha < 1.0.0-alpha.1 < 1.0.0-beta < 1.0.0`、數字識別碼比數字）、`Build` 不參與比較、`HasBuild`
+- [X] T008 [P] `UT/Domain/Registry/SkillTagTests.cs`：`pr-check@1.3.0` 合法；`v0.2.0`、`pr-check`、`Pr-Check@1.0.0`、`a@b@1.0.0`、`pr-check@1.2` 回傳 null；`pr-check@1.2.0+build.1` 解析成功但 `HasBuild = true`（交給 publish 回 SH-E322）
+- [X] T009 [P] `UT/Domain/Registry/RegistryErrorCodesTests.cs`：`ErrorCodes` 所有常數值唯一；003 新碼都在 `SH-E3xx`／`SH-W3xx`；與 contracts/error-codes.md 的碼清單一致（測試讀 contracts 檔案比對）
+- [X] T010 [P] `UT/Domain/Registry/GateIssueTests.cs`：`GateIssue.FromValidation` 保留 code、field、line、message、suggestion，檔案設為該 `SKILL.md` 的 repo 相對路徑（`/` 分隔）；排序「檔案 → 行號 → 碼」
+- [X] T011 [P] `RIT/Support/TempGitRepo.cs` ＋ `RIT/GitCliTests.cs`：暫存 repo 中驗證 `GetChangesAsync`（A／M／D、`--no-renames` 把改名拆成 D＋A）、`MergeBaseAsync`、`IsAncestorAsync`、`ReadFileAtAsync(commit, path)`、`ListFilesAtAsync(commit, dir)`；參數含空白與中文路徑
+- [X] T012 [P] `UT/Architecture/RegistryArchitectureTests.cs`：`skillhub-registry` 不參考 `skillhub`、`SkillHub.Web`；Domain／Application／Infrastructure 仍不參考 `System.Diagnostics.Process`；原始碼掃描 `src/SkillHub.Registry.Cli` 中 `ProcessStartInfo` 只出現在 `Adapters/GitCli.cs`，且 `FileName` 為 `"git"`、`UseShellExecute = false`
+- [X] T013 [P] `UT/RegistryCli/RegistryCommandLineTests.cs`：`gate`／`publish`／`index`／`coverage` 的必要參數與選項（contracts/registry-cli.md）；缺少參數、未知選項 → `SH-E390` 與結束碼 64；`--secrets-report` 可給多次；`--secrets-report` 與 `--skip-secrets` 同時出現、兩者都沒給（gate／publish 都適用）、`--annotations` 與 `--format` 同時出現、`index` 的 `--github` 與 `--store` 同時出現或都沒給 → SH-E390；`publish` 與 `index` 都接受 `--index-lock-timeout`（預設 10 分鐘）；`--help`、`--version`
 
 ### 實作
 
-- [ ] T014 `src/SkillHub.Domain/Rules/FieldPatterns.cs` 新增 `TryMatchSemVer`（回傳 major／minor／patch／prerelease／build 群組，沿用既有 regex），新增 `src/SkillHub.Domain/Registry/SemVersion.cs`、`SkillTag.cs`
-- [ ] T015 `src/SkillHub.Domain/ErrorCodes.cs` 新增 contracts/error-codes.md 全部 003 碼（SH-E301–E314、SH-W301–W305、SH-E320–E329、SH-E390、SH-E399）
-- [ ] T016 [P] `src/SkillHub.Domain/Registry/GateIssue.cs`、`GateCheck.cs`（十種檢查 enum，對應 schema `check` 字串）
-- [ ] T017 [P] `src/SkillHub.Application/Registry/GateReport.cs`：`CheckResult`（`Status = Fail` 若且唯若有 error）、`SkillGateResult`、`GateReport`（`Passed`＝沒有 error 且沒有 `Skipped`；`Skills` 依 path 序數排序；`Summary`）
-- [ ] T018 [P] `src/SkillHub.Application/Registry/Ports/`：`IGitRepository`、`IRepoFiles`（以「工作目錄」或「某 commit」兩種來源列出與讀取檔案位元組，async）、`IPackageRegistry`＋`PackageLookupResult`
-- [ ] T019 `src/SkillHub.Registry.Cli/Adapters/GitCli.cs`（`ProcessStartInfo` 參數陣列、讀 stdout／stderr、非 0 結束碼丟出含指令名稱但不含環境變數的例外）與 `src/SkillHub.Infrastructure/Registry/PhysicalRepoFiles.cs`（排除 `.git`、不跟隨資料夾符號連結）、`GitCommitRepoFiles`（以 `IGitRepository` 讀某 commit 的檔案）
-- [ ] T020 `src/SkillHub.Registry.Cli/RegistryCommandLine.cs`、`RegistryExitCodes.cs`（0／30／31／32／33／64／70／75）、`RegistryCliApp.cs`（指令分派、Serilog → stderr 沿用 `StderrSink`、SH-E399 只輸出例外類型）、`Program.cs`
+- [X] T014 `src/SkillHub.Domain/Rules/FieldPatterns.cs` 新增 `TryMatchSemVer`（回傳 major／minor／patch／prerelease／build 群組，沿用既有 regex），新增 `src/SkillHub.Domain/Registry/SemVersion.cs`、`SkillTag.cs`
+- [X] T015 `src/SkillHub.Domain/ErrorCodes.cs` 新增 contracts/error-codes.md 全部 003 碼（SH-E301–E314、SH-W301–W305、SH-E320–E329、SH-E390、SH-E399）
+- [X] T016 [P] `src/SkillHub.Domain/Registry/GateIssue.cs`、`GateCheck.cs`（十種檢查 enum，對應 schema `check` 字串）
+- [X] T017 [P] `src/SkillHub.Application/Registry/GateReport.cs`：`CheckResult`（`Status = Fail` 若且唯若有 error）、`SkillGateResult`、`GateReport`（`Passed`＝沒有 error 且沒有 `Skipped`；`Skills` 依 path 序數排序；`Summary`）
+- [X] T018 [P] `src/SkillHub.Application/Registry/Ports/`：`IGitRepository`、`IRepoFiles`（以「工作目錄」或「某 commit」兩種來源列出與讀取檔案位元組，async）、`IPackageRegistry`＋`PackageLookupResult`
+- [X] T019 `src/SkillHub.Registry.Cli/Adapters/GitCli.cs`（`ProcessStartInfo` 參數陣列、讀 stdout／stderr、非 0 結束碼丟出含指令名稱但不含環境變數的例外）與 `src/SkillHub.Infrastructure/Registry/PhysicalRepoFiles.cs`（排除 `.git`、不跟隨資料夾符號連結）、`GitCommitRepoFiles`（以 `IGitRepository` 讀某 commit 的檔案）
+- [X] T020 `src/SkillHub.Registry.Cli/RegistryCommandLine.cs`、`RegistryExitCodes.cs`（0／30／31／32／33／64／70／75）、`RegistryCliApp.cs`（指令分派、Serilog → stderr 沿用 `StderrSink`、SH-E399 只輸出例外類型）、`Program.cs`
 
 **Checkpoint**: `dotnet build SkillHub.sln` 0 警告；T007–T013 通過；F01／006 既有測試全部通過
 

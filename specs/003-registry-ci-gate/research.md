@@ -107,7 +107,7 @@
     - NuGet：`https://api.nuget.org/v3/registration5-gz-semver2/<id-lowercase>/<version>.json` → `catalogEntry` 的 `licenseExpression`。只有 `licenseUrl`（舊格式）或內嵌授權檔 → 視為「查不到授權」SH-E305。
   - 套件或版本 404 → SH-E306；逾時（10 秒）、5xx、連線失敗重試 3 次（1s、2s、4s）後仍失敗 → SH-E312（外部服務問題，可重新執行；FR-010 不可預設通過）。
   - SPDX 運算式自行解析（只需要 `AND`、`OR`、括號、`WITH`，`WITH` 例外子句連同主授權一起判斷）：`OR` 任一在核准清單即可；`AND` 每一個都要在核准清單（spec FR-006）。
-  - 核准清單 `registry/policy/approved-licenses.json`，初始為 MIT、Apache-2.0、BSD-2-Clause、BSD-3-Clause、ISC、0BSD（ISC、0BSD 為寬鬆授權，與前四者同類。2026-12-04 PM 決議：先暫列，待安全負責人確認；不同意就刪除，程式不受影響）。
+  - 核准清單 `registry/policy/approved-licenses.json`，初始為 MIT、Apache-2.0、BSD-2-Clause、BSD-3-Clause、ISC、0BSD（ISC、0BSD 為寬鬆授權，與前四者同類。2026-12-07 使用者核准，正式列入）。
   - 同一次執行內以 `(registry, name, version)` 快取查詢結果。
 - **Rationale**：只用官方 registry、不需 Token，CI 與本機行為一致；測試以假 `HttpMessageHandler` 驗證所有分支，包括逾時。
 - **Alternatives**：ClearlyDefined、deps.dev：多一個第三方依賴且資料延遲，不採用；`dotnet list package --vulnerable`／`npm view`：需要安裝工具與啟動程序，違反 R2。

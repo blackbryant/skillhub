@@ -37,6 +37,39 @@ public static class ErrorCodes
     public const string PortInUse = "SH-E206";
     public const string WebInternalError = "SH-E299";
 
+    // 003-registry-ci-gate（specs/003-registry-ci-gate/contracts/error-codes.md）
+    public const string SecretDetected = "SH-E301";
+    public const string DangerousCommand = "SH-E302";
+    public const string InvalidExceptionList = "SH-E303";
+    public const string LicenseNotApproved = "SH-E304";
+    public const string LicenseUnknown = "SH-E305";
+    public const string PackageNotFound = "SH-E306";
+    public const string VersionNotExact = "SH-E307";
+    public const string DuplicateSkillName = "SH-E308";
+    public const string OwnerNotApproved = "SH-E309";
+    public const string NotTextFile = "SH-E310";
+    public const string PublishedSourceDeleted = "SH-E311";
+    public const string ExternalServiceUnavailable = "SH-E312";
+    public const string CheckIncomplete = "SH-E313";
+    public const string InvalidDeprecation = "SH-E314";
+    public const string ExceptionUsed = "SH-W301";
+    public const string StaleException = "SH-W302";
+    public const string VersionNotBumped = "SH-W303";
+    public const string ConverterWarning = "SH-W304";
+    public const string ProtectedFileChanged = "SH-W305";
+    public const string TagVersionMismatch = "SH-E320";
+    public const string TagSkillNotFound = "SH-E321";
+    public const string TagHasBuildMetadata = "SH-E322";
+    public const string TagNotOnMain = "SH-E323";
+    public const string AlreadyPublished = "SH-E324";
+    public const string PrePublishCheckFailed = "SH-E325";
+    public const string PackagingFailed = "SH-E326";
+    public const string IndexWriteConflict = "SH-E327";
+    public const string IndexInvalid = "SH-E328";
+    public const string CompensationFailed = "SH-E329";
+    public const string RegistryUsageError = "SH-E390";
+    public const string RegistryInternalError = "SH-E399";
+
     /// <summary>檔案層級欄位標示（spec Edge Cases，全形括號）。</summary>
     public const string FileField = "（檔案）";
     public const string FrontmatterField = "（描述資訊）";
