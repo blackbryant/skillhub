@@ -19,6 +19,7 @@ obj/
 .vs/
 TestResults/
 coverage/
+!src/SkillHub.Application/Registry/Coverage/
 *.suo
 
 # 006 前端
