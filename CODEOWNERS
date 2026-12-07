@@ -1,29 +1,29 @@
 # 依 constitution 第 II 條「依檔案劃分責任」。
-# 將 @team-pm / @team-dev / @team-qa 換成 GitLab / Azure DevOps 上的實際群組或帳號。
-# 語法以 GitLab CODEOWNERS 為準（後面規則覆蓋前面）。
+# 2026-12-07：GitHub repo blackbryant/skillhub（私人），目前單人帳號，三個角色皆為 @blackbryant。
+# 語法以 GitHub CODEOWNERS 為準（後面規則覆蓋前面）。
 
-*                               @team-dev
+*                               @blackbryant
 
 # 共同治理
-/.specify/memory/constitution.md @team-pm @team-dev @team-qa
-/AGENTS.md                      @team-pm @team-dev @team-qa
-/CLAUDE.md                      @team-pm @team-dev @team-qa
-/GEMINI.md                      @team-pm @team-dev @team-qa
-/CODEOWNERS                     @team-pm @team-dev @team-qa
+/.specify/memory/constitution.md @blackbryant @blackbryant @blackbryant
+/AGENTS.md                      @blackbryant @blackbryant @blackbryant
+/CLAUDE.md                      @blackbryant @blackbryant @blackbryant
+/GEMINI.md                      @blackbryant @blackbryant @blackbryant
+/CODEOWNERS                     @blackbryant @blackbryant @blackbryant
 
 # PM
-/docs/                          @team-pm
-/specs/**/spec.md               @team-pm
+/docs/                          @blackbryant
+/specs/**/spec.md               @blackbryant
 
 # QA
-/specs/**/checklists/           @team-qa
-/specs/**/qa-report.md          @team-qa
-/tests/acceptance/              @team-qa
-/tests/e2e/                     @team-qa
+/specs/**/checklists/           @blackbryant
+/specs/**/qa-report.md          @blackbryant
+/tests/acceptance/              @blackbryant
+/tests/e2e/                     @blackbryant
 
 # Developer（其餘 specs 產出物：plan / research / data-model / contracts / quickstart / tasks）
-/specs/**/plan.md               @team-dev
-/specs/**/tasks.md              @team-dev
-/src/                           @team-dev
-/tests/unit/                    @team-dev
-/tests/integration/             @team-dev
+/specs/**/plan.md               @blackbryant
+/specs/**/tasks.md              @blackbryant
+/src/                           @blackbryant
+/tests/unit/                    @blackbryant
+/tests/integration/             @blackbryant
