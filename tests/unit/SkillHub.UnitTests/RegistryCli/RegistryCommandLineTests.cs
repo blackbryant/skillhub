@@ -68,7 +68,12 @@ public class RegistryCommandLineTests
     }
 
     [Fact]
-    public void Gate_requires_secrets_report_or_skip() => Fail(Gate);
+    public void Gate_without_secrets_report_parses_and_fails_later_as_sh_e313()
+    {
+        var o = Ok(Gate);
+        Assert.Empty(o.SecretsReports);
+        Assert.False(o.SkipSecrets);
+    }
 
     [Fact]
     public void Gate_secrets_report_and_skip_are_exclusive() => Fail([.. Gate, "--secrets-report", "a.json", "--skip-secrets"]);
@@ -97,7 +102,7 @@ public class RegistryCommandLineTests
     }
 
     [Fact]
-    public void Publish_requires_secrets_report_or_skip() => Fail(Publish);
+    public void Publish_without_secrets_report_parses_and_fails_later_as_sh_e313() => Assert.Empty(Ok(Publish).SecretsReports);
 
     [Fact]
     public void Publish_secrets_report_and_skip_are_exclusive() => Fail([.. Publish, "--secrets-report", "a", "--skip-secrets"]);

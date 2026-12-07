@@ -27,3 +27,24 @@
 /src/                           @blackbryant
 /tests/unit/                    @blackbryant
 /tests/integration/             @blackbryant
+
+# 003（contracts/ci-workflows.md §6）：以下規則放在最後，GitHub 以最後一條符合的規則為準。
+# 目前單人帳號：安全負責人也是 @blackbryant。Skill 資料夾行的 @example-org/* 是佔位團隊（與 registry/policy/approved-teams.txt 一致），
+# 真實團隊名稱由使用者提供後一次替換；同一行保留 @blackbryant，佔位團隊不存在時仍有有效的核准者。
+
+# Skill 來源：每個 Skill 資料夾由它 SKILL.md 的 owner 團隊負責（新增 Skill 時一併加一行）
+/skills/                                   @blackbryant
+# 3 份種子 Skill（正式內容屬於 005；路徑先預留）
+/skills/pr-check/                          @example-org/dev-team-a @blackbryant
+/skills/log-redact/                        @example-org/dev-team-b @blackbryant
+/skills/gherkin-to-tests/                  @example-org/qa-team @blackbryant
+
+# FR-005a：安全負責人核准
+/skills/**/skillhub-exceptions.yml         @blackbryant
+/.gitleaks.toml                            @blackbryant
+/.gitleaksignore                           @blackbryant
+/registry/policy/                          @blackbryant
+/registry/deprecations.json                @blackbryant
+/.github/workflows/                        @blackbryant
+/.github/rulesets/                         @blackbryant
+/CODEOWNERS                                @blackbryant

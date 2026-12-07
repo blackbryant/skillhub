@@ -1,0 +1,80 @@
+# PR 品質閘門（003 US1，contracts/ci-workflows.md §2）。修改需安全負責人核准（FR-005a）。
+# 第三方 action 一律以 commit SHA 釘選（research R13 版本查證表）；不可信文字只經 env 傳入，不放進 run 的 ${{ }}。
+name: registry-gate
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      GITLEAKS_VERSION: 8.30.1
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install gitleaks (checksum verified)
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          cd "$RUNNER_TEMP/gitleaks"
+          curl -fsSL --retry 3 -o "$archive" "$base/$archive"
+          curl -fsSL --retry 3 -o checksums.txt "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          sha256sum --check --ignore-missing --strict checksums.txt
+          tar -xzf "$archive" gitleaks
+          echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
+
+      - name: Scan PR changes and skills with gitleaks
+        shell: bash
+        run: |
+          set -euo pipefail
+          gitleaks git --config .gitleaks.toml --log-opts "$BASE_SHA..$HEAD_SHA" --redact=100 --report-format json --report-path gitleaks-diff.json --exit-code 0 .
+          if [ -d skills ]; then
+            gitleaks dir skills --config .gitleaks.toml --redact=100 --report-format json --report-path gitleaks-skills.json --exit-code 0
+          else
+            echo '[]' > gitleaks-skills.json
+          fi
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Build skillhub-registry
+        run: dotnet build src/SkillHub.Registry.Cli -c Release
+
+      - name: Run gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet src/SkillHub.Registry.Cli/bin/Release/net8.0/skillhub-registry.dll gate \
+            --repo . --base "$BASE_SHA" --head "$HEAD_SHA" \
+            --secrets-report gitleaks-diff.json --secrets-report gitleaks-skills.json \
+            --index "https://github.com/$GITHUB_REPOSITORY/releases/download/registry-index/index.json" \
+            --out gate-report.json --summary "$GITHUB_STEP_SUMMARY" --annotations
+
+      - name: Upload gate report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gate-report
+          path: gate-report.json
+          retention-days: 90
+          if-no-files-found: warn

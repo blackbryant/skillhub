@@ -204,3 +204,17 @@
 ## R19. 日誌
 
 - **Decision**：沿用 Serilog → stderr（`StderrSink`）。stdout 只輸出結果（`--format json` 時只有一份 JSON）。日誌不輸出 Skill 內容、命中行原文、Token、HTTP 授權標頭。
+
+## R20. Phase 3 實作補充（2026-12-07）
+
+implement 時確定、計畫文件沒有寫明的細節：
+
+- **政策檔讀 head**：`gate` 從 PR head 讀 `registry/policy/*`。PR 修改政策檔時 Gate Report 有 SH-W305，合併仍需安全負責人透過 CODEOWNERS 核准。讀 base 不會更安全：workflow 本身也是從 PR 讀取，真正的保護在 CODEOWNERS（`.github/workflows/`、`registry/policy/` 都是 FR-005a 保護檔）；而讀 head 才能讓「新增核准團隊＋該團隊的 Skill」在同一個 PR 中通過。
+- **format 檢查對 commit 執行**：`SnapshotFileSystem` 以 head commit 的檔案清單實作 001 的 `ISkillFileSystem`，001 規則（含腳本存在、是不是檔案、`..` 逃逸）照原樣執行，不需要 checkout；`GateFormatParityTests` 證明與 `skillhub validate` 的 (code, field, line) 相同。git 中的符號連結是內容為目標路徑的 blob，gate 把它當一般檔案（只讀內容、不跟隨）。
+- **沒給 `--secrets-report` 不是參數錯誤**：依 contracts/registry-cli.md，兩個參數都沒給時照常執行，`secrets` 檢查判定 SH-E313（結束碼 30）；只有兩者同時出現才是 SH-E390。Phase 2 的參數解析原本回 64，已修正（`publish` 同樣處理，對應 publish 步驟 5「沒有報告 → SH-E313」）。
+- **整合測試的假套件 registry**：`skillhub-registry` 不提供以環境變數改 npm／NuGet 網址的機制（避免 CI 被改指向其他服務）。需要假 registry 的樣本（GPL、CPM、服務無法連線）以 in-process 方式呼叫 `RegistryCliApp.RunAsync` 並注入 `HttpMessageHandler`；其他樣本照 T037 以子程序執行。UTF-16 與含 `0x00` 的樣本在測試中產生，不提交二進位檔。
+- **機密命中歸屬**：受影響 Skill 資料夾內 → 該 Skill；`skills/` 以外 → `repository`；`skills/` 下但不屬於受影響 Skill 的命中，只有在 PR diff 中才放 `repository`，否則忽略（contracts/registry-cli.md）。被刪除的 Skill 只執行 `source-deletion`。
+- **SH-W303 放在 `source-deletion` 檢查**：兩者都依 index.json 判斷已發佈版本，讀不到 index（404 以外）時一起回 SH-E312。
+- **例外清單不是 UTF-8**：`encoding` 回 SH-E310，`dangerous-commands` 另回 SH-E303（例外清單不生效）。
+- **NuGet `catalogEntry` 是網址時**：只跟隨 `https://api.nuget.org/` 的網址，其他網址視為查不到授權（SH-E305），不對任意主機發出請求。
+- **CODEOWNERS 與 rulesets**：目前單人帳號 `@blackbryant`。`/skills/<…>/` 行同時列佔位團隊（與 `approved-teams.txt` 一致，T040 檢查）與 `@blackbryant`——GitHub 上不存在的團隊不算核准者，只列佔位團隊會讓該路徑沒有有效的 code owner。`main.json` 的必要檢查以 `integration_id: 15368`（GitHub Actions）綁定來源，其他 App 或 commit status 不能冒充；單人帳號無法核准自己的 PR（`require_last_push_approval`），PM 匯入時需決定是否暫時加管理者 bypass。

@@ -2,10 +2,22 @@
 
 **Feature**: 003-registry-ci-gate | **Owner**: Developer | **Status**: Draft（隨 spec/plan/tasks PR 送三方核准）
 
-- 003 專用區段：`SH-E3xx`、`SH-W3xx`（FR-009）。不與 001（`SH-E1xx`、`SH-W101–W103`）、006（`SH-E2xx`、`SH-W104–W105`）、004（`SH-E001–E006`）重複。002 尚未定義錯誤碼，請 002 避開 `3xx`。
+- 003 專用區段：`SH-E3xx`、`SH-W3xx`（FR-009），不與其他功能重複，見下方共用編號表。
 - 一經發佈不改號、不重用。
 - 001 的格式錯誤（`SH-E1xx`）原樣出現在 Gate Report 的 `format` 檢查中，不重新編號。
 - 每一筆都有：檔案（相對 repo 根目錄，`/` 分隔）、行號（`0`＝不適用）、原因、修正建議。**任何訊息都不得包含機密原文**。
+
+## 共用編號表（所有功能）
+
+各功能的錯誤碼、警告碼與結束碼區段。新功能先在這裡登記區段再定義代碼；002 區段於 2026-12-07 經 PM 同意。
+
+| 功能 | 錯誤碼 | 警告碼 | 結束碼 | 定義 |
+| --- | --- | --- | --- | --- |
+| 004 安裝器（RFC-001 §4.6） | `SH-E001`–`SH-E006` | — | 1–6 | RFC-001 |
+| 001 Skill 格式 | `SH-E1xx` | `SH-W101`–`SH-W103` | 10 | [001 error-codes](../../001-skill-format/contracts/error-codes.md) |
+| 006 網頁 | `SH-E201`–`SH-E209`、`SH-E299` | `SH-W104`–`SH-W105` | — | [006 error-codes](../../006-web-ui/contracts/error-codes.md) |
+| 002 格式轉換 | `SH-E210`–`SH-E219` | `SH-W210`–`SH-W219` | 20 | 002 contracts/error-codes.md（`002-format-converter` 分支） |
+| 003 Registry 與 CI | `SH-E3xx` | `SH-W3xx` | 30–33、64、70、75 | 本文件 |
 
 ## PR 品質閘門（`gate`）錯誤
 

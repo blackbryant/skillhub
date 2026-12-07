@@ -1,7 +1,14 @@
 using System.Reflection;
+using System.Text;
 using Serilog;
+using SkillHub.Application.Registry;
+using SkillHub.Application.Registry.Ports;
 using SkillHub.Domain;
+using SkillHub.Infrastructure;
 using SkillHub.Infrastructure.Logging;
+using SkillHub.Infrastructure.Registry;
+using SkillHub.Registry.Cli.Adapters;
+using SkillHub.Registry.Cli.Output;
 
 namespace SkillHub.Registry.Cli;
 
@@ -16,8 +23,17 @@ public static class RegistryCliApp
         ?? typeof(RegistryCliApp).Assembly.GetName().Version?.ToString(3)
         ?? "0.0.0";
 
-    public static async Task<int> RunAsync(string[] args, TextWriter stdout, TextWriter stderr, ILogger? logger = null, CancellationToken cancellationToken = default)
+    private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
+
+    public static async Task<int> RunAsync(
+        string[] args,
+        TextWriter stdout,
+        TextWriter stderr,
+        ILogger? logger = null,
+        RegistryDependencies? dependencies = null,
+        CancellationToken cancellationToken = default)
     {
+        dependencies ??= RegistryDependencies.Default;
         var parsed = RegistryCommandLine.Parse(args);
         if (parsed.Options is null)
         {
@@ -39,11 +55,18 @@ public static class RegistryCliApp
                 case RegistryCommand.Version:
                     await stdout.WriteLineAsync($"skillhub-registry {ToolVersion}").ConfigureAwait(false);
                     return RegistryExitCodes.Success;
+                case RegistryCommand.Gate:
+                    return await GateAsync(options, stdout, stderr, logger, dependencies, cancellationToken).ConfigureAwait(false);
                 default:
-                    // gate（003 Phase 3）、coverage（Phase 4）、publish／index（Phase B）在後續任務接上
+                    // coverage（Phase 4）、publish／index（Phase B）在後續任務接上
                     await stderr.WriteLineAsync($"{ErrorCodes.RegistryInternalError} 指令「{options.Command.ToString().ToLowerInvariant()}」尚未提供").ConfigureAwait(false);
                     return RegistryExitCodes.InternalError;
             }
+        }
+        catch (GitCommandException ex) when (ex.Command == "rev-parse")
+        {
+            await stderr.WriteLineAsync($"{ErrorCodes.RegistryUsageError} 找不到指定的 git ref（--base 或 --head）").ConfigureAwait(false);
+            return RegistryExitCodes.UsageError;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -55,6 +78,62 @@ public static class RegistryCliApp
             await stderr.WriteLineAsync($"{ErrorCodes.RegistryInternalError} 非預期的內部錯誤：{ex.GetType().Name}").ConfigureAwait(false);
             return RegistryExitCodes.InternalError;
         }
+    }
+
+    /// <summary>contracts/registry-cli.md gate：結束碼 0／30／75。</summary>
+    private static async Task<int> GateAsync(RegistryOptions options, TextWriter stdout, TextWriter stderr, ILogger logger, RegistryDependencies dependencies, CancellationToken cancellationToken)
+    {
+        using var http = new HttpClient(dependencies.CreateHandler()) { Timeout = RetryingHttp.RequestTimeout };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd($"skillhub-registry/{ToolVersion}");
+        var retrying = new RetryingHttp(http, dependencies.Time);
+
+        var secrets = options.SkipSecrets
+            ? SecretsInput.Skip
+            : await GitleaksReportReader.ReadAsync(options.SecretsReports, cancellationToken).ConfigureAwait(false);
+        foreach (var error in secrets.Errors)
+        {
+            logger.Warning("{Code} {Reason}", ErrorCodes.CheckIncomplete, error);
+        }
+
+        var published = options.Index is null ? null : new PublishedVersionsReader(options.Index, retrying);
+        var gate = new GateUseCase(
+            new GitCli(Path.GetFullPath(options.Repo!)),
+            new FileSkillDocumentReader(),
+            new ExceptionListReader(),
+            PackageRegistryClient.Create(http, dependencies.Time));
+
+        var report = await gate.RunPullRequestAsync(new GateRequest(options.Base!, options.Head!, secrets, published), cancellationToken).ConfigureAwait(false);
+        logger.Debug("gate 完成：{Skills} 個 Skill，通過 {Passed}", report.Skills.Count, report.Passed);
+
+        if (options.Out is not null)
+        {
+            var path = Path.GetFullPath(options.Out);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await File.WriteAllBytesAsync(path, GateJsonWriter.Serialize(report), cancellationToken).ConfigureAwait(false);
+        }
+
+        if (options.Summary is not null)
+        {
+            await File.AppendAllTextAsync(Path.GetFullPath(options.Summary), GateMarkdownWriter.Render(report), Utf8, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (options.Annotations)
+        {
+            await stdout.WriteAsync(GitHubAnnotationWriter.Render(report)).ConfigureAwait(false);
+        }
+        else if (options.Format == RegistryOutputFormat.Json)
+        {
+            await stdout.WriteAsync(Utf8.GetString(GateJsonWriter.Serialize(report))).ConfigureAwait(false);
+        }
+        else
+        {
+            await stdout.WriteAsync(GateTextWriter.Render(report)).ConfigureAwait(false);
+        }
+
+        await stdout.FlushAsync(cancellationToken).ConfigureAwait(false);
+        return report.Passed ? RegistryExitCodes.Success
+            : GateVerdict.OnlyExternalServiceFailures(report) ? RegistryExitCodes.ExternalUnavailable
+            : RegistryExitCodes.GateFailed;
     }
 
     /// <summary>Serilog 只輸出到 stderr；預設 Warning，--verbose 為 Debug。</summary>

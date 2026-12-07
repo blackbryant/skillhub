@@ -316,17 +316,13 @@ public static class RegistryCommandLine
         return Ok(options with { Threshold = threshold, Assemblies = assemblies, MaxSkipped = maxSkipped, Inputs = inputs });
     }
 
-    private static string? SecretsError(Dictionary<string, List<string>> values, HashSet<string> flags)
-    {
-        var hasReport = values.ContainsKey("--secrets-report");
-        var skip = flags.Contains("--skip-secrets");
-        return (hasReport, skip) switch
-        {
-            (true, true) => "--secrets-report 與 --skip-secrets 不能同時使用",
-            (false, false) => "缺少 --secrets-report（本機演練可改用 --skip-secrets）",
-            _ => null,
-        };
-    }
+    /// <summary>
+    /// 兩者同時出現 → SH-E390。兩者都沒給時照常執行：機密檢查判定失敗 SH-E313（contracts/registry-cli.md，不可預設通過）。
+    /// </summary>
+    private static string? SecretsError(Dictionary<string, List<string>> values, HashSet<string> flags) =>
+        values.ContainsKey("--secrets-report") && flags.Contains("--skip-secrets")
+            ? "--secrets-report 與 --skip-secrets 不能同時使用"
+            : null;
 
     private static string? Required(Func<string, string?> single, params string[] names) =>
         names.FirstOrDefault(n => single(n) is null);

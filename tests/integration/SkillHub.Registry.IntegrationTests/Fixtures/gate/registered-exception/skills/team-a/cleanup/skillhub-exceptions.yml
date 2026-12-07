@@ -1,0 +1,4 @@
+exceptions:
+  - file: scripts/clean.ps1
+    line: "Remove-Item -Recurse -Force $env:TEMP/skillhub-cleanup"
+    reason: 清除本 Skill 自己建立的暫存資料夾，路徑固定
