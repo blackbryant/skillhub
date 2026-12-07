@@ -28,7 +28,7 @@ Developer 在自己的專案中執行一行安裝指令，指定 Skill 名稱和
 
 **Why this priority**: 這是 SkillHub 對使用者的核心承諾。沒有安裝器，001–003 的成果都無法送到使用者手上。
 
-**Independent Test**: 在一個測試 Registry 發佈一份種子 Skill，在一個空的 Git repo 中分別安裝到 claude、codex、gemini，確認檔案位置、內容與 002 快照一致，lock 檔記錄正確。
+**Independent Test**: 在一個測試 Registry 發佈一份種子 Skill，在一個空的 Git repo 中分別安裝到 claude、codex、antigravity，確認檔案位置、內容與 002 快照一致，lock 檔記錄正確。
 
 **Acceptance Scenarios**:
 
@@ -135,6 +135,7 @@ Developer 可以列出專案中已安裝的 Skill，以及用關鍵字搜尋 Reg
 - **FR-003**: 安裝 MUST 指定一個或多個 CLI；只能裝到 Skill 在該版本宣告支援的 CLI，否則 MUST 失敗並列出支援的 CLI。
 - **FR-004**: 版本選擇 MUST 依語意化版本：未指定版本時，選擇支援指定 CLI 的最高「正式、未下架」版本；預發布版本只在明確指定時安裝；已下架版本 MUST 拒絕新安裝並顯示原因。
 - **FR-005**: Codex 預設安裝原生 Skill；使用者明確選擇備援方式時，MUST 把 002 產生的標記區塊加入 repo 根目錄的 `AGENTS.md`，只新增、替換或移除該 Skill 的區塊，其他內容 MUST NOT 變動。
+- **FR-005a**: Codex 原生 Skill 與 Antigravity 共用同一份檔案時（見 002 FR-005），同時安裝兩者 MUST NOT 視為衝突；lock 檔分別記錄，移除其中一個時，另一個仍在使用的檔案 MUST 保留。
 - **FR-006**: 目標位置已存在不是由 SkillHub 安裝（lock 檔沒有記錄）的檔案時 MUST 失敗並列出衝突；只有使用者明確要求強制時才覆蓋。
 
 **完整性與來源（F06）**
@@ -182,11 +183,11 @@ Developer 可以列出專案中已安裝的 Skill，以及用關鍵字搜尋 Reg
 - **SC-004**: 更新的版本選擇在「同 major 新版、新 major、預發布、已下架、已是最新」5 種情境 100% 符合 FR-004／FR-013。
 - **SC-005**: 單一 Skill 安裝到一個 CLI，在網路正常時 5 秒內完成（不含 .NET 工具首次啟動）。
 - **SC-006**: 在 Windows 與 Linux 安裝同一份 Skill，產生的 lock 檔與安裝檔案逐位元相同（安裝時間欄位除外）。macOS 沒有測試機時標示「未測」，不阻擋 Go。
-- **SC-007**（實機指標，CLI 未安裝時標示「未測」，不阻擋 Go）: 在已安裝對應 CLI 的電腦上，從公開 Registry 安裝種子 Skill 後，Claude Code、Codex CLI 與 Gemini（或其後繼）CLI 都能列出並呼叫該 Skill。
+- **SC-007**（實機指標，CLI 未安裝時標示「未測」，不阻擋 Go）: 在已安裝對應 CLI 的電腦上，從公開 Registry 安裝種子 Skill 後，Claude Code、Codex CLI 與 Antigravity CLI 都能列出並呼叫該 Skill。
 
 ## Assumptions
 
-- 相依：002 轉換器的輸出配置（各 CLI 的檔案位置與格式）與 003 的 index.json、套件格式都以它們的 `contracts/` 為準；004 不重新定義。002 若依使用者決定改為支援 Antigravity CLI 取代 Gemini CLI，004 支援的 CLI 跟著 002 調整，不另外修改本規格的行為規則。
+- 相依：002 轉換器的輸出配置（各 CLI 的檔案位置與格式）與 003 的 index.json、套件格式都以它們的 `contracts/` 為準；004 不重新定義。支援的 CLI 為 claude、codex、antigravity（2026-12-08 使用者決定以 Antigravity CLI 取代 Gemini CLI）。
 - 官方 Registry 是 GitHub 上的 `blackbryant/skillhub`（公開）；允許清單與 Registry 位置的設定方式由 Developer 定義於 `contracts/`。
 - user 範圍安裝、`skillhub doctor`（F09）、`skillhub new`（F08）、數位簽章（F12）、Skill 之間的相依（F14）都不在 004 範圍。
 - 稽核紀錄只保存在本機；回傳中央屬 Phase 2（RFC-001 §5）。
