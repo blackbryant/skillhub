@@ -14,6 +14,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Snapshots\**\*" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\..\examples\**\*" LinkBase="examples" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

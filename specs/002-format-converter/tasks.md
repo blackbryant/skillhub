@@ -93,19 +93,19 @@ description: "002-format-converter 任務清單"
 - [x] T023 [P] [US1] `UT/Domain/Conversion/AgentsMdBlockRendererTests.cs`：首尾標記含名稱、追溯註記（名稱、版本、「由 SkillHub 產生，請勿手動修改」）、不含腳本；有腳本 → SH-W213；區塊 > 32768 位元組 → SH-W214（US1-AS3、FR-006）
 - [x] T024 [P] [US1] `UT/Domain/Conversion/SkillHubMarkerScannerTests.cs`：開始、結束標記、任何名稱、大小寫、空白變化都命中；`<!-- skill hub -->`、`skillhub:` 不在註解內不命中；說明與指令內容的行號正確（同 001 行號），多處全部列出 → SH-E213
 - [x] T025 [P] [US1] `UT/Domain/Conversion/CliSyntaxScannerTests.cs`：contracts/cli-syntax.md 每一列（C1–C8）的命中與不命中——`` !` `` 在行首、行中、程式碼區塊內都命中；```` ```! ````、`~~~ !`、縮排的 ```` ```! ```` 命中，```` ```bash ```` 不命中；`hooks`、`allowed-tools` 以描述資訊鍵的行號回報；`$ARGUMENTS`、`$ARGUMENTS[0]`、`$1`、`${CLAUDE_SKILL_DIR}` 命中，`\$1.00`、`$x`（未宣告 `arguments`）不命中，宣告 `arguments: [issue]` 後 `$issue` 命中、`$issues` 不命中；同一規則多行合併一則、同一行只列一次；codex、antigravity 對同一樣本沒有任何命中（US1-AS6）
-- [ ] T026 [P] [US1] `UT/Application/Conversion/ConvertSkillsUseCaseTests.cs`（成功路徑，port 用假物件）：未指定 CLI → 宣告的全部 CLI；指定子集只輸出子集；codex＋antigravity → `.agents/skills/<name>/` 只產生一次、兩個 CLI 的檔案位元組相同、writer 收到的單位不重複（US1-AS5）；只轉 antigravity → 沒有 `AGENTS.md` 區塊；`claude-shell` 轉全部 CLI → 整份失敗、codex／antigravity 也不寫入（FR-008），只轉 codex,antigravity → 成功；`minCli` 只帶本次 CLI；001 警告（SH-W101）照樣列出；結果依路徑排序
-- [ ] T027 [P] [US1] `IT/ConvertSnapshotTests.cs`：`examples/skill-format/full-example` 與 `Fixtures/seed/*` 轉換到宣告的全部 CLI，輸出資料夾每個檔案與 `IT/Snapshots/convert/<樣本>/` 逐位元組相同、檔案清單相同（FR-012、SC-001）；快照不存在時測試失敗並把實際輸出寫到測試輸出資料夾供人工審查（不自動接受）
-- [ ] T028 [P] [US1] `IT/ConvertProcessTests.cs`：子程序執行 `skillhub convert`：結束碼 0、文字輸出列出每個 CLI 的檔案清單（US1-AS1）；`--target claude` 只有 Claude；`--target codex` 與 `--target antigravity` 兩次輸出的 `.agents/skills/<name>/` sha256 相同（SC-004）；`claude-shell` 樣本 `--target claude` 結束碼 20 且 SH-E212 含全部行號、`--target codex,antigravity` 結束碼 0
+- [x] T026 [P] [US1] `UT/Application/Conversion/ConvertSkillsUseCaseTests.cs`（成功路徑，port 用假物件）：未指定 CLI → 宣告的全部 CLI；指定子集只輸出子集；codex＋antigravity → `.agents/skills/<name>/` 只產生一次、兩個 CLI 的檔案位元組相同、writer 收到的單位不重複（US1-AS5）；只轉 antigravity → 沒有 `AGENTS.md` 區塊；`claude-shell` 轉全部 CLI → 整份失敗、codex／antigravity 也不寫入（FR-008），只轉 codex,antigravity → 成功；`minCli` 只帶本次 CLI；001 警告（SH-W101）照樣列出；結果依路徑排序
+- [x] T027 [P] [US1] `IT/ConvertSnapshotTests.cs`：`examples/skill-format/full-example` 與 `Fixtures/seed/*` 轉換到宣告的全部 CLI，輸出資料夾每個檔案與 `IT/Snapshots/convert/<樣本>/` 逐位元組相同、檔案清單相同（FR-012、SC-001）；快照不存在時測試失敗並把實際輸出寫到測試輸出資料夾供人工審查（不自動接受）
+- [x] T028 [P] [US1] `IT/ConvertProcessTests.cs`：子程序執行 `skillhub convert`：結束碼 0、文字輸出列出每個 CLI 的檔案清單（US1-AS1）；`--target claude` 只有 Claude；`--target codex` 與 `--target antigravity` 兩次輸出的 `.agents/skills/<name>/` sha256 相同（SC-004）；`claude-shell` 樣本 `--target claude` 結束碼 20 且 SH-E212 含全部行號、`--target codex,antigravity` 結束碼 0
 
 ### 實作
 
 - [x] T029 [P] [US1] `src/SkillHub.Domain/Conversion/ClaudeRenderer.cs`
 - [x] T030 [P] [US1] `src/SkillHub.Domain/Conversion/AgentSkillRenderer.cs`、`AgentsMdBlockRenderer.cs`、`SkillHubMarkerScanner.cs`
 - [x] T031 [P] [US1] `src/SkillHub.Domain/Conversion/CliSyntaxRules.cs`（contracts/cli-syntax.md 的資料表）、`CliSyntaxScanner.cs`
-- [ ] T032 [US1] `src/SkillHub.Application/Conversion/Ports/IScriptContentReader.cs`、`IConversionOutputWriter.cs`；`ConvertSkillsUseCase.cs`（成功路徑：locator → 001 `SkillValidator` → snapshot → 依目標語法檢查 → renderers〔Agent Skill 只執行一次〕→ 合併去重單位 → writer）、`ConversionReport.cs`
-- [ ] T033 [US1] `src/SkillHub.Infrastructure/Conversion/ScriptContentReader.cs`（async 讀位元組，符號連結讀目標內容）；暫時的簡單 writer（T042 換成原子寫入）
-- [ ] T034 [US1] `src/SkillHub.Cli/ConvertTextWriter.cs`；`CliApp` 接上 `convert`（文字輸出、結束碼 0／20）
-- [ ] T035 [US1] 產生並人工審查 `IT/Snapshots/convert/`（full-example、pr-check、log-redact、gherkin-to-tests），逐檔對照 contracts/output-formats.md 後 commit（快照變更都要在 PR 中審查，FR-012）
+- [x] T032 [US1] `src/SkillHub.Application/Conversion/Ports/IScriptContentReader.cs`、`IConversionOutputWriter.cs`；`ConvertSkillsUseCase.cs`（成功路徑：locator → 001 `SkillValidator` → snapshot → 依目標語法檢查 → renderers〔Agent Skill 只執行一次〕→ 合併去重單位 → writer）、`ConversionReport.cs`
+- [x] T033 [US1] `src/SkillHub.Infrastructure/Conversion/ScriptContentReader.cs`（async 讀位元組，符號連結讀目標內容）；暫時的簡單 writer（T042 換成原子寫入）
+- [x] T034 [US1] `src/SkillHub.Cli/ConvertTextWriter.cs`；`CliApp` 接上 `convert`（文字輸出、結束碼 0／20）
+- [x] T035 [US1] 產生並人工審查 `IT/Snapshots/convert/`（full-example、pr-check、log-redact、gherkin-to-tests），逐檔對照 contracts/output-formats.md 後 commit（快照變更都要在 PR 中審查，FR-012）
 
 **Checkpoint**: T021–T028 通過；quickstart §2 手動演練結果與表格一致。US1 可單獨示範
 
