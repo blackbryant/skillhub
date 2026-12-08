@@ -2,7 +2,7 @@
 
 **Purpose**: QA 依 SDD 步驟 #3 檢核 `specs/002-format-converter/spec.md` 之需求完整性、明確性、一致性、可量測性、情境覆蓋與資安邊界，作為 Definition of Ready（DoR）品質閘門依據。
 **Created**: 2026-12-04
-**Reviewed**: 2026-12-04（初審 `spec.md` @ `7679eb4`）；2026-12-07（第 2 輪複查 `spec.md` @ `7493062`）；2026-12-08（第 3 輪變更複查 `spec.md` @ `f8159e3`，Gemini→Antigravity）
+**Reviewed**: 2026-12-04（初審 `spec.md` @ `7679eb4`）；2026-12-07（第 2 輪複查 `spec.md` @ `7493062`）；2026-12-08（第 3 輪變更複查 `spec.md` @ `f8159e3` → 第 4 輪複查 `spec.md` @ `bdf2289`，25/25 全數通過）
 **Feature**: [spec.md](../spec.md)
 **Depth**: Standard（Formal DoR Gate）
 **Reviewer**: QA
@@ -22,8 +22,8 @@
 
 ## Requirement Clarity
 
-- [ ] CHK007 規格中是否已無 `[NEEDS CLARIFICATION]` 標記，且各輪 Clarifications 決議（含 2026-12-08 Antigravity 取代 Gemini、Codex/Antigravity 共用輸出、跨功能更新 001/006 與跨 CLI 通用自動執行語法規則）皆已同步寫入需求本文？ [Clarity, Spec §Clarifications, Constitution §I] — **Medium（第 3 輪複查未通過 @ `f8159e3`）**：0 處 `[NEEDS CLARIFICATION]` 殘留，但 `Session 2026-12-08` 的兩項決議尚未完全同步至需求本文：(1) Q4「任何目標 CLI 自動執行／讀入／替換參數語法」通用規則僅寫入 `FR-005`（且主詞仍限定 Antigravity），未同步至 `FR-003`／`FR-004` 或獨立跨 CLI FR（見 `CHK008`）；(2) Q2「001 契約、範例與測試樣本由 Developer 在 002 實作時一併更新」與 `FR-014`/`Assumptions`「不修改已凍結的 001 文件」未對齊（見 `CHK025`）。
-- [ ] CHK008 2026-12-08 通用「自動執行指令／讀入檔案／替換參數」語法規則是否已於正式功能需求完整覆蓋所有目標 CLI（含 Claude、Codex、Antigravity）以及「描述資訊（frontmatter）與指令內容」，並明確與 `FR-003`（保留來源格式外欄位）協調無衝突？ [Clarity, Consistency, Security, Spec §Clarifications 2026-12-08, §US1-AS6, §Edge Cases, §FR-003, §FR-005, Constitution §Security] — **High（第 3 輪複查未通過 @ `f8159e3`）**：`Clarifications 2026-12-08`、`US1-AS6`、`Edge Cases` L94–96 與 `SC-003`/`SC-004` 均已改為適用於**任何目標 CLI** 的通用規則，但正式功能需求卻只寫在 `FR-005` 且仍寫成「指令內容含 **Antigravity** 會自動執行指令的語法時 MUST 失敗」，完全遺漏 `FR-003`（Claude）與 `FR-004`（Codex）——實務上查證出自動執行語法（`` !` ``、```` ```! ````、`hooks`）與警告（`$ARGUMENTS`、`allowed-tools`）的正是 **Claude** 而非 Antigravity；此外，`US1-AS6`、`Edge Cases` L94 與 `FR-005` 只寫「指令內容」，未涵蓋「描述資訊（frontmatter）」（如 Claude `hooks` 與 `allowed-tools`），亦未在 `FR-003` 註明保留格式外欄位受此資安拒絕規則約束。
+- [x] CHK007 規格中是否已無 `[NEEDS CLARIFICATION]` 標記，且各輪 Clarifications 決議（含 2026-12-08 Antigravity 取代 Gemini、Codex/Antigravity 共用輸出、跨功能更新 001/006 與跨 CLI 通用自動執行語法規則）皆已同步寫入需求本文？ [Clarity, Spec §Clarifications, Constitution §I] — **第 4 輪複查通過（@ `bdf2289`）**：0 處 `[NEEDS CLARIFICATION]` 殘留，2026-12-08 全部澄清決議皆已同步至 `FR-003`、`FR-005`、`FR-005a`、`FR-014` 與 `Assumptions`。
+- [x] CHK008 2026-12-08 通用「自動執行指令／讀入檔案／替換參數」語法規則是否已於正式功能需求完整覆蓋所有目標 CLI（含 Claude、Codex、Antigravity）以及「描述資訊（frontmatter）與指令內容」，並明確與 `FR-003`（保留來源格式外欄位）協調無衝突？ [Clarity, Consistency, Security, Spec §Clarifications 2026-12-08, §US1-AS6, §Edge Cases, §FR-003, §FR-005a, Constitution §Security] — **第 4 輪複查通過（@ `bdf2289`）**：已抽離為跨 CLI 之 `FR-005a` 涵蓋 `claude`/`codex`/`antigravity` 與「描述資訊或指令內容」（含自動執行拒絕與讀入檔案／替換參數／自動放行工具警告）；`FR-003` 已加註命中 `FR-005a` 拒絕規則時轉換失敗，`US1-AS6` 與 `Edge Cases` L94–95 亦已同步更新。
 - [x] CHK009 `Edge Cases` 關於「指令內容已出現 Codex 區塊標記」的衝突判定規則（比對範圍為僅自身標記或任何 SkillHub 標記、含開始與結束標記及 `description`、行號對應來源 `SKILL.md` 行號、且僅於轉換目標含 codex 時觸發）是否明確無歧義？ [Clarity, Ambiguity, Spec §Edge Cases, §FR-004] — **第 2 輪複查通過（@ `7493062`，第 3 輪無退化）**：`Edge Cases` 與 `FR-004` 已明訂涵蓋指令內容與說明中任何 SkillHub 開始／結束標記（不論 Skill 名稱），列出所有衝突的來源 `SKILL.md` 行號（同 001 計算方式），且僅於轉換目標包含 `codex` 時檢查。
 - [x] CHK010 轉換請求指定 CLI（`FR-002`）的互動細節（是否允許一次指定多個 CLI 子集、指定非法的未知 CLI 如 `copilot` 或已停用之 `gemini` 之錯誤歸類、以及「批次轉換資料夾＋指定單一 CLI」遇不支援該 CLI 的 Skill 時應判定失敗或略過）是否明確定義？ [Clarity, Ambiguity, Spec §FR-002, §FR-009, §Key Entities] — **第 3 輪複查通過（@ `f8159e3`）**：`Clarifications`、`Edge Cases` L124 與 `FR-002` 已同步更新為 `claude`、`codex`、`antigravity`，指定三者以外（含 `gemini`）視為參數錯誤且不轉換任何 Skill；批次轉換遇未宣告目標 CLI 之 Skill 判定失敗，其餘照常輸出。
 - [x] CHK011 `FR-006` 的來源追溯註記在各 CLI 輸出中的呈現方式（Codex 備援區塊註明名稱、版本與「由 SkillHub 產生，請勿手動修改」；Claude、Codex 原生與 Antigravity Skill 以描述資訊中的名稱與版本追溯）是否明確且與 `FR-003`/`FR-004`/`FR-005`/`FR-007` 無衝突？ [Clarity, Spec §FR-003–FR-007] — **第 3 輪複查通過（@ `f8159e3`）**：移除 Gemini TOML 後，`FR-006` 已清楚定義 Codex 區塊及三種 Skill 輸出之來源追溯方式，無格式解析衝突。
@@ -32,7 +32,7 @@
 ## Requirement Consistency
 
 - [x] CHK013 `Edge Cases`（「Claude 輸出保留來源欄位與指令內容」）與 `FR-007`／`US3-AS2`／`SC-002`（「輸出文字檔統一用 UTF-8 無 BOM 與 LF 換行，CRLF／BOM 來源變體輸出完全相同」）之間是否無矛盾？ [Consistency, Conflict, Spec §FR-003, §FR-007, §US3-AS2, §Edge Cases, §SC-002] — **第 2 輪複查通過（@ `7493062`）**：`Edge Cases` 與 `FR-003` 已修訂明定 Claude 輸出保留來源描述資訊欄位（含格式外欄位）與指令內容，但文字仍依 `FR-007` 統一正規化為 UTF-8（無 BOM）與 LF 換行，衝突已消除。
-- [ ] CHK014 `US2-AS3`、`Edge Cases` L105、`FR-005`、`FR-008` 與 `SC-003` 之間，對於「已有舊輸出且本次轉換失敗」的最終狀態及「Codex 原生與 Antigravity 共用輸出位置時單獨轉換其一之整份替換範圍」是否一致？ [Consistency, Conflict, Spec §FR-005, §FR-008, §US2-AS3, §Edge Cases L105, §SC-003] — **Medium（第 3 輪複查未通過 @ `f8159e3`）**：失敗回滾規則維持一致，但 `Edge Cases` L105 仍寫「同一份 Skill 其他 CLI 的舊輸出不動」，未針對 `FR-005` 新增的「Codex 原生與 Antigravity 共用同一輸出位置（`.agents/skills/<name>/`）」補上例外說明（單獨轉換其一時勢必替換該共用位置，僅 Codex 獨立之 `AGENTS.md` 區塊不動）。
+- [x] CHK014 `US2-AS3`、`Edge Cases` L105、`FR-005`、`FR-008` 與 `SC-003` 之間，對於「已有舊輸出且本次轉換失敗」的最終狀態及「Codex 原生與 Antigravity 共用輸出位置時單獨轉換其一之整份替換範圍」是否一致？ [Consistency, Conflict, Spec §FR-005, §FR-008, §US2-AS3, §Edge Cases L105, §SC-003] — **第 4 輪複查通過（@ `bdf2289`）**：`Edge Cases` L105 已明訂 Codex 原生與 Antigravity 共用輸出位置之替換例外（Codex `AGENTS.md` 區塊不動），與 `FR-005`／`FR-008` 完全一致。
 - [x] CHK015 規格是否符合 `constitution.md §I` 技術無關原則，未將程式語言、框架、CLI 旗標或內部 API 寫死於規格，並與 `docs/roadmap.md`、2026-12-03 RFC 決議（project 範圍、Codex 備援至 `AGENTS.md`）及 2026-12-08 使用者決議（Antigravity 取代 Gemini）一致？ [Consistency, Constitution §I, Spec §Clarifications 2026-12-08, §Assumptions] — **第 3 輪複查通過（@ `f8159e3`）**：各 CLI 實際位置、格式與自動執行語法清單皆交由 `research.md` 查證後鎖進 `contracts/`，維持技術無關原則並忠實反映 2026-12-08 使用者決議。
 - [x] CHK016 批次資料夾轉換（`FR-009`）的目錄掃描規則（遞迴尋找大寫 `SKILL.md`、略過 `.git`/`bin`/`obj`/`node_modules`、不跟隨資料夾符號連結、空資料夾／路徑不存在之失敗回報）是否明確與 F01（`001-skill-format`）保持一致？ [Consistency, Gap, Spec §FR-001, §FR-009] — **第 2 輪複查通過（@ `7493062`）**：`FR-009` 與 `Assumptions` 已明訂資料夾掃描規則（找哪些檔案、略過哪些資料夾、符號連結、空資料夾與路徑不存在）MUST 與 001 驗證完全相同。
 
@@ -55,7 +55,7 @@
 
 ## Dependencies & Assumptions
 
-- [ ] CHK025 `FR-014`、`Assumptions` 與 `Clarifications 2026-12-08` 之間，關於「已凍結之 `001-skill-format` 產出物邊界」（2026-12-08 經使用者核准將 `gemini` 改為 `antigravity` 並已於 001 `spec.md` 記錄凍結後變更，由 Developer 於 002 實作時同步更新 001／006，其餘 001 規則與文件不改動）是否一致無矛盾？ [Dependencies, Consistency, Conflict, Constitution §I, Spec §Clarifications 2026-12-08, §FR-014, §Assumptions, 001 §Clarifications] — **Medium（第 3 輪複查未通過 @ `f8159e3`）**：PM 已依 constitution §I 於 `specs/001-skill-format/spec.md`（`f8159e3`）正式補錄 2026-12-08 規格凍結後變更，程序正確；但 `002` 本文之 `FR-014` L143 與 `Assumptions` L165 仍寫「不修改已凍結的 001 文件」，與 `Clarifications 2026-12-08` L31（「001 規格、契約、範例與測試樣本由 Developer 在 002 實作時一併更新」）直接矛盾，須補明此跨功能核准變更之例外（另建議同步提醒 `003` 更新 `contracts/index.schema.json`）。
+- [x] CHK025 `FR-014`、`Assumptions` 與 `Clarifications 2026-12-08` 之間，關於「已凍結之 `001-skill-format` 產出物邊界」（2026-12-08 經使用者核准將 `gemini` 改為 `antigravity` 並已於 001 `spec.md` 記錄凍結後變更，由 Developer 於 002 實作時同步更新 001／006，其餘 001 規則與文件不改動）是否一致無矛盾？ [Dependencies, Consistency, Conflict, Constitution §I, Spec §Clarifications 2026-12-08, §FR-014, §Assumptions, 001 §Clarifications] — **第 4 輪複查通過（@ `bdf2289`）**：`FR-014` 與 `Assumptions` 已補明 2026-12-08 `gemini`→`antigravity` 跨功能核准變更之唯一例外（並引用 `specs/001-skill-format/spec.md`），矛盾已消除。
 
 ## Notes
 
@@ -65,4 +65,5 @@
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify` and is preserved intact.
 - 初審結果（2026-12-04 @ `7679eb4`）：共 25 項，**9 項通過（`[x]`）、16 項未通過（`[ ]`：High 5、Medium 9、Low 2）**，判定 **`DOR: NOT READY`**。詳細審查報告與修改建議見 `.herdr-line/qa/1204-002-checklist.md`。
 - 第 2 輪複查結果（2026-12-07 @ `7493062`）：原 16 項未通過項目全數修訂到位、原 9 項通過項目無退化，共 **25 / 25 項通過（`[x]`）**，判定 **`DOR: READY`**，放行進入 SDD 步驟 #4 `/speckit.plan`。詳細複查報告見 `.herdr-line/qa/1207-002-recheck.md`。
-- 第 3 輪變更複查結果（2026-12-08 @ `f8159e3`，Gemini→Antigravity 規格變更）：共 25 項，**21 項通過（`[x]`）、4 項未通過（`[ ]`：High 1、Medium 3、Low 0）**，判定 **`DOR: NOT READY`**（需修補通用自動執行語法 FR 覆蓋、共用輸出替換例外與 001 變更邊界文字衝突）。詳細複查報告見 `.herdr-line/qa/1208-002-recheck.md`。
+- 第 3 輪變更複查結果（2026-12-08 @ `f8159e3`，Gemini→Antigravity 規格變更）：共 25 項，**21 項通過（`[x]`）、4 項未通過（`[ ]`：High 1、Medium 3、Low 0）**，判定 **`DOR: NOT READY`**。詳細複查報告見 `.herdr-line/qa/1208-002-recheck.md`。
+- 第 4 輪複查結果（2026-12-08 @ `bdf2289`）：`CHK007`/`CHK008`/`CHK014`/`CHK025` 全數修訂到位、其餘 21 項無退化，共 **25 / 25 項通過（`[x]`）**，判定 **`DOR: READY`**，隨即進行 SDD 步驟 #6 `/speckit.analyze`（詳見 `.herdr-line/qa/1208-002-analyze.md`）。
