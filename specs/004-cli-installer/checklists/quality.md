@@ -2,7 +2,7 @@
 
 **Purpose**: QA 依 SDD 步驟 #3 檢核 `specs/004-cli-installer/spec.md` 之需求完整性、明確性、一致性、可量測性、情境覆蓋、資安與跨功能邊界，作為 Definition of Ready（DoR）品質閘門依據。
 **Created**: 2026-12-08
-**Reviewed**: 2026-12-08（初審 `spec.md` @ `f7fbf84`）
+**Reviewed**: 2026-12-08（初審 `spec.md` @ `f7fbf84`；同日依新版 `spec.md` @ `9d22b45` 更新檢核）
 **Feature**: [spec.md](../spec.md)
 **Depth**: Standard（Formal DoR Gate）
 **Reviewer**: QA
@@ -13,8 +13,8 @@
 
 ## Requirement Completeness
 
-- [x] CHK001 004 的核心範疇（F04 `install`/`update`/`uninstall`/`list`/`search` 五項功能、F06 完整性與來源驗證、僅 project 範圍、直接下載 003 打包之 002 轉換輸出不自行轉換，並排除 user 範圍、F08 `new`、F09 `doctor`、F12 數位簽章與 F14 相依性）是否已完整界定？ [Completeness, Spec §Clarifications, §FR-001, §FR-002, §Assumptions] — 已確認：Clarifications、`FR-001`、`FR-002` 與 Assumptions 清楚劃定 MVP 範圍與跨功能分工。
-- [ ] CHK002 002 Codex 雙輸出套件（同一 `codex` zip 同時含原生 Skill 與 `.skillhub/agents-md/<name>.md`）在 004 兩種安裝模式（原生 vs `AGENTS.md` 備援）下的檔案選取範圍、備援模式遇附帶腳本之處理（是否安裝腳本或沿用 002 `SH-W213` 警告）、同 Skill 切換 Codex 安裝模式之規則，以及 `update` 延續原安裝模式的行為是否已完整定義？ [Completeness, Gap, Spec §FR-005, §US1-AS4, 002 contracts/output-formats.md §1/§3, 003 contracts/registry-files.md §5] — **High**：003 每個 CLI 僅發佈單一 zip（`codex` 套件內同時包含 `.agents/skills/<name>/...` 與 `.skillhub/agents-md/<name>.md`），且 002 `SH-W213` 明確將備援模式是否安裝腳本留待 004 決策；目前規格未定義原生／備援各自應展開與忽略哪些檔、備援模式如何處理腳本、同 Skill 切換模式是否允許或替換，以及 `update` 是否沿用原模式。
+- [x] CHK001 004 的核心範疇（F04 `install`/`update`/`uninstall`/`list`/`search` 五項功能、F06 完整性與來源驗證、支援 `claude`/`codex`/`antigravity`、僅 project 範圍、直接下載 003 打包之 002 轉換輸出不自行轉換，並排除 user 範圍、F08 `new`、F09 `doctor`、F12 數位簽章與 F14 相依性）是否已完整界定？ [Completeness, Spec §Clarifications, §FR-001, §FR-002, §Assumptions] — 已確認：Clarifications、`FR-001`、`FR-002` 與 Assumptions 清楚劃定 MVP 範圍、三種目標 CLI 與跨功能分工。
+- [ ] CHK002 002 Codex 雙輸出套件（同一 `codex` zip 同時含 `.agents/skills/<name>/...` 與 `.skillhub/agents-md/<name>.md`）在 004 兩種安裝模式（原生 vs `AGENTS.md` 備援）下的檔案選取範圍、備援模式遇附帶腳本之處理（是否安裝腳本或沿用 002 `SH-W213` 警告）、同 Skill 切換 Codex 安裝模式之規則，以及 `update` 延續原安裝模式的行為是否已完整定義？ [Completeness, Gap, Spec §FR-005, §US1-AS4, 002 contracts/output-formats.md §1/§3, 003 contracts/registry-files.md §5] — **High**：依 2026-12-08 更新後之 002 契約與 003 打包規則，`codex` 套件仍同時包含原生 Agent Skill 與 `.skillhub/agents-md/<name>.md`，且 002 `SH-W213` 仍將備援模式是否安裝腳本留待 004 決策；目前規格未定義原生／備援各自應展開與忽略哪些檔、備援模式如何處理腳本、同 Skill 切換模式是否允許或替換，以及 `update` 是否沿用原模式。
 - [ ] CHK003 `install` 遇「同 Skill＋同 CLI 已安裝不同版本」時的行為，以及 `update`／`uninstall` 針對多 CLI（可否指定單一 CLI、省略 CLI 是否處理全部已安裝 CLI）、遇未安裝目標之錯誤歸類，以及更新時新版移除已安裝 CLI 支援之版本選擇規則是否已完整定義？ [Completeness, Gap, Spec §FR-003, §FR-006, §FR-013, §FR-015, §US1-AS2, §US1-AS5, §US3] — **High**：`US1-AS5` 僅定義同版本重裝、`FR-006` 僅定義非 SkillHub 管理之衝突檔，遺漏「同 Skill＋同 CLI 已裝不同版本再執行 `install`」之規則；`FR-013`/`FR-015` 未定義多 CLI 指定／省略行為與未安裝目標的失敗規則；`FR-013` 版本選擇亦漏列「支援該已安裝 CLI」。
 - [ ] CHK004 套件路徑逸出防護（`Edge Cases` L119）、套件內符號連結與專案目標路徑符號連結逸出阻擋，以及對應 003 `index.json` `size` 欄位之大小／防解壓炸彈上限，是否已納入正式功能需求（FR）並對齊 002 各 CLI 受管理單位？ [Completeness, Security, Gap, Spec §FR-008, §Edge Cases L119, 002 contracts/output-formats.md §1, 003 contracts/index.md] — **Medium**：路徑範圍檢查僅見於 `Edge Cases` L119 而非 `FR-008`，且未涵蓋套件內符號連結、專案目標路徑符號連結逸出 repo 根目錄，以及套件位元組大小／解壓縮上限校驗。
 - [ ] CHK005 離線模式下的 `list`／`search`／`update` 行為、本機快取依來源 Registry 隔離、本機快取套件驗證失敗（損毀）之處置，以及專案存在自訂／多來源 Registry 時 `update`/`list` 查詢目標（依 lock 檔來源或目前設定）是否已完整定義？ [Completeness, Consistency, Gap, Spec §FR-011, §FR-016, §FR-017, §FR-020, §Edge Cases L118] — **Medium**：`FR-016` 與 `FR-020` 對離線 `list` 是否改用快取未對齊，且未說明離線無快取時 `list` 仍應成功顯示本機狀態、離線 `update` 是否支援快取、跨 Registry 快取隔離、快取檔損毀在有網／離線時的處置，以及 lock 檔來源 Registry 移出允許清單時的拒絕規則。
@@ -40,7 +40,7 @@
 ## Acceptance Criteria Quality
 
 - [x] CHK018 `SC-003`（安裝後移除還原原狀）、`SC-004`（5 種更新版本選擇情境 100% 符合）與 `SC-007`（實機 CLI 指標未安裝標「未測」、不阻擋 Go）是否具體、可客觀驗證且妥善切分 Go/No-Go 邊界？ [Measurability, Spec §SC-003, §SC-004, §SC-007] — 已確認：三項指標具明確驗證方式且實機 CLI 依賴已妥善切分（唯 `SC-003`/`SC-004` 須隨 `CHK009`/`CHK014` 補齊前置規則）。
-- [ ] CHK019 `SC-001` 與 `SC-002` 是否完整覆蓋所有關鍵安裝與失敗場景，且整體 Success Criteria 是否涵蓋離線快取重裝（`FR-020`）、稽核紀錄（`FR-019`）與列出／搜尋／機器可讀輸出（`US4`／`FR-018`）？ [Measurability, Coverage, Spec §SC-001–SC-007, §FR-007, §FR-012, §FR-014, §FR-016–FR-020] — **Medium**：`SC-001` 未明示同時驗收 Codex 原生與 `AGENTS.md` 備援；`SC-002` 漏列路徑逸出／符號連結、非加密／非法重導向、非 Git repo、並發鎖逾時、本機檔案修改與 `index.json` 損毀；整體 SC 亦缺乏 `FR-019` 稽核紀錄、`FR-020` 離線快取安裝與 `US4`/`FR-018` 查詢及機器可讀輸出之可量測驗收指標。
+- [ ] CHK019 `SC-001`、`SC-002` 與 `SC-003` 是否完整覆蓋所有關鍵安裝、共用檔案保留與失敗場景，且整體 Success Criteria 是否涵蓋離線快取重裝（`FR-020`）、稽核紀錄（`FR-019`）與列出／搜尋／機器可讀輸出（`US4`／`FR-018`）？ [Measurability, Coverage, Spec §SC-001–SC-007, §FR-005a, §FR-007, §FR-012, §FR-014, §FR-016–FR-020] — **Medium**：`SC-001` 未明示同時驗收 Codex 原生與 `AGENTS.md` 備援；`SC-001`/`SC-003` 未涵蓋 `FR-005a`（同時安裝 Codex 原生與 Antigravity 且單邊移除保留共用檔）；`SC-002` 漏列路徑逸出／符號連結、非加密／非法重導向、非 Git repo、並發鎖逾時、本機檔案修改與 `index.json` 損毀；整體 SC 亦缺乏 `FR-019` 稽核紀錄、`FR-020` 離線快取安裝與 `US4`/`FR-018` 查詢及機器可讀輸出之可量測驗收指標。
 - [ ] CHK020 `SC-005`（單一 Skill 安裝 ≤ 5 秒）的量測環境基準（本機測試 Registry 或內網，排除外網波動）與 `SC-006`（Windows／Linux 跨平台比對於本機僅 Windows 時改由 003 雙 OS CI 補測並標「未測」）的驗收邊界是否清楚界定？ [Measurability, Spec §SC-005, §SC-006] — **Low**：建議比照 002 `SC-002` 補明兩項指標之測試環境界線，避免 Step #8 驗收爭議。
 
 ## Scenario & Edge Case Coverage
@@ -55,8 +55,12 @@
 
 ## Dependencies & Assumptions
 
-- [x] CHK025 `004` 與 `002`（輸出配置與支援 CLI 清單，含 002 若依使用者決議改由 Antigravity CLI 取代 Gemini CLI 時 004 跟著調整、不另改行為規則）及 `003`（`index.json` 與套件格式）之跨功能相依邊界是否清楚記載且不重造規格？ [Dependencies, Assumptions, Spec §Assumptions] — 已確認：Assumptions 已清楚宣告以 002／003 `contracts/` 為準且 CLI 清單跟隨 002 調整（Gemini→Antigravity 決議待定不構成 004 阻塞）。
+- [x] CHK025 `004` 與 `002`（輸出配置與支援 CLI 清單，已依 2026-12-08 使用者決議定案為 `claude`/`codex`/`antigravity` 取代 Gemini CLI）及 `003`（`index.json` 與套件格式）之跨功能相依邊界是否清楚記載且不重造規格？ [Dependencies, Assumptions, Spec §Assumptions] — 已確認：Assumptions 與 `SC-007` 已同步更新為 `claude、codex、antigravity`，並明定以 002／003 `contracts/` 為準（備註：`003/contracts/index.schema.json` 的 `cli` 列舉尚待同步由 `gemini` 改為 `antigravity`）。
 - [x] CHK026 官方公開 Registry（`blackbryant/skillhub`）、範圍外功能（user 範圍、F08 `new`、F09 `doctor`、F12 數位簽章、F14 相依性）、本機稽核（Phase 2 回傳中央）與 lock 檔是否隨專案 commit 之假設是否皆已明確記錄？ [Assumptions, Spec §Assumptions] — 已確認：相關前置假設與排除項目皆已清楚記錄。
+
+## Cross-CLI Shared Files (FR-005a)
+
+- [ ] CHK027 `FR-005a`（Codex 原生 Skill 與 Antigravity 共用同一份 `.agents/skills/<name>/` 檔案）在「跨 CLI 安裝或更新為不同版本時的衝突處理」、「雙 CLI 同步更新時舊檔清理與 `FR-010` 失敗回滾不誤刪共用檔」、「共用檔案被本機修改時僅移除其中一個 CLI（或同版加裝另一個 CLI）的 `FR-014` 行為」，以及專屬 Acceptance Scenario 是否已完整定義？ [Completeness, Conflict, Edge Case, Spec §FR-005a, §FR-010, §FR-013, §FR-014, §FR-015, 002 contracts/output-formats.md §1/§3a] — **High**：`FR-005a` 僅涵蓋「同時安裝不視為衝突、移除其一保留檔案」，遺漏共用實體檔案的核心邊界：(1) 若 `codex`（原生）已裝 `1.2.0`，再對 `antigravity` 安裝或單獨更新為 `1.3.0`（或 `1.3.0` 不再支援其中一者），磁碟無法並存兩版本，須明訂拒絕並提示同步更新／改用 `AGENTS.md` 備援或同步升級規則；(2) 更新兩者且新版移除舊檔時，舊檔須待所有共用 lock 紀錄皆不再引用才刪除，且其中一單位失敗回滾（`FR-010`）MUST NOT 誤刪另一已安裝 CLI 仍在使用的共用檔；(3) 釐清共用檔已被本機修改時，僅移除其中一個 CLI（不刪磁碟檔）或加裝同版另一個 CLI 是否受 `FR-014` 阻擋；(4) `US1`/`US3` 尚缺對應 `FR-005a` 的驗收情境。
 
 ## Notes
 
@@ -64,4 +68,4 @@
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation.
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers.
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify` and is preserved intact.
-- 初審結果（2026-12-08 @ `f7fbf84`）：共 26 項，**9 項通過（`[x]`）、17 項未通過（`[ ]`：High 6、Medium 9、Low 2）**，判定 **`DOR: NOT READY`**。詳細審查報告與具體修改建議見 `.herdr-line/qa/1208-004-checklist.md`。
+- 初審結果（2026-12-08 @ `9d22b45`，涵蓋初版 `f7fbf84` 與同日 `9d22b45` Antigravity＋`FR-005a` 更新）：共 27 項，**9 項通過（`[x]`）、18 項未通過（`[ ]`：High 7、Medium 9、Low 2）**，判定 **`DOR: NOT READY`**。詳細審查報告與具體修改建議見 `.herdr-line/qa/1208-004-checklist.md`。
