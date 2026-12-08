@@ -136,9 +136,9 @@ tests/
 
 | # | 事項 | 建議 | 影響 |
 | --- | --- | --- | --- |
-| 1 | **Claude 輸出新增語法拒絕**（research R5a）：Claude Code 會在 Skill 載入時執行 `` !`cmd` ``／```` ```! ````，且預設開啟、不詢問。依新的通用規則，含這些語法的 Skill 轉換到 claude 會失敗，描述資訊有 `hooks` 也會失敗 | 照通用規則實作（拒絕）。請 PM／安全負責人確認 `hooks` 也算「會自動執行指令的語法」 | 原本 Claude 輸出是「來源原樣」，現在多了失敗情況；001 `validate` 不擋，只有 `convert --target claude` 擋 |
-| 2 | **Antigravity 是否接受 `metadata` 欄位**：Antigravity 文件只列 `name`、`description`，說採用 Agent Skills 標準，但沒寫不認識的欄位怎麼處理 | 依標準輸出 `metadata`（與 Codex 同一份檔案的前提）；SC-006 實機若 Antigravity 拒絕載入，再請 PM 決定（例如 Codex 也拿掉 `metadata`，版本追溯改用 `AGENTS.md` 區塊與 004 lock 檔） | 若實機失敗，output-formats §3a 與快照要改 |
-| 3 | **跨角色的 gemini→antigravity 更新**：QA `tests/acceptance/`（4 檔）、UI/UX `specs/006-web-ui/ui-spec.md`、PM `docs/`（RFC、roadmap、product、006 設計稿） | 由各負責人更新；Developer 的 Phase 2b 完成時通知 QA，因為驗收測試會在同一時間開始失敗 | 驗收測試與 Developer 測試需同一天合併 |
+| 1 | **Claude 輸出新增語法拒絕**（research R5a）：Claude Code 會在 Skill 載入時執行 `` !`cmd` ``／```` ```! ````，且預設開啟、不詢問。依新的通用規則，含這些語法的 Skill 轉換到 claude 會失敗，描述資訊有 `hooks` 也會失敗 | **PM 已決定（2026-12-08）**：`hooks` 與 `` !` `` 同等處理，轉換到 claude 時拒絕（資安紅線） | 原本 Claude 輸出是「來源原樣」，現在多了失敗情況；001 `validate` 不擋，只有 `convert --target claude` 擋 |
+| 2 | **Antigravity 是否接受 `metadata` 欄位**：Antigravity 文件只列 `name`、`description`，說採用 Agent Skills 標準，但沒寫不認識的欄位怎麼處理 | **PM 已決定（2026-12-08）**：照標準輸出 `metadata`；SC-006 實機若被拒再議 | 若實機失敗，output-formats §3a 與快照要改 |
+| 3 | **跨角色的 gemini→antigravity 更新**：QA `tests/acceptance/`（4 檔）、UI/UX `specs/006-web-ui/ui-spec.md`、PM `docs/`（RFC、roadmap、product、006 設計稿） | **PM 已決定（2026-12-08）**：PM 更新 `docs/` 與 006 `spec.md`；QA、UI/UX 的部分由 PM 轉交。Phase 2b 的 PR 與 QA 的 `tests/acceptance/` 更新一起合併 | 驗收測試與 Developer 測試需同一天合併 |
 | 4 | 工時 6.5 → **6.75 人天**（見 tasks.md 估時表） | 取消 Gemini TOML 省約 0.75；新增 001／006／003 改名約 0.75（約 53 個檔案）、Claude 語法檢查與共用輸出約 0.25 | roadmap F02 重估 |
 
 ## Complexity Tracking
