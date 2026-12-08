@@ -1,7 +1,7 @@
 # Research: 格式轉換器（002-format-converter）
 
 **Feature**: 002-format-converter | **Owner**: Developer | **Date**: 2026-12-07
-**Spec**: [spec.md](./spec.md) @ `f8159e3`（Status: Clarified；2026-12-08 Gemini CLI 改為 Antigravity CLI。原版 @ `92f4d42`，QA DoR READY 25/25 @ `c6f7f37`）
+**Spec**: [spec.md](./spec.md) @ `b88cd18`（Spec Freeze 2026-12-08；內容同 `bdf2289`）（Status: Frozen；2026-12-08 Gemini CLI 改為 Antigravity CLI。原版 @ `92f4d42`，QA DoR READY 25/25 @ `c6f7f37`）
 
 每一項的格式：**Decision**（決定）／**Rationale**（理由）／**Alternatives**（考慮過但不採用）。
 外部事實的查證日期：R1–R3 為 **2026-12-07**，R4、R5 與 R1 的語法部分為 **2026-12-08**；來源為各 CLI 官方文件（網址列在各項）。實作時（tasks T001）再確認一次並回寫本檔。
@@ -41,7 +41,7 @@
   - 官方頁面沒有寫支援 Skill 的最低 Codex CLI 版本。
 - **Decision**：
   - 原生 Skill 輸出路徑 `.agents/skills/<name>/SKILL.md`，資料夾名稱＝`name`（符合標準「必須與資料夾同名」）。
-  - 描述資訊固定為（contracts/output-formats.md §2）：`name`、`description`、`metadata`（`version`、`owner` 兩個鍵，依此順序）。這就是 FR-004「只保留 001 標準欄位、順序固定」的定義：`targets`、`min_cli`、`scripts` 是 SkillHub 安裝用的資訊，對 Codex 沒有意義，不輸出；`version`、`owner` 放進標準的 `metadata`，用來追溯（FR-006）。
+  - 描述資訊固定為（contracts/output-formats.md §3a）：`name`、`description`、`metadata`（`version`、`owner` 兩個鍵，依此順序）。這就是 FR-004「只保留 001 標準欄位、順序固定」的定義：`targets`、`min_cli`、`scripts` 是 SkillHub 安裝用的資訊，對 Codex 沒有意義，不輸出；`version`、`owner` 放進標準的 `metadata`，用來追溯（FR-006）。
   - 001 的 `name` 規則（`^[a-z0-9]+(-[a-z0-9]+)*$`、1–64）與標準完全相同；001 的 `description`（1–200 字、一行）在標準的 1–1024 範圍內，不需轉換。
   - 指令內容＝來源指令內容（正規化後）原樣。附帶腳本複製到 `.agents/skills/<name>/<腳本相對路徑>`。
 - **Rationale**：只輸出標準定義的欄位，Codex 或其他實作標準的工具都不會因為不認識的欄位拒絕載入。
@@ -58,7 +58,7 @@
   - 從 project 根目錄（通常是 git 根目錄）往下到目前工作目錄，每層讀 `AGENTS.override.md` → `AGENTS.md` → 設定的備援檔名，每層最多一個檔；由根往下串接，以空行分隔。
   - 合併後大小上限 `project_doc_max_bytes`，**預設 32 KiB**，超過後不再加入檔案。
 - **Decision**：
-  - 區塊以 HTML 註解標記（Markdown 中不顯示）：開始 `<!-- skillhub:<name> -->`、結束 `<!-- /skillhub:<name> -->`（沿用 RFC-001 §9 第 4 點的 `<!-- skillhub:<name> -->`，補上結束標記）。內容依 contracts/output-formats.md §3：追溯註記、標題、說明、指令內容；不含腳本。
+  - 區塊以 HTML 註解標記（Markdown 中不顯示）：開始 `<!-- skillhub:<name> -->`、結束 `<!-- /skillhub:<name> -->`（沿用 RFC-001 §9 第 4 點的 `<!-- skillhub:<name> -->`，補上結束標記）。內容依 contracts/output-formats.md §3b：追溯註記、標題、說明、指令內容；不含腳本。
   - 輸出成獨立檔案 `.skillhub/agents-md/<name>.md`（輸出資料夾內），由 004 附加進使用者的 `AGENTS.md`。002 不修改任何 `AGENTS.md`（spec Clarifications）。
   - 區塊位元組數超過 32 KiB（32768）時加警告 SH-W214：單一區塊就會吃掉 Codex 預設的全部額度。
   - 標記衝突偵測（Edge Cases）：說明或指令內容任一行符合 `<!--\s*/?\s*skillhub:`（不分大小寫）就失敗 SH-E213，列出所有行號。這個樣式涵蓋開始與結束標記、任何 Skill 名稱、標記內多或少空白的寫法。
@@ -134,7 +134,7 @@
 ### R5d. 共通
 
 - 目前沒有任何目標 CLI 文件記載「Skill 中會自動讀入檔案」的語法，所以「讀入檔案 → 警告」這一類暫時沒有規則與警告碼；之後查到時在 contracts/cli-syntax.md 新增一列並使用新的 `SH-W21x`。
-- CLI 文件新增或改變這類語法時：Developer 更新 contracts/cli-syntax.md 與 `CliSyntaxScannerTests`，PR 需安全負責人核准（與 FR-005a 保護檔相同的審查方式）。T001 實作開始時再查一次。
+- CLI 文件新增或改變這類語法時：Developer 更新 contracts/cli-syntax.md 與 `CliSyntaxScannerTests`，PR 需安全負責人核准（與 003 FR-005a 保護檔相同的審查方式）。T001 實作開始時再查一次。
 
 ## R6. 程式放在哪裡
 
@@ -161,12 +161,12 @@
 
 - **Decision**（`AtomicOutputWriter`）：
   1. 先在記憶體中產生這份 Skill 所有目標的所有檔案；任何轉換錯誤都在寫磁碟之前發生，這時輸出資料夾完全沒被碰過。
-  2. 建立輸出資料夾內的暫存區 `<out>/.skillhub-staging/<隨機 id>/`（FR-008：暫存只能在記憶體或輸出資料夾內；**不使用系統暫存資料夾**，FR-011），把檔案寫到 `new/`。
+  2. 輸出資料夾不存在時在這裡才建立（第一份要寫入的 Skill 觸發；全部 Skill 都在步驟 1 之前失敗時不建立，FR-001、SC-003）。建立輸出資料夾內的暫存區 `<out>/.skillhub-staging/<隨機 id>/`（FR-008：暫存只能在記憶體或輸出資料夾內；**不使用系統暫存資料夾**，FR-011），把檔案寫到 `new/`。
   3. 「受管理單位」：每個 CLI 對這份 Skill 管理的路徑（contracts/output-formats.md §1，例如 Claude 是 `.claude/skills/<name>/` 整個資料夾）。對每個單位：既有內容移到暫存區 `backup/`，再把 `new/` 中的內容移到位置上（同一磁碟區內的 `Directory.Move`／`File.Move`，不跨磁碟區）。
   4. 任何一步失敗：依相反順序把已移入的刪除、把 `backup/` 移回原位，回報 SH-E215。
   5. 最後（成功或失敗）刪除整個 `.skillhub-staging/<id>/`；暫存區空了就刪除 `.skillhub-staging/`。
   - 成功時「整份替換」：舊輸出中這次不存在的檔案因為整個單位被替換而消失；同一 Skill 其他 CLI 的單位、輸出資料夾其他檔案都不動（Edge Cases）。
-- **限制（寫在 quickstart，QA 知悉）**：程序被強制終止或斷電時，可能留下 `.skillhub-staging/`；下次轉換開始時刪除超過 0 秒、名稱符合 `.skillhub-staging/<id>` 的殘留（只刪這個資料夾，不碰其他檔案）。這不違反 FR-008（FR-008 描述的是轉換結束時的狀態）。
+- **限制（寫在 quickstart，QA 知悉）**：程序被強制終止或斷電時，可能留下 `.skillhub-staging/`；下次寫入時刪除**最後修改時間超過 1 小時**、名稱符合 `.skillhub-staging/<id>` 的殘留（只刪這種資料夾，不碰其他檔案；未過期的可能屬於另一個同時執行、共用同一 `--out` 的程序，不刪）。時間經 `TimeProvider` 注入，測試以假時間驗證「過期刪除、未過期保留」。這不違反 FR-008（FR-008 描述的是轉換結束時的狀態）。
 - **測試**：以可注入失敗的檔案系統抽象（`IOutputFileSystem`）在第 N 次寫入／移動時丟例外，驗證「原本沒有舊輸出 → 沒有任何檔案」「原本有舊輸出 → 位元組完全相同」「沒有暫存區殘留」（SC-003）。
 - **Alternatives**：直接寫最終位置、失敗時刪除：失敗發生在覆寫一半時無法還原舊輸出。
 
@@ -176,7 +176,7 @@
   - 輸出路徑是既有的一般檔案 → SH-E214。
   - 解析真實路徑：輸出資料夾存在時用 001 的 `PhysicalSkillFileSystem.TryResolveRealPath`（逐段解析符號連結）；不存在時解析最近存在的上層資料夾再接上剩餘部分。來源（單一 Skill 時是 Skill 資料夾；資料夾轉換時是該資料夾）也同樣解析。
   - 輸出真實路徑等於來源或在來源之下 → SH-E214。比較時 Windows 不分大小寫、Linux 分大小寫，並以「路徑＋分隔符號」前綴比較，避免 `skills2` 被當成 `skills` 的子資料夾。
-  - 輸出資料夾不存在 → 自動建立（Edge Cases），建立發生在檢查通過後。
+  - 輸出資料夾不存在 → 自動建立（Edge Cases），但延到第一份 Skill 實際寫入時（R8 步驟 2）才建立；檢查階段不建立任何資料夾。
   - 輸出資料夾在來源的**上層**（例如來源 `skills/`、輸出 `.`）是允許的。
 - **Rationale**：避免轉換結果被下一次轉換當成來源，或覆寫來源。
 

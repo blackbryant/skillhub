@@ -5,7 +5,7 @@ description: "002-format-converter 任務清單"
 
 # Tasks: 格式轉換器（Claude / Codex / Antigravity）
 
-**Input**: `specs/002-format-converter/` 的 spec.md（@ `f8159e3`，2026-12-08 Gemini 改為 Antigravity）、plan.md、research.md、data-model.md、contracts/、quickstart.md
+**Input**: `specs/002-format-converter/` 的 spec.md（@ `b88cd18`（Spec Freeze 2026-12-08；內容同 `bdf2289`），2026-12-08 Gemini 改為 Antigravity）、plan.md、research.md、data-model.md、contracts/、quickstart.md
 
 **Prerequisites**: plan.md、spec.md、research.md、data-model.md、contracts/
 
@@ -66,14 +66,14 @@ description: "002-format-converter 任務清單"
 - [ ] T012 [P] `UT`：001 單元測試的 `gemini` 改為 `antigravity`（`Domain/SkillFormatRules*Tests.cs`、`Domain/SkillDisplayReaderTests.cs`、`Cli/JsonReportWriterTests.cs`、`Cli/TextReportWriterPassTests.cs`、`TestSupport/TestDocs.cs`）；新增：`targets: [gemini]` → SH-E115，建議列出 `claude、codex、antigravity`；`min_cli: { gemini: "0.10" }` → 001 既有的「鍵不在 targets」錯誤
 - [ ] T013 [P] `IT`：001 樣本的 `targets`／`min_cli` 改名（`Fixtures/invalid/*`、`Fixtures/seed/*`、`Fixtures/valid/claude-gemini-only` 改名為 `claude-antigravity-only`）；`CliProcessTests`、`ExampleTests` 的預期值
 - [ ] T014 [P] `WC` 測試（Vitest）：`catalog/CatalogPage.test.tsx`、`CatalogPage.perf.test.tsx`、`catalog/filterSkills.test.ts`、`detail/DetailPage.test.tsx`、`test-data.ts`——篩選按鈕「Antigravity」、標籤顯示、`cli=antigravity` 篩選；`WIT/CatalogApiTests.cs`、`WIT/Support/TempSkillsRoot.cs`
-- [ ] T015 [P] `UT/Repository/NoGeminiTargetTests.cs`：`src/`、`examples/`、`tests/unit`、`tests/integration`、`specs/001-skill-format/contracts/`、`specs/006-web-ui/contracts/`、`specs/003-registry-ci-gate/contracts/` 中不分大小寫找不到 `gemini`（防止漏改；不掃描 research／tasks／qa-report 等歷史紀錄，也不掃描 `GEMINI.md` 等開發工具設定）
+- [ ] T015 [P] `UT/Repository/NoGeminiTargetTests.cs`：`src/`、`examples/`、`tests/unit`、`tests/integration`、`specs/001-skill-format/contracts/`、`specs/006-web-ui/contracts/`、`specs/003-registry-ci-gate/contracts/` 中不分大小寫找不到 `gemini`（防止漏改；不掃描 research／tasks／qa-report 等歷史紀錄，也不掃描 `GEMINI.md` 等開發工具設定）。只掃描 git 追蹤的文字檔（`git ls-files`，不掃 `bin`／`obj`／`node_modules`／建置產物）。**負向測試例外**：含 `skillhub-allow-gemini` 標記的那一行不算（同一行註解，例如 `// skillhub-allow-gemini: 測試拒絕舊名`），用於 T007、T012、T039 等驗證 `gemini` 被拒絕的斷言；`NoGeminiTargetTests.cs` 本身整檔排除。測試另檢查：標記只出現在 `tests/` 之下（`src/`、`examples/`、`specs/` 不得使用）
 
 ### 實作
 
 - [ ] T016 `src/SkillHub.Domain/Model/CliTarget.cs`（`Gemini` → `Antigravity`，YAML 值 `antigravity`）、`src/SkillHub.Domain/Rules/SkillFormatRules.cs`（可用值與 SH-E115 建議文字）
 - [ ] T017 [P] 001 文件：`specs/001-skill-format/contracts/skill-format.md`、`error-codes.md`（SH-E115、SH-E120 範例）、`cli-validate.md`、`validation-result.schema.json`（列舉）、`data-model.md`；`examples/skill-format/full-example/SKILL.md`（`targets`、`min_cli.antigravity`，值依 T001）；`specs/001-skill-format/research.md` 末尾加一行變更註記（指向 002 research R13，不改寫原有內容）
 - [ ] T018 [P] 006：`WC/src/api/types.ts`（`CliTarget`）、`components/TargetTags.tsx`（顯示名稱 `Antigravity`）、`catalog/CatalogPage.tsx`（篩選按鈕）、`detail/DetailPage.tsx`、`docs/FormatDocPage.tsx`、`validate/templates.json`；`specs/006-web-ui/contracts/web-api.md`、`ui-pages.md`、`data-model.md`、`quickstart.md`；`specs/006-web-ui/research.md` 末尾變更註記
-- [ ] T019 [P] 003：`specs/003-registry-ci-gate/contracts/index.md`、`index.schema.json`（`cli` 列舉、`minCli` 的鍵）。003 Phase B 尚未實作，只改文件
+- [ ] T019 [P] 003：`specs/003-registry-ci-gate/contracts/index.md`、`index.schema.json`（`cli` 列舉、`minCli` 的鍵）；`registry-files.md`（套件檔名範例改為 `pr-check-1.3.0-antigravity.zip`、`targets` 範例、SH-W304 範例改為 002 現行警告如 `codex：…`（SH-W213）或 `antigravity：…`（SH-W215））；`error-codes.md`（SH-E326 範例檔名、SH-W304 說明「例如 Gemini 腳本限制」改為「例如 codex AGENTS.md 不提供腳本、antigravity 超過預先載入上限」）。003 Phase B 尚未實作，只改文件
 - [ ] T020 交接（不改他人檔案）：`git grep -i gemini` 列出剩下的位置，依負責人整理清單給 PM 轉交——QA：`tests/acceptance/`（`AcceptanceScenariosTests.cs`、`ContractsAndNonFunctionalTests.cs`、`EdgeCasesAndErrorCodesTests.cs`、`WebUiAcceptanceTests.cs`）、001／006 `qa-report.md`（歷史紀錄，由 QA 決定是否註記）；UI/UX：`specs/006-web-ui/ui-spec.md`；PM：`docs/`（RFC-001、roadmap、product、`docs/design/006-redesign/*.html`）、006 `spec.md`
 
 **Checkpoint**: `dotnet test SkillHub.sln` 中 Developer 的測試專案全部通過、`npm test` 全部通過、T015 通過。`SkillHub.AcceptanceTests` 中有 `gemini` 斷言的測試在 QA 更新前會失敗——**Phase 2b 的 PR 必須等 QA 的 `tests/acceptance/` 更新一起合併**，main 不得出現失敗的測試
@@ -119,10 +119,10 @@ description: "002-format-converter 任務清單"
 
 ### 測試（先寫）
 
-- [ ] T036 [P] [US2] `UT/Application/Conversion/ConvertFailureTests.cs`：001 失敗 → 001 錯誤清單、不呼叫 writer（US2-AS1）；未宣告 CLI → SH-E210 列出支援的 CLI（US2-AS2）；批次一份失敗其他照常、整體失敗（US2-AS4）；同名 → 全部同名 SH-E211、不呼叫 writer、不同名照常（US2-AS5）；同名只在通過 001 的 Skill 之間比較；讀腳本失敗 → SH-E216；SH-E212 → 不呼叫 writer
-- [ ] T037 [P] [US2] `UT/Infrastructure/Conversion/AtomicOutputWriterTests.cs`（`IOutputFileSystem` 假物件，在第 N 次建立／寫入／移動時丟例外，N 涵蓋每一步）：無舊輸出 → 失敗後沒有任何檔案；有舊輸出 → 失敗後位元組完全相同；成功 → 舊單位中這次沒有的檔案消失、其他 CLI 與其他 Skill 的檔案不動；只轉 antigravity 時 `.skillhub/agents-md/<name>.md`（codex 的單位）不動；任何情況都沒有 `.skillhub-staging` 殘留；啟動時清除上次殘留的 `.skillhub-staging/<id>`；暫存只在輸出資料夾內（不碰 `Path.GetTempPath()`）（FR-008、FR-011、US2-AS3）
+- [ ] T036 [P] [US2] `UT/Application/Conversion/ConvertFailureTests.cs`：001 失敗 → 001 錯誤清單、不呼叫 writer（US2-AS1）；未宣告 CLI → SH-E210 列出支援的 CLI（US2-AS2）；批次一份失敗其他照常、整體失敗（US2-AS4）；同名 → 全部同名 SH-E211、不呼叫 writer、不同名照常（US2-AS5）；同名在**所有通過 001 的 Skill** 之間比較，不受目標檢查與 `--target` 影響（A `[claude]`、B `[codex]` 同名，`--target claude` → A SH-E211、B SH-E210＋SH-E211，都不呼叫 writer；contracts/cli-convert.md 步驟 5）；讀腳本失敗 → SH-E216；SH-E212 → 不呼叫 writer
+- [ ] T037 [P] [US2] `UT/Infrastructure/Conversion/AtomicOutputWriterTests.cs`（`IOutputFileSystem` 假物件，在第 N 次建立／寫入／移動時丟例外，N 涵蓋每一步）：無舊輸出 → 失敗後沒有任何檔案；有舊輸出 → 失敗後位元組完全相同；成功 → 舊單位中這次沒有的檔案消失、其他 CLI 與其他 Skill 的檔案不動；只轉 antigravity 時 `.skillhub/agents-md/<name>.md`（codex 的單位）不動；任何情況都沒有 `.skillhub-staging` 殘留；輸出資料夾不存在時由第一次 `WriteAsync` 建立；寫入時清除最後修改時間超過 1 小時的 `.skillhub-staging/<id>`，未過期的（模擬另一程序執行中）不刪（假 `TimeProvider`）；暫存只在輸出資料夾內（不碰 `Path.GetTempPath()`）（FR-008、FR-011、US2-AS3）
 - [ ] T038 [P] [US2] `UT/Infrastructure/Conversion/OutputPathGuardTests.cs`：輸出是既有檔案、等於來源、在來源之下、經 `..` 指到來源內 → SH-E214；在來源的上層、名稱相近（`skills2` 對 `skills`）→ 通過；不存在的輸出資料夾以最近存在的上層解析；Windows 不分大小寫比較（Edge Cases）
-- [ ] T039 [P] [US2] `IT/ConvertAtomicityTests.cs`：quickstart §3 每一列（含 `claude-shell`、`claude-hooks` 轉 claude），兩種初始狀態，以 `DirectoryHash` 比對前後（SC-003）；`--out` 經符號連結指到來源內（`SymlinkFact`）
+- [ ] T039 [P] [US2] `IT/ConvertAtomicityTests.cs`：quickstart §3 每一列（含 `claude-shell`、`claude-hooks` 轉 claude），兩種初始狀態，以 `DirectoryHash` 比對前後（SC-003）；`--out` 不存在且全部 Skill 失敗 → `--out` 不會被建立（FR-001）；`--out` 經符號連結指到來源內（`SymlinkFact`）
 - [ ] T040 [P] [US2] `IT/ConvertParityTests.cs`：`Fixtures/invalid/*` 每一份，`convert --ci` 的錯誤（碼、欄位、行號）與 `validate --ci` 完全相同（FR-001）；資料夾掃描找到的 Skill 清單與 `validate` 相同（FR-009）
 
 ### 實作
@@ -130,7 +130,7 @@ description: "002-format-converter 任務清單"
 - [ ] T041 [US2] `ConvertSkillsUseCase`：目標檢查、同名檢查、腳本讀取錯誤、輸出路徑檢查（呼叫 `IOutputPathGuard`）
 - [ ] T042 [P] [US2] `src/SkillHub.Infrastructure/Conversion/IOutputFileSystem.cs`、`PhysicalOutputFileSystem.cs`、`AtomicOutputWriter.cs`（research R8 步驟 1–5）；取代 T033 的簡單 writer
 - [ ] T043 [P] [US2] `src/SkillHub.Infrastructure/Conversion/OutputPathGuard.cs`（用 001 `PhysicalSkillFileSystem.TryResolveRealPath`）
-- [ ] T044 [US2] `CliApp`：輸出資料夾不存在時建立（檢查通過後）；SH-E214 時只輸出一筆結果
+- [ ] T044 [US2] `CliApp`：不預先建立輸出資料夾（由 `AtomicOutputWriter.WriteAsync` 在第一份 Skill 寫入時建立，research R8 步驟 2）；SH-E214 時只輸出一筆結果
 
 **Checkpoint**: T036–T040 通過；quickstart §3 手動演練與表格一致
 
@@ -145,7 +145,7 @@ description: "002-format-converter 任務清單"
 ### 測試（先寫）
 
 - [ ] T045 [P] [US3] `IT/ConvertDeterminismTests.cs`：每個成功樣本產生 LF、CRLF、BOM＋CRLF 三種變體（測試中即時產生，不 commit CRLF 檔），各轉兩次，所有輸出 sha256 相同且等於快照（US3-AS1、AS2、SC-002；Linux 由 003 CI 執行同一測試）
-- [ ] T046 [P] [US3] `UT/Cli/ConvertJsonWriterTests.cs`：屬性名稱與必要欄位符合 `contracts/conversion-result.schema.json`（測試讀 schema 比對）；`cli` 只有 claude、codex、antigravity；UTF-8 無 BOM、結尾換行；`--ci` 與 `--format json` 只差 `mode`；路徑 `/`、排序固定；失敗時 `files` 為空陣列、`name`／`version` 為 null（US3-AS3）
+- [ ] T046 [P] [US3] `UT/Cli/ConvertJsonWriterTests.cs`：屬性名稱與必要欄位符合 `contracts/conversion-result.schema.json`（測試讀 schema 比對）；`cli` 只有 claude、codex、antigravity；UTF-8 無 BOM、結尾換行；`--ci` 與 `--format json` 只差 `mode`；路徑 `/`、排序固定；失敗時：未通過目標檢查（001 失敗、SH-E214、SH-E210）→ `targets` 為 `[]`；通過目標檢查後失敗（SH-E211–E213、SH-E215、SH-E216）→ `targets` 列出本次 CLI（含 `minCli`）且各自 `files` 為 `[]`；001 驗證失敗讀不到時 `name`／`version` 為 null（US3-AS3）
 - [ ] T047 [P] [US3] `UT/Application/Conversion/ConvertInMemoryTests.cs`：回傳與寫入磁碟版本相同的檔案清單與位元組；codex 與 antigravity 的 `.agents/skills/<name>/…` 位元組相同；不呼叫 writer；警告訊息以 `<cli>：` 開頭（給 003 的 SH-W304）
 
 ### 實作
