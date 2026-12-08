@@ -28,8 +28,8 @@ description: "002-format-converter 任務清單"
 **Purpose**: 外部事實再確認、樣本
 
 - [x] T001 再查一次 research R1–R5 的官方文件（Claude Code skills 與 settings、Codex skills／AGENTS.md、Antigravity skills／customization-discovery），特別是：Claude Code 會執行指令與替換的語法有沒有變、Antigravity 是否說明 `metadata` 與不認識的欄位、Antigravity CLI 的版本號格式（決定 001 範例 `min_cli.antigravity` 的值，research R13）。有變化回寫 research.md 與 contracts/cli-syntax.md 並通知 PM
-- [ ] T002 [P] `IT/Fixtures/convert/` 建立 002 專用樣本：`claude-shell`（`` !`ls` `` 出現在 3 行，其中 1 行在行中、1 行在程式碼區塊內；另有 ```` ```! ```` 區塊）、`claude-hooks`（描述資訊有 `hooks`）、`claude-placeholders`（`$ARGUMENTS`、`$1`、`\$1.00`、`${CLAUDE_SKILL_DIR}`、`arguments: [issue]`＋`$issue`、`allowed-tools`）、`marker-conflict`（說明與指令內容各一處 `<!-- skillhub:x -->`／`<!-- /SkillHub:y -->`）、`special-chars`（`"`、`\`、tab、中文、emoji、行尾空白、沒有結尾換行、說明開頭是 `-` 或 `:`）、`large-body`（`SKILL.md` > 24000 位元組，測試中產生不 commit）、`duplicate-names/`（2 份同名＋1 份不同名）、`mixed-batch/`（3 份，1 份缺 owner）、`deep-scripts`（`scripts\sub\x.sh` 用 `\` 宣告、重複宣告、二進位腳本、非 UTF-8 腳本）、`extra-fields`（格式以外的欄位 `tags`）。所有樣本 `targets` 用 claude、codex、antigravity
-- [ ] T003 [P] `IT/Support/ConvertRunner.cs`（沿用 `CliRunner` 執行 `skillhub convert`）、`IT/Support/DirectoryHash.cs`（列出資料夾所有檔案相對路徑＋sha256，供前後比對）
+- [x] T002 [P] `IT/Fixtures/convert/` 建立 002 專用樣本：`claude-shell`（`` !`ls` `` 出現在 3 行，其中 1 行在行中、1 行在程式碼區塊內；另有 ```` ```! ```` 區塊）、`claude-hooks`（描述資訊有 `hooks`）、`claude-placeholders`（`$ARGUMENTS`、`$1`、`\$1.00`、`${CLAUDE_SKILL_DIR}`、`arguments: [issue]`＋`$issue`、`allowed-tools`）、`marker-conflict`（說明與指令內容各一處 `<!-- skillhub:x -->`／`<!-- /SkillHub:y -->`）、`special-chars`（`"`、`\`、tab、中文、emoji、行尾空白、沒有結尾換行、說明開頭是 `-` 或 `:`）、`large-body`（`SKILL.md` > 24000 位元組，測試中產生不 commit）、`duplicate-names/`（2 份同名＋1 份不同名）、`mixed-batch/`（3 份，1 份缺 owner）、`deep-scripts`（`scripts\sub\x.sh` 用 `\` 宣告、重複宣告、二進位腳本、非 UTF-8 腳本）、`extra-fields`（格式以外的欄位 `tags`）。所有樣本 `targets` 用 claude、codex、antigravity
+- [x] T003 [P] `IT/Support/ConvertRunner.cs`（沿用 `CliRunner` 執行 `skillhub convert`）、`IT/Support/DirectoryHash.cs`（列出資料夾所有檔案相對路徑＋sha256，供前後比對）
 
 ---
 
@@ -88,20 +88,20 @@ description: "002-format-converter 任務清單"
 
 ### 測試（先寫）
 
-- [ ] T021 [P] [US1] `UT/Domain/Conversion/ClaudeRendererTests.cs`：`SKILL.md`＝來源全文正規化（格式以外欄位、註解、引號寫法保留；沒有結尾換行就不加）；腳本位元組原樣、路徑 `/`、重複只一份；受管理單位 `.claude/skills/<name>/`（US1-AS2）
-- [ ] T022 [P] [US1] `UT/Domain/Conversion/AgentSkillRendererTests.cs`：描述資訊只有 `name`、`description`、`metadata.version`、`metadata.owner` 且順序固定，格式以外欄位與 `targets`／`min_cli`／`scripts` 不出現；YamlDotNet 解析回來的值與來源相同（`special-chars`）；指令內容原樣、補結尾換行；腳本放 `.agents/skills/<name>/`；`SKILL.md` > 24000 位元組且目標含 antigravity → SH-W215，只有 codex 時沒有（US1-AS4、FR-005、FR-006）
-- [ ] T023 [P] [US1] `UT/Domain/Conversion/AgentsMdBlockRendererTests.cs`：首尾標記含名稱、追溯註記（名稱、版本、「由 SkillHub 產生，請勿手動修改」）、不含腳本；有腳本 → SH-W213；區塊 > 32768 位元組 → SH-W214（US1-AS3、FR-006）
-- [ ] T024 [P] [US1] `UT/Domain/Conversion/SkillHubMarkerScannerTests.cs`：開始、結束標記、任何名稱、大小寫、空白變化都命中；`<!-- skill hub -->`、`skillhub:` 不在註解內不命中；說明與指令內容的行號正確（同 001 行號），多處全部列出 → SH-E213
-- [ ] T025 [P] [US1] `UT/Domain/Conversion/CliSyntaxScannerTests.cs`：contracts/cli-syntax.md 每一列（C1–C8）的命中與不命中——`` !` `` 在行首、行中、程式碼區塊內都命中；```` ```! ````、`~~~ !`、縮排的 ```` ```! ```` 命中，```` ```bash ```` 不命中；`hooks`、`allowed-tools` 以描述資訊鍵的行號回報；`$ARGUMENTS`、`$ARGUMENTS[0]`、`$1`、`${CLAUDE_SKILL_DIR}` 命中，`\$1.00`、`$x`（未宣告 `arguments`）不命中，宣告 `arguments: [issue]` 後 `$issue` 命中、`$issues` 不命中；同一規則多行合併一則、同一行只列一次；codex、antigravity 對同一樣本沒有任何命中（US1-AS6）
+- [x] T021 [P] [US1] `UT/Domain/Conversion/ClaudeRendererTests.cs`：`SKILL.md`＝來源全文正規化（格式以外欄位、註解、引號寫法保留；沒有結尾換行就不加）；腳本位元組原樣、路徑 `/`、重複只一份；受管理單位 `.claude/skills/<name>/`（US1-AS2）
+- [x] T022 [P] [US1] `UT/Domain/Conversion/AgentSkillRendererTests.cs`：描述資訊只有 `name`、`description`、`metadata.version`、`metadata.owner` 且順序固定，格式以外欄位與 `targets`／`min_cli`／`scripts` 不出現；YamlDotNet 解析回來的值與來源相同（`special-chars`）；指令內容原樣、補結尾換行；腳本放 `.agents/skills/<name>/`；`SKILL.md` > 24000 位元組且目標含 antigravity → SH-W215，只有 codex 時沒有（US1-AS4、FR-005、FR-006）
+- [x] T023 [P] [US1] `UT/Domain/Conversion/AgentsMdBlockRendererTests.cs`：首尾標記含名稱、追溯註記（名稱、版本、「由 SkillHub 產生，請勿手動修改」）、不含腳本；有腳本 → SH-W213；區塊 > 32768 位元組 → SH-W214（US1-AS3、FR-006）
+- [x] T024 [P] [US1] `UT/Domain/Conversion/SkillHubMarkerScannerTests.cs`：開始、結束標記、任何名稱、大小寫、空白變化都命中；`<!-- skill hub -->`、`skillhub:` 不在註解內不命中；說明與指令內容的行號正確（同 001 行號），多處全部列出 → SH-E213
+- [x] T025 [P] [US1] `UT/Domain/Conversion/CliSyntaxScannerTests.cs`：contracts/cli-syntax.md 每一列（C1–C8）的命中與不命中——`` !` `` 在行首、行中、程式碼區塊內都命中；```` ```! ````、`~~~ !`、縮排的 ```` ```! ```` 命中，```` ```bash ```` 不命中；`hooks`、`allowed-tools` 以描述資訊鍵的行號回報；`$ARGUMENTS`、`$ARGUMENTS[0]`、`$1`、`${CLAUDE_SKILL_DIR}` 命中，`\$1.00`、`$x`（未宣告 `arguments`）不命中，宣告 `arguments: [issue]` 後 `$issue` 命中、`$issues` 不命中；同一規則多行合併一則、同一行只列一次；codex、antigravity 對同一樣本沒有任何命中（US1-AS6）
 - [ ] T026 [P] [US1] `UT/Application/Conversion/ConvertSkillsUseCaseTests.cs`（成功路徑，port 用假物件）：未指定 CLI → 宣告的全部 CLI；指定子集只輸出子集；codex＋antigravity → `.agents/skills/<name>/` 只產生一次、兩個 CLI 的檔案位元組相同、writer 收到的單位不重複（US1-AS5）；只轉 antigravity → 沒有 `AGENTS.md` 區塊；`claude-shell` 轉全部 CLI → 整份失敗、codex／antigravity 也不寫入（FR-008），只轉 codex,antigravity → 成功；`minCli` 只帶本次 CLI；001 警告（SH-W101）照樣列出；結果依路徑排序
 - [ ] T027 [P] [US1] `IT/ConvertSnapshotTests.cs`：`examples/skill-format/full-example` 與 `Fixtures/seed/*` 轉換到宣告的全部 CLI，輸出資料夾每個檔案與 `IT/Snapshots/convert/<樣本>/` 逐位元組相同、檔案清單相同（FR-012、SC-001）；快照不存在時測試失敗並把實際輸出寫到測試輸出資料夾供人工審查（不自動接受）
 - [ ] T028 [P] [US1] `IT/ConvertProcessTests.cs`：子程序執行 `skillhub convert`：結束碼 0、文字輸出列出每個 CLI 的檔案清單（US1-AS1）；`--target claude` 只有 Claude；`--target codex` 與 `--target antigravity` 兩次輸出的 `.agents/skills/<name>/` sha256 相同（SC-004）；`claude-shell` 樣本 `--target claude` 結束碼 20 且 SH-E212 含全部行號、`--target codex,antigravity` 結束碼 0
 
 ### 實作
 
-- [ ] T029 [P] [US1] `src/SkillHub.Domain/Conversion/ClaudeRenderer.cs`
-- [ ] T030 [P] [US1] `src/SkillHub.Domain/Conversion/AgentSkillRenderer.cs`、`AgentsMdBlockRenderer.cs`、`SkillHubMarkerScanner.cs`
-- [ ] T031 [P] [US1] `src/SkillHub.Domain/Conversion/CliSyntaxRules.cs`（contracts/cli-syntax.md 的資料表）、`CliSyntaxScanner.cs`
+- [x] T029 [P] [US1] `src/SkillHub.Domain/Conversion/ClaudeRenderer.cs`
+- [x] T030 [P] [US1] `src/SkillHub.Domain/Conversion/AgentSkillRenderer.cs`、`AgentsMdBlockRenderer.cs`、`SkillHubMarkerScanner.cs`
+- [x] T031 [P] [US1] `src/SkillHub.Domain/Conversion/CliSyntaxRules.cs`（contracts/cli-syntax.md 的資料表）、`CliSyntaxScanner.cs`
 - [ ] T032 [US1] `src/SkillHub.Application/Conversion/Ports/IScriptContentReader.cs`、`IConversionOutputWriter.cs`；`ConvertSkillsUseCase.cs`（成功路徑：locator → 001 `SkillValidator` → snapshot → 依目標語法檢查 → renderers〔Agent Skill 只執行一次〕→ 合併去重單位 → writer）、`ConversionReport.cs`
 - [ ] T033 [US1] `src/SkillHub.Infrastructure/Conversion/ScriptContentReader.cs`（async 讀位元組，符號連結讀目標內容）；暫時的簡單 writer（T042 換成原子寫入）
 - [ ] T034 [US1] `src/SkillHub.Cli/ConvertTextWriter.cs`；`CliApp` 接上 `convert`（文字輸出、結束碼 0／20）
