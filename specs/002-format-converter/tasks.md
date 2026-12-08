@@ -119,18 +119,18 @@ description: "002-format-converter 任務清單"
 
 ### 測試（先寫）
 
-- [ ] T036 [P] [US2] `UT/Application/Conversion/ConvertFailureTests.cs`：001 失敗 → 001 錯誤清單、不呼叫 writer（US2-AS1）；未宣告 CLI → SH-E210 列出支援的 CLI（US2-AS2）；批次一份失敗其他照常、整體失敗（US2-AS4）；同名 → 全部同名 SH-E211、不呼叫 writer、不同名照常（US2-AS5）；同名在**所有通過 001 的 Skill** 之間比較，不受目標檢查與 `--target` 影響（A `[claude]`、B `[codex]` 同名，`--target claude` → A SH-E211、B SH-E210＋SH-E211，都不呼叫 writer；contracts/cli-convert.md 步驟 5）；讀腳本失敗 → SH-E216；SH-E212 → 不呼叫 writer
-- [ ] T037 [P] [US2] `UT/Infrastructure/Conversion/AtomicOutputWriterTests.cs`（`IOutputFileSystem` 假物件，在第 N 次建立／寫入／移動時丟例外，N 涵蓋每一步）：無舊輸出 → 失敗後沒有任何檔案；有舊輸出 → 失敗後位元組完全相同；成功 → 舊單位中這次沒有的檔案消失、其他 CLI 與其他 Skill 的檔案不動；只轉 antigravity 時 `.skillhub/agents-md/<name>.md`（codex 的單位）不動；任何情況都沒有 `.skillhub-staging` 殘留；輸出資料夾不存在時由第一次 `WriteAsync` 建立；寫入時清除最後修改時間超過 1 小時的 `.skillhub-staging/<id>`，未過期的（模擬另一程序執行中）不刪（假 `TimeProvider`）；暫存只在輸出資料夾內（不碰 `Path.GetTempPath()`）（FR-008、FR-011、US2-AS3）
-- [ ] T038 [P] [US2] `UT/Infrastructure/Conversion/OutputPathGuardTests.cs`：輸出是既有檔案、等於來源、在來源之下、經 `..` 指到來源內 → SH-E214；在來源的上層、名稱相近（`skills2` 對 `skills`）→ 通過；不存在的輸出資料夾以最近存在的上層解析；Windows 不分大小寫比較（Edge Cases）
-- [ ] T039 [P] [US2] `IT/ConvertAtomicityTests.cs`：quickstart §3 每一列（含 `claude-shell`、`claude-hooks` 轉 claude），兩種初始狀態，以 `DirectoryHash` 比對前後（SC-003）；`--out` 不存在且全部 Skill 失敗 → `--out` 不會被建立（FR-001）；`--out` 經符號連結指到來源內（`SymlinkFact`）
-- [ ] T040 [P] [US2] `IT/ConvertParityTests.cs`：`Fixtures/invalid/*` 每一份，`convert --ci` 的錯誤（碼、欄位、行號）與 `validate --ci` 完全相同（FR-001）；資料夾掃描找到的 Skill 清單與 `validate` 相同（FR-009）
+- [x] T036 [P] [US2] `UT/Application/Conversion/ConvertFailureTests.cs`：001 失敗 → 001 錯誤清單、不呼叫 writer（US2-AS1）；未宣告 CLI → SH-E210 列出支援的 CLI（US2-AS2）；批次一份失敗其他照常、整體失敗（US2-AS4）；同名 → 全部同名 SH-E211、不呼叫 writer、不同名照常（US2-AS5）；同名在**所有通過 001 的 Skill** 之間比較，不受目標檢查與 `--target` 影響（A `[claude]`、B `[codex]` 同名，`--target claude` → A SH-E211、B SH-E210＋SH-E211，都不呼叫 writer；contracts/cli-convert.md 步驟 5）；讀腳本失敗 → SH-E216；SH-E212 → 不呼叫 writer
+- [x] T037 [P] [US2] `UT/Infrastructure/Conversion/AtomicOutputWriterTests.cs`（`IOutputFileSystem` 假物件，在第 N 次建立／寫入／移動時丟例外，N 涵蓋每一步）：無舊輸出 → 失敗後沒有任何檔案；有舊輸出 → 失敗後位元組完全相同；成功 → 舊單位中這次沒有的檔案消失、其他 CLI 與其他 Skill 的檔案不動；只轉 antigravity 時 `.skillhub/agents-md/<name>.md`（codex 的單位）不動；任何情況都沒有 `.skillhub-staging` 殘留；輸出資料夾不存在時由第一次 `WriteAsync` 建立；寫入時清除最後修改時間超過 1 小時的 `.skillhub-staging/<id>`，未過期的（模擬另一程序執行中）不刪（假 `TimeProvider`）；暫存只在輸出資料夾內（不碰 `Path.GetTempPath()`）（FR-008、FR-011、US2-AS3）
+- [x] T038 [P] [US2] `UT/Infrastructure/Conversion/OutputPathGuardTests.cs`：輸出是既有檔案、等於來源、在來源之下、經 `..` 指到來源內 → SH-E214；在來源的上層、名稱相近（`skills2` 對 `skills`）→ 通過；不存在的輸出資料夾以最近存在的上層解析；Windows 不分大小寫比較（Edge Cases）
+- [x] T039 [P] [US2] `IT/ConvertAtomicityTests.cs`：quickstart §3 每一列（含 `claude-shell`、`claude-hooks` 轉 claude），兩種初始狀態，以 `DirectoryHash` 比對前後（SC-003）；`--out` 不存在且全部 Skill 失敗 → `--out` 不會被建立（FR-001）；`--out` 經符號連結指到來源內（`SymlinkFact`）
+- [x] T040 [P] [US2] `IT/ConvertParityTests.cs`：`Fixtures/invalid/*` 每一份，`convert --ci` 的錯誤（碼、欄位、行號）與 `validate --ci` 完全相同（FR-001）；資料夾掃描找到的 Skill 清單與 `validate` 相同（FR-009）
 
 ### 實作
 
-- [ ] T041 [US2] `ConvertSkillsUseCase`：目標檢查、同名檢查、腳本讀取錯誤、輸出路徑檢查（呼叫 `IOutputPathGuard`）
-- [ ] T042 [P] [US2] `src/SkillHub.Infrastructure/Conversion/IOutputFileSystem.cs`、`PhysicalOutputFileSystem.cs`、`AtomicOutputWriter.cs`（research R8 步驟 1–5）；取代 T033 的簡單 writer
-- [ ] T043 [P] [US2] `src/SkillHub.Infrastructure/Conversion/OutputPathGuard.cs`（用 001 `PhysicalSkillFileSystem.TryResolveRealPath`）
-- [ ] T044 [US2] `CliApp`：不預先建立輸出資料夾（由 `AtomicOutputWriter.WriteAsync` 在第一份 Skill 寫入時建立，research R8 步驟 2）；SH-E214 時只輸出一筆結果
+- [x] T041 [US2] `ConvertSkillsUseCase`：目標檢查、同名檢查、腳本讀取錯誤、輸出路徑檢查（呼叫 `IOutputPathGuard`）
+- [x] T042 [P] [US2] `src/SkillHub.Infrastructure/Conversion/IOutputFileSystem.cs`、`PhysicalOutputFileSystem.cs`、`AtomicOutputWriter.cs`（research R8 步驟 1–5）；取代 T033 的簡單 writer
+- [x] T043 [P] [US2] `src/SkillHub.Infrastructure/Conversion/OutputPathGuard.cs`（用 001 `PhysicalSkillFileSystem.TryResolveRealPath`）
+- [x] T044 [US2] `CliApp`：不預先建立輸出資料夾（由 `AtomicOutputWriter.WriteAsync` 在第一份 Skill 寫入時建立，research R8 步驟 2）；SH-E214 時只輸出一筆結果
 
 **Checkpoint**: T036–T040 通過；quickstart §3 手動演練與表格一致
 
@@ -150,8 +150,8 @@ description: "002-format-converter 任務清單"
 
 ### 實作
 
-- [ ] T048 [US3] `src/SkillHub.Cli/ConvertJsonWriter.cs`；`CliApp` 支援 `--format json`、`--ci`
-- [ ] T049 [US3] `ConvertSkillsUseCase.ConvertInMemory`（data-model §3）
+- [x] T048 [US3] `src/SkillHub.Cli/ConvertJsonWriter.cs`；`CliApp` 支援 `--format json`、`--ci`
+- [x] T049 [US3] `ConvertSkillsUseCase.ConvertInMemory`（data-model §3）
 
 **Checkpoint**: T045–T047 通過；所有 User Story 可獨立運作
 
