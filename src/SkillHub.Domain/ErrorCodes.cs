@@ -37,6 +37,20 @@ public static class ErrorCodes
     public const string PortInUse = "SH-E206";
     public const string WebInternalError = "SH-E299";
 
+    // 002-format-converter（specs/002-format-converter/contracts/error-codes.md）；SH-W212 保留不用
+    public const string ConversionTargetUnsupported = "SH-E210";
+    public const string ConversionDuplicateName = "SH-E211";
+    public const string ConversionAutoExecSyntax = "SH-E212";
+    public const string ConversionMarkerConflict = "SH-E213";
+    public const string ConversionOutputPathRejected = "SH-E214";
+    public const string ConversionWriteFailed = "SH-E215";
+    public const string ConversionScriptUnreadable = "SH-E216";
+    public const string ConversionClaudeSubstitution = "SH-W210";
+    public const string ConversionClaudeAllowedTools = "SH-W211";
+    public const string ConversionCodexScriptsNotInAgentsMd = "SH-W213";
+    public const string ConversionAgentsMdTooLarge = "SH-W214";
+    public const string ConversionAntigravityPreloadLimit = "SH-W215";
+
     // 003-registry-ci-gate（specs/003-registry-ci-gate/contracts/error-codes.md）
     public const string SecretDetected = "SH-E301";
     public const string DangerousCommand = "SH-E302";

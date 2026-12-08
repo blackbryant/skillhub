@@ -41,17 +41,17 @@ description: "002-format-converter 任務清單"
 
 ### 測試（先寫）
 
-- [ ] T004 [P] `UT/Domain/Conversion/TextNormalizerTests.cs`：去 BOM；`\r\n`、單獨 `\r` → `\n`；其他字元（行尾空白、tab、U+2028）不變；空字串
-- [ ] T005 [P] `UT/Domain/Conversion/YamlScalarTests.cs`：`YamlScalar.DoubleQuoted`（`\`、`"`、控制字元 → `\uXXXX`，中文與 emoji 原樣）；每個輸出用 YamlDotNet 解析回來與輸入相同
-- [ ] T006 [P] `UT/Domain/ConversionErrorCodesTests.cs`：全部碼唯一；002 碼都在 `SH-E21x`／`SH-W21x`；與 contracts/error-codes.md 的碼清單一致（測試讀 contracts 檔案）；`SH-W212` 沒有被使用；不使用 006 的 `SH-E201`–`E209`、`SH-E299`
-- [ ] T007 [P] `UT/Cli/ConvertCommandLineTests.cs`：`convert <path> --out <dir>`；缺路徑、缺 `--out` → SH-E190；`--target` 可重複與逗號分隔、去重、依 claude、codex、antigravity 排序；`--target copilot`、`--target gemini` → SH-E190；`--ci` 等同 json；001 `validate` 參數解析不變（既有 `CommandLineParserTests` 不改）
+- [x] T004 [P] `UT/Domain/Conversion/TextNormalizerTests.cs`：去 BOM；`\r\n`、單獨 `\r` → `\n`；其他字元（行尾空白、tab、U+2028）不變；空字串
+- [x] T005 [P] `UT/Domain/Conversion/YamlScalarTests.cs`：`YamlScalar.DoubleQuoted`（`\`、`"`、控制字元 → `\uXXXX`，中文與 emoji 原樣）；每個輸出用 YamlDotNet 解析回來與輸入相同
+- [x] T006 [P] `UT/Domain/ConversionErrorCodesTests.cs`：全部碼唯一；002 碼都在 `SH-E21x`／`SH-W21x`；與 contracts/error-codes.md 的碼清單一致（測試讀 contracts 檔案）；`SH-W212` 沒有被使用；不使用 006 的 `SH-E201`–`E209`、`SH-E299`
+- [x] T007 [P] `UT/Cli/ConvertCommandLineTests.cs`：`convert <path> --out <dir>`；缺路徑、缺 `--out` → SH-E190；`--target` 可重複與逗號分隔、去重、依 claude、codex、antigravity 排序；`--target copilot`、`--target gemini` → SH-E190；`--ci` 等同 json；001 `validate` 參數解析不變（既有 `CommandLineParserTests` 不改）
 
 ### 實作
 
-- [ ] T008 `src/SkillHub.Domain/ErrorCodes.cs` 新增 SH-E210–E216、SH-W210、SH-W211、SH-W213–W215
-- [ ] T009 [P] `src/SkillHub.Domain/Conversion/TextNormalizer.cs`、`YamlScalar.cs`
-- [ ] T010 [P] `src/SkillHub.Domain/Conversion/`：`SkillSnapshot`、`ScriptFile`、`OutputFile`、`ManagedUnit`、`RenderResult`、`ITargetRenderer`
-- [ ] T011 `src/SkillHub.Cli/CommandLineParser.cs` 新增 `convert`（`CliCommand.Convert`、`Out`、`Targets`）；`ExitCodes.ConversionFailed = 20`；用法說明加入 convert
+- [x] T008 `src/SkillHub.Domain/ErrorCodes.cs` 新增 SH-E210–E216、SH-W210、SH-W211、SH-W213–W215
+- [x] T009 [P] `src/SkillHub.Domain/Conversion/TextNormalizer.cs`、`YamlScalar.cs`
+- [x] T010 [P] `src/SkillHub.Domain/Conversion/`：`SkillSnapshot`、`ScriptFile`、`OutputFile`、`ManagedUnit`、`RenderResult`、`ITargetRenderer`
+- [x] T011 `src/SkillHub.Cli/CommandLineParser.cs` 新增 `convert`（`CliCommand.Convert`、`Out`、`Targets`）；`ExitCodes.ConversionFailed = 20`；用法說明加入 convert
 
 **Checkpoint**: `dotnet build SkillHub.sln` 0 警告；T004–T007 通過；001／003／006 既有測試全部通過
 
