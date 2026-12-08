@@ -144,9 +144,9 @@ description: "002-format-converter 任務清單"
 
 ### 測試（先寫）
 
-- [ ] T045 [P] [US3] `IT/ConvertDeterminismTests.cs`：每個成功樣本產生 LF、CRLF、BOM＋CRLF 三種變體（測試中即時產生，不 commit CRLF 檔），各轉兩次，所有輸出 sha256 相同且等於快照（US3-AS1、AS2、SC-002；Linux 由 003 CI 執行同一測試）
-- [ ] T046 [P] [US3] `UT/Cli/ConvertJsonWriterTests.cs`：屬性名稱與必要欄位符合 `contracts/conversion-result.schema.json`（測試讀 schema 比對）；`cli` 只有 claude、codex、antigravity；UTF-8 無 BOM、結尾換行；`--ci` 與 `--format json` 只差 `mode`；路徑 `/`、排序固定；失敗時：未通過目標檢查（001 失敗、SH-E214、SH-E210）→ `targets` 為 `[]`；通過目標檢查後失敗（SH-E211–E213、SH-E215、SH-E216）→ `targets` 列出本次 CLI（含 `minCli`）且各自 `files` 為 `[]`；001 驗證失敗讀不到時 `name`／`version` 為 null（US3-AS3）
-- [ ] T047 [P] [US3] `UT/Application/Conversion/ConvertInMemoryTests.cs`：回傳與寫入磁碟版本相同的檔案清單與位元組；codex 與 antigravity 的 `.agents/skills/<name>/…` 位元組相同；不呼叫 writer；警告訊息以 `<cli>：` 開頭（給 003 的 SH-W304）
+- [x] T045 [P] [US3] `IT/ConvertDeterminismTests.cs`：每個成功樣本產生 LF、CRLF、BOM＋CRLF 三種變體（測試中即時產生，不 commit CRLF 檔），各轉兩次，所有輸出 sha256 相同且等於快照（US3-AS1、AS2、SC-002；Linux 由 003 CI 執行同一測試）
+- [x] T046 [P] [US3] `UT/Cli/ConvertJsonWriterTests.cs`：屬性名稱與必要欄位符合 `contracts/conversion-result.schema.json`（測試讀 schema 比對）；`cli` 只有 claude、codex、antigravity；UTF-8 無 BOM、結尾換行；`--ci` 與 `--format json` 只差 `mode`；路徑 `/`、排序固定；失敗時：未通過目標檢查（001 失敗、SH-E214、SH-E210）→ `targets` 為 `[]`；通過目標檢查後失敗（SH-E211–E213、SH-E215、SH-E216）→ `targets` 列出本次 CLI（含 `minCli`）且各自 `files` 為 `[]`；001 驗證失敗讀不到時 `name`／`version` 為 null（US3-AS3）
+- [x] T047 [P] [US3] `UT/Application/Conversion/ConvertInMemoryTests.cs`：回傳與寫入磁碟版本相同的檔案清單與位元組；codex 與 antigravity 的 `.agents/skills/<name>/…` 位元組相同；不呼叫 writer；警告訊息以 `<cli>：` 開頭（給 003 的 SH-W304）
 
 ### 實作
 
