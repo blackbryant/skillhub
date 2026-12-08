@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skillhub.example/schemas/conversion-result-1.0.json",
+  "title": "SkillHub Conversion Result",
+  "description": "002-format-converter FR-010。`skillhub convert --format json` 與 `--ci` 的輸出。issue 結構沿用 001 validation-result.schema.json。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "tool", "mode", "passed", "outputDirectory", "summary", "results"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": { "name": { "const": "skillhub" }, "version": { "type": "string" } }
+    },
+    "mode": { "enum": ["normal", "ci"] },
+    "passed": { "type": "boolean", "description": "所有 Skill 都成功" },
+    "outputDirectory": { "type": "string" },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "passed", "failed", "errors", "warnings"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "passed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "errors": { "type": "integer", "minimum": 0 },
+        "warnings": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "results": {
+      "description": "依 path 序數排序",
+      "type": "array",
+      "items": { "$ref": "#/$defs/result" }
+    }
+  },
+  "$defs": {
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "passed", "name", "version", "targets", "errors", "warnings"],
+      "properties": {
+        "path": { "type": "string", "description": "來源 SKILL.md；SH-E214 時為輸出路徑" },
+        "passed": { "type": "boolean" },
+        "name": { "type": ["string", "null"], "description": "001 驗證失敗而讀不到時為 null" },
+        "version": { "type": ["string", "null"] },
+        "targets": {
+          "description": "本次轉換的 CLI，依 claude、codex、antigravity 順序；失敗時 files 為空陣列",
+          "type": "array",
+          "items": { "$ref": "#/$defs/target" }
+        },
+        "errors": { "type": "array", "items": { "$ref": "#/$defs/issue" } },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/issue" } }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cli", "minCli", "files"],
+      "properties": {
+        "cli": { "enum": ["claude", "codex", "antigravity"] },
+        "minCli": { "type": ["string", "null"], "description": "min_cli 中這個 CLI 的值；未宣告為 null" },
+        "files": {
+          "type": "array",
+          "description": "相對輸出資料夾、/ 分隔、序數排序。只有成功寫入時才有內容",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity", "field", "line", "message", "suggestion"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^SH-[EW]\\d{3}$" },
+        "severity": { "enum": ["error", "warning"] },
+        "field": { "type": "string" },
+        "line": { "type": "integer", "minimum": 0 },
+        "message": { "type": "string" },
+        "suggestion": { "type": "string" }
+      }
+    }
+  }
+}

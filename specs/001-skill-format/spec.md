@@ -16,6 +16,10 @@
 - Q: 作者什麼時候可以在本機驗證格式？ → A: F01 就提供，不等 F04。
 - QA checklist 回饋（CHK003、CHK018、CHK019，以及 Medium 7 項、Low 3 項）已在 2026-12-03 修訂：補上最低版本規則；SC-001 改用測試樣本；SC-003 改為比對一般模式和 CI 呼叫模式；補上名稱、版本、說明、路徑、檔案層級錯誤的邊界規則；SC-004 和 SC-006 標示為試用期指標；錯誤碼交由 contracts/ 定義。
 
+### 規格變更 2026-12-08（規格凍結後變更，使用者決定）
+
+- 支援 CLI 的可用值由 `claude、codex、gemini` 改為 `claude、codex、antigravity`：Gemini CLI 已於 2026-06-18 由 Antigravity CLI 取代。Registry 尚無已發佈 Skill，直接替換，不保留 `gemini` 舊名。`contracts/`、範例、測試樣本與 006 網頁的 CLI 清單由 Developer 在 002 實作時一併更新（詳見 `specs/002-format-converter/spec.md` Clarifications 2026-12-08）。
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - 作者寫出一份符合格式的 Skill (Priority: P1)
@@ -29,7 +33,7 @@ Skill 作者依照統一格式，寫一份 Skill 來源檔。檔案裡要有描�
 **Acceptance Scenarios**:
 
 1. **Given** 作者寫的 Skill 有齊全的必填資訊和非空白的指令內容，**When** 執行格式驗證，**Then** 驗證通過，並列出讀到的名稱、版本、負責人、支援的 CLI。
-2. **Given** 一份 Skill 只宣告支援 Claude 和 Gemini，**When** 執行格式驗證，**Then** 驗證通過，且支援清單只有這兩個 CLI。
+2. **Given** 一份 Skill 只宣告支援 Claude 和 Antigravity，**When** 執行格式驗證，**Then** 驗證通過，且支援清單只有這兩個 CLI。
 3. **Given** 一份 Skill 列出附帶的腳本，而且腳本都在這個 Skill 自己的資料夾內，**When** 執行格式驗證，**Then** 驗證通過，並列出腳本清單。
 
 ---
@@ -48,7 +52,7 @@ Skill 作者依照統一格式，寫一份 Skill 來源檔。檔案裡要有描�
 2. **Given** Skill 缺少「負責人」，**When** 執行格式驗證，**Then** 驗證失敗，訊息寫出缺少的欄位是「負責人」，以及描述資訊區塊所在的行號。
 3. **Given** Skill 的版本寫成 `1.2`，**When** 執行格式驗證，**Then** 驗證失敗，指出版本欄位和行號，並說明正確格式是「主版號.次版號.修訂號」。
 4. **Given** Skill 同時有 3 個錯誤，**When** 執行格式驗證，**Then** 一次列出 3 個錯誤，不會只回報第一個。
-5. **Given** Skill 宣告支援 `copilot`，**When** 執行格式驗證，**Then** 驗證失敗，指出這個 CLI 不在支援清單內，並列出可以用的值：claude、codex、gemini。
+5. **Given** Skill 宣告支援 `copilot`，**When** 執行格式驗證，**Then** 驗證失敗，指出這個 CLI 不在支援清單內，並列出可以用的值：claude、codex、antigravity。
 6. **Given** Skill 列出的腳本路徑指向自己資料夾以外的地方，或者檔案不存在，**When** 執行格式驗證，**Then** 驗證失敗，並指出是哪一個腳本。
 
 ---
@@ -99,7 +103,7 @@ Skill 作者依照統一格式，寫一份 Skill 來源檔。檔案裡要有描�
   - 版本：遵循語意化版本 2.0.0，可以有預發布標記和建置資訊，但不能有 `v` 前綴，也不能有前導零。
   - 說明：1 到 200 個字元，以 Unicode 字元數計算；不能只有空白，也不能有換行。
   - 負責人。
-  - 支援的 AI CLI：至少一個，可用的值是 claude、codex、gemini。
+  - 支援的 AI CLI：至少一個，可用的值是 claude、codex、antigravity。（2026-12-08 變更，見 Clarifications）
 - **FR-003**: 描述資訊 MAY 包含以下選填項目：
   - 各 AI CLI 的最低版本需求：以 CLI 為鍵，只能使用「支援的 AI CLI」中已宣告的值。版本格式是「主版號.次版號」，或「主版號.次版號.修訂號」，例如 `2.0`、`0.40.1`。
   - 附帶的腳本清單。
