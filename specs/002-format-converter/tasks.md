@@ -159,13 +159,13 @@ description: "002-format-converter 任務清單"
 
 ## Phase 6: Polish & Cross-Cutting Concerns（1.0 人天）
 
-- [ ] T050 [P] `UT/Architecture/ConversionArchitectureTests.cs`：`SkillHub.Domain.Conversion` 不參考 System.IO 檔案 API；既有 `NoScriptExecutionTests`、`LayerDependencyTests` 涵蓋新程式碼並通過；Conversion 相關原始碼沒有 `HttpClient`、`Process`、`Path.GetTempPath`（FR-011）
-- [ ] T051 [P] `IT/ConvertPerformanceTests.cs`：單一 Skill 轉三種 CLI（子程序）≤ 2 秒（SC-005）
-- [ ] T052 [P] `IT/ConvertLoggingTests.cs`：`--verbose` 的 stderr 不含指令內容與腳本內容；stdout 只有結果
-- [ ] T053 [P] `README.md` 新增 `skillhub convert` 用法（連到 quickstart）
-- [ ] T054 依 quickstart §1–§6 從頭演練一次，結果寫進開發回報；§7 實機標示「未測」或記錄實測結果（Claude Code、Codex CLI、Antigravity CLI；含 Antigravity 是否接受 `metadata`）
-- [ ] T055 FR-014：`specs/002-format-converter/guide/cli-outputs.md`（各 CLI 會得到什麼、**Codex 與 Antigravity 共用同一份輸出**、Codex `AGENTS.md` 備援、Claude 會執行指令與替換的語法及轉換時的處理、輸出配置）＋`guide/full-example-output/`（001 完整範例三種輸出）；連結 001 `contracts/skill-format.md`（單向，不改 001 的格式說明本文）；`IT/GuideExampleTests.cs` 檢查 `full-example-output/` 與快照相同，避免文件過期
-- [ ] T056 回寫 `research.md`：實際查證日期與結果、與 plan 不同的取捨
+- [x] T050 [P] `UT/Architecture/ConversionArchitectureTests.cs`：`SkillHub.Domain.Conversion` 不參考 System.IO 檔案 API；既有 `NoScriptExecutionTests`、`LayerDependencyTests` 涵蓋新程式碼並通過；Conversion 相關原始碼沒有 `HttpClient`、`Process`、`Path.GetTempPath`（FR-011）
+- [x] T051 [P] `IT/ConvertPerformanceTests.cs`：單一 Skill 轉三種 CLI（子程序）≤ 2 秒（SC-005）
+- [x] T052 [P] `IT/ConvertLoggingTests.cs`：`--verbose` 的 stderr 不含指令內容與腳本內容；stdout 只有結果
+- [x] T053 [P] `README.md` 新增 `skillhub convert` 用法（連到 quickstart）
+- [x] T054 依 quickstart §1–§6 從頭演練一次，結果寫進開發回報；§7 實機標示「未測」或記錄實測結果（Claude Code、Codex CLI、Antigravity CLI；含 Antigravity 是否接受 `metadata`）
+- [x] T055 FR-014：`specs/002-format-converter/guide/cli-outputs.md`（各 CLI 會得到什麼、**Codex 與 Antigravity 共用同一份輸出**、Codex `AGENTS.md` 備援、Claude 會執行指令與替換的語法及轉換時的處理、輸出配置）＋`guide/full-example-output/`（001 完整範例三種輸出）；連結 001 `contracts/skill-format.md`（單向，不改 001 的格式說明本文）；`IT/GuideExampleTests.cs` 檢查 `full-example-output/` 與快照相同，避免文件過期
+- [x] T056 回寫 `research.md`：實際查證日期與結果、與 plan 不同的取捨
 
 ---
 

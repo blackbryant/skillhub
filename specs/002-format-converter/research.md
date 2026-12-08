@@ -216,3 +216,20 @@
   - 不改：`GEMINI.md`、`.specify/integrations/gemini.*`——這是開發團隊用的 AI agent 設定，與產品支援的 CLI 無關。
 - **min_cli 的版本值**：範例中 `gemini: "0.10"` 改為 `antigravity: "1.0"`。官方頁面沒有寫出 Antigravity CLI 的版本號格式；001 的格式規則（主.次 或 主.次.修訂）不變，T001 實作開始時查證實際版本號後再調整範例值。**T001 結果（2026-12-08）**：Antigravity 更新紀錄（<https://antigravity.google/docs/changelog/>）的 CLI 版本號為 `vX.Y.Z`（最新 `v1.5.16`），入門頁要求 `agy` `v1.2+`；001 範例與種子樣本改為 `antigravity: "1.2"`（符合 001「主.次」格式）。
 - **順序**：這些更新放在 002 Phase 2（Foundational），在 renderer 之前完成，否則 `antigravity` 無法通過 001 驗證、無法轉換。001／006 既有測試在同一個 commit 中一起更新，任何時候 `dotnet test`、`npm test` 都保持全綠。
+
+## R14. 實作回寫（T056，2026-12-08）
+
+**查證日期與結果**
+
+- T001（2026-12-08）：Claude Code Skill 文件、Codex Skill 文件、Antigravity CLI 更新紀錄與入門頁重查，結果已寫回 R4、R5a、R13。
+- 實機（quickstart §7、SC-006）：本次實作沒有在已安裝的 CLI 上實測，**未測**。包括 Antigravity 是否接受描述資訊 `metadata`（plan 待決事項 2），也還沒有實測結果。
+- 效能：在 Windows 11 開發機上，`convert examples/skill-format/full-example`（三種 CLI，子程序，含啟動）三次分別為 224、219、232 ms（SC-005 上限 2 秒）。
+
+**與 plan／tasks 不同的取捨**
+
+1. **T033 的簡單 writer 沒有另外實作。** US1 直接使用 `AtomicOutputWriter`（T042），US2 再補上它的失敗注入測試（T037）。原因：兩份 writer 的介面相同，先寫簡單版再替換只會多一次重工。US1 的檢查點（快照、子程序測試）不受影響。
+2. **「寫入途中失敗」（quickstart §3 最後一列）只由單元測試涵蓋。** `AtomicOutputWriterTests` 用記憶體檔案系統，對成功路徑上的**每一步**（建立、寫入、移動、刪除）各注入一次失敗，驗證兩件事：沒有舊輸出時連 `--out` 都不留；有舊輸出時逐位元組不變。整合測試無法在真實磁碟上穩定地在指定步驟注入失敗，所以 `ConvertAtomicityTests` 不含這一列。
+3. **`large-body` 樣本在測試中產生。** 依 T002 的說明不 commit，由 `ConvertProcessTests.Large_body_warns_for_antigravity_only` 產生。
+4. **快照產生方式。** 由建置好的 CLI 產生，再逐項人工審查後才 commit：Claude `SKILL.md` 與來源逐位元組相同（`cmp`）；腳本與來源相同；Agent Skill 與 `AGENTS.md` 區塊對照 output-formats §3a、§3b；全部是 LF、沒有 BOM。測試只比對，不會自動接受新快照（不一致時寫到 `bin/.../SnapshotReview/` 供審查）。
+5. **SH-E214 的結果。** 只輸出一筆結果，`path` 是輸出資料夾，`name`／`version` 為 null，`targets` 為 `[]`（F5）。
+6. **FR-014「互相連結」。** `guide/cli-outputs.md` 連到 001 `contracts/skill-format.md`；001 的格式說明本文已凍結，依 T055 不加反向連結。repo `README.md` 同時列出兩份文件作為入口。是否要在 001 加反向連結，由 PM 決定。
