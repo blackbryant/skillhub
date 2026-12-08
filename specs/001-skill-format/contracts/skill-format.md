@@ -14,7 +14,7 @@
     └── check.ps1
 ```
 
-一份 `SKILL.md` 就能發佈給 Claude Code、Codex CLI、Gemini CLI，轉換由 F02 處理，作者不需要寫三份。
+一份 `SKILL.md` 就能發佈給 Claude Code、Codex CLI、Antigravity CLI，轉換由 F02 處理，作者不需要寫三份。
 
 ## 2. 檔案結構
 
@@ -36,8 +36,8 @@
 | `version` | 是 | 語意化版本 2.0.0（主.次.修），可加預發布或建置資訊；不能加 `v`，不能有前導零 | `1.2.0`、`1.3.0-beta.1` |
 | `description` | 是 | 一行文字，1–200 字（中文、英文、emoji 都算 1 字） | `提交 PR 前執行編譯、xUnit 與 OWASP 檢查清單` |
 | `owner` | 是 | GitHub 團隊 `@<組織>/<團隊>`，不接受個人帳號 | `@example-org/dev-team-a` |
-| `targets` | 是 | 清單，至少一個；可用 `claude`、`codex`、`gemini`（小寫） | `[claude, gemini]` |
-| `min_cli` | 否 | 對應表；鍵必須出現在 `targets`；值是「主.次」或「主.次.修」 | `{ claude: "2.0", gemini: "0.10" }` |
+| `targets` | 是 | 清單，至少一個；可用 `claude`、`codex`、`antigravity`（小寫） | `[claude, antigravity]` |
+| `min_cli` | 否 | 對應表；鍵必須出現在 `targets`；值是「主.次」或「主.次.修」 | `{ claude: "2.0", antigravity: "1.2" }` |
 | `scripts` | 否 | 清單；Skill 資料夾內的相對路徑，必須是已存在的檔案；`/` 和 `\` 都可以 | `[scripts/check.ps1]` |
 
 其他鍵會得到警告（`SH-W101`），但不會讓驗證失敗。
@@ -52,8 +52,8 @@ name: pr-check
 version: 1.2.0
 description: 提交 PR 前執行編譯、xUnit 與 OWASP 檢查清單
 owner: "@example-org/dev-team-a"
-targets: [claude, codex, gemini]
-min_cli: { claude: "2.0", codex: "0.40", gemini: "0.10" }
+targets: [claude, codex, antigravity]
+min_cli: { claude: "2.0", codex: "0.40", antigravity: "1.2" }
 scripts: [scripts/check.ps1]
 ---
 # PR 自檢

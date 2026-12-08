@@ -17,7 +17,7 @@ public class ExampleTests
         Assert.Empty(result.GetProperty("warnings").EnumerateArray());
         var skill = result.GetProperty("skill");
         Assert.Equal("pr-check", skill.GetProperty("name").GetString());
-        Assert.Equal(new[] { "claude", "codex", "gemini" }, skill.GetProperty("minCli").EnumerateObject().Select(p => p.Name));
+        Assert.Equal(new[] { "claude", "codex", "antigravity" }, skill.GetProperty("minCli").EnumerateObject().Select(p => p.Name));
         Assert.Equal(new[] { "scripts/check.ps1" }, skill.GetProperty("scripts").EnumerateArray().Select(s => s.GetString()));
     }
 }

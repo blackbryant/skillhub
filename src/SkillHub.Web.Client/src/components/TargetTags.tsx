@@ -1,6 +1,6 @@
 import type { CliTarget } from "../api/types";
 
-export const targetLabels: Record<CliTarget, string> = { claude: "Claude", codex: "Codex", gemini: "Gemini" };
+export const targetLabels: Record<CliTarget, string> = { claude: "Claude", codex: "Codex", antigravity: "Antigravity" };
 
 export function TargetTags({ targets }: { targets: CliTarget[] }) {
   if (targets.length === 0) return <>—</>;

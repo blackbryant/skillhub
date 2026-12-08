@@ -4,7 +4,7 @@
 **Spec**: [spec.md](./spec.md) @ `b88cd18`（Spec Freeze 2026-12-08；內容同 `bdf2289`）（Status: Frozen；2026-12-08 Gemini CLI 改為 Antigravity CLI。原版 @ `92f4d42`，QA DoR READY 25/25 @ `c6f7f37`）
 
 每一項的格式：**Decision**（決定）／**Rationale**（理由）／**Alternatives**（考慮過但不採用）。
-外部事實的查證日期：R1–R3 為 **2026-12-07**，R4、R5 與 R1 的語法部分為 **2026-12-08**；來源為各 CLI 官方文件（網址列在各項）。實作時（tasks T001）再確認一次並回寫本檔。
+外部事實的查證日期：R1–R3 為 **2026-12-07**，R4、R5 與 R1 的語法部分為 **2026-12-08**；來源為各 CLI 官方文件（網址列在各項）。實作時（tasks T001）再確認一次並回寫本檔。**T001 已於 2026-12-08 實作開始時重查**（同上各頁）：R1–R5 的規則沒有變化；補充事實見 R5a「T001 重查補充」與 R13「min_cli 的版本值」。
 
 ---
 
@@ -109,6 +109,7 @@
 - **frontmatter 會執行指令的欄位**：`hooks`（以事件為鍵的 hook 定義，例如 `PreToolUse`，Skill 啟用期間自動執行指令）。Claude 輸出保留來源全部 frontmatter（FR-003），所以 001 允許的「格式以外的欄位」若有 `hooks`，會原樣進入 Claude 輸出。
 - **替換參數或變數**：`$ARGUMENTS`、`$ARGUMENTS[N]`、`$N`（`$0`、`$1`…）、frontmatter `arguments` 宣告的具名參數 `$<name>`；`${CLAUDE_SESSION_ID}`、`${CLAUDE_EFFORT}`、`${CLAUDE_SKILL_DIR}`、`${CLAUDE_PROJECT_DIR}`（`${CLAUDE_PLUGIN_ROOT}`、`${CLAUDE_PLUGIN_DATA}` 只在 plugin Skill 中替換）。沒有任何佔位符時，使用者輸入的參數以 `ARGUMENTS: <value>` 附加到結尾（預設行為，不警告）。跳脫：`\$1.00`。
 - **權限相關欄位**：`allowed-tools`「tools Claude can use without asking once the skill is invoked」——本身不執行指令，但讓 Skill 啟用後的工具呼叫（含 Bash）不再詢問。
+- **T001 重查補充（2026-12-08）**：描述資訊 `shell`（`bash`／`powershell`）只指定 C1／C2 用哪個 shell 執行，本身不執行指令——不另設規則，含 `` !` `` 時已被 C1 拒絕；`${CLAUDE_*}` 不受 `\` 跳脫影響（C7 不看前一個字元，與此一致）；未宣告的具名參數會被替換成空字串（C6 只比對已宣告的名稱，維持不變）。
 - **讀入檔案**：Skill 文件**沒有**描述 `SKILL.md` 中的 `@path` 會自動展開（只提到 MCP／同步 Skill 的 `@` 不會附加檔案）。以「不處理」看待，不檢查。
 - **Decision**（鎖進 contracts/cli-syntax.md §1）：
   - **拒絕 SH-E212**（只在目標含 claude 時）：
@@ -213,5 +214,5 @@
   - UI/UX：`specs/006-web-ui/ui-spec.md`（目錄篩選按鈕、範例畫面）。
   - PM：`docs/`（RFC-001、roadmap、product、`docs/design/006-redesign/*.html`）、006 `spec.md`。
   - 不改：`GEMINI.md`、`.specify/integrations/gemini.*`——這是開發團隊用的 AI agent 設定，與產品支援的 CLI 無關。
-- **min_cli 的版本值**：範例中 `gemini: "0.10"` 改為 `antigravity: "1.0"`。官方頁面沒有寫出 Antigravity CLI 的版本號格式；001 的格式規則（主.次 或 主.次.修訂）不變，T001 實作開始時查證實際版本號後再調整範例值。
+- **min_cli 的版本值**：範例中 `gemini: "0.10"` 改為 `antigravity: "1.0"`。官方頁面沒有寫出 Antigravity CLI 的版本號格式；001 的格式規則（主.次 或 主.次.修訂）不變，T001 實作開始時查證實際版本號後再調整範例值。**T001 結果（2026-12-08）**：Antigravity 更新紀錄（<https://antigravity.google/docs/changelog/>）的 CLI 版本號為 `vX.Y.Z`（最新 `v1.5.16`），入門頁要求 `agy` `v1.2+`；001 範例與種子樣本改為 `antigravity: "1.2"`（符合 001「主.次」格式）。
 - **順序**：這些更新放在 002 Phase 2（Foundational），在 renderer 之前完成，否則 `antigravity` 無法通過 001 驗證、無法轉換。001／006 既有測試在同一個 commit 中一起更新，任何時候 `dotnet test`、`npm test` 都保持全綠。

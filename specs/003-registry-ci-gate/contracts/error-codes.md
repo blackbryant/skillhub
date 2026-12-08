@@ -57,7 +57,7 @@
 | SH-E323 | tag 指向的 commit 不在 main 上 | tag 指向的 commit a1b2c3d 不在 main 上，只能發佈已審查的內容 | FR-011、US2-AS6 |
 | SH-E324 | 這個 tag 已經有**公開**的 Release（已發佈） | pr-check@1.3.0 已發佈，不可覆蓋；請提高版本 | FR-014、US2-AS3 |
 | SH-E325 | 發佈前重新檢查失敗（細節列出各 `SH-E1xx`／`SH-E30x`） | 發佈前檢查失敗：2 個錯誤 | FR-012 |
-| SH-E326 | 轉換失敗、打包失敗、上傳失敗、下載回來的 sha256 不一致 | 套件 pr-check-1.3.0-gemini.zip 上傳後 sha256 不一致 | FR-013、FR-015 |
+| SH-E326 | 轉換失敗、打包失敗、上傳失敗、下載回來的 sha256 不一致 | 套件 pr-check-1.3.0-antigravity.zip 上傳後 sha256 不一致 | FR-013、FR-015 |
 | SH-E327 | index.json 寫入衝突重試 3 次仍失敗，或等待寫入鎖逾時 | index.json 寫入衝突／排隊逾時，這次動作沒有生效，請重新執行 | FR-020 |
 | SH-E328 | 產生的 index.json 沒有通過結構與不變條件檢查（程式錯誤的保護網） | 產生的 index.json 不合法：versions 未依語意化版本排序 | FR-016、FR-017 |
 | SH-E329 | 已公開後 index 寫入失敗，補償（改回 draft）也失敗 | 補償失敗：pr-check@1.3.0 已公開但未寫入 index.json，請管理者手動改回 draft 後重新發佈 | FR-015 |
@@ -66,7 +66,7 @@
 
 | 碼 | 觸發條件 | FR |
 | --- | --- | --- |
-| SH-W304 | 002 轉換器回報警告（例如 Gemini 腳本限制）；照常發佈，原樣寫入 `release-record.json` 的 `warnings` | Edge Cases、FR-021 |
+| SH-W304 | 002 轉換器回報警告（例如 codex 的 AGENTS.md 備援方式不提供腳本、antigravity 超過預先載入上限）；照常發佈，原樣寫入 `release-record.json` 的 `warnings` | Edge Cases、FR-021 |
 
 ## 非檢查錯誤（stderr）
 

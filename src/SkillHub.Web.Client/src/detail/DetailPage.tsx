@@ -17,7 +17,7 @@ const sourceMessages: Record<Exclude<SourceStatus, "ok">, string> = {
   unreadable: "無法讀取檔案",
 };
 
-const targetOrder: CliTarget[] = ["claude", "codex", "gemini"];
+const targetOrder: CliTarget[] = ["claude", "codex", "antigravity"];
 
 export function formatMinCli(minCli: Partial<Record<CliTarget, string>> | undefined): string {
   const parts = targetOrder.filter((t) => minCli?.[t]).map((t) => `${targetLabels[t]} ${minCli![t]}`);

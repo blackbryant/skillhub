@@ -46,7 +46,7 @@ describe("CatalogPage", () => {
     expect(within(pr).getByText("@example-org/dev-team-a")).toBeInTheDocument();
     expect(within(pr).getByText("Claude")).toBeInTheDocument();
     expect(within(pr).getByText("Codex")).toBeInTheDocument();
-    expect(within(pr).getByText("Gemini")).toBeInTheDocument();
+    expect(within(pr).getByText("Antigravity")).toBeInTheDocument();
     expect(within(pr).getByText("通過")).toBeInTheDocument();
     expect(screen.getByText("共 3 個 Skill")).toBeInTheDocument();
   });
@@ -107,12 +107,12 @@ describe("CatalogPage", () => {
 
     const cli = within(await screen.findByRole("group", { name: "支援的 CLI" }));
     const status = within(screen.getByRole("group", { name: "驗證狀態" }));
-    expect(cli.getAllByRole("button").map((b) => b.textContent)).toEqual(["全部", "Claude", "Codex", "Gemini"]);
+    expect(cli.getAllByRole("button").map((b) => b.textContent)).toEqual(["全部", "Claude", "Codex", "Antigravity"]);
     expect(status.getAllByRole("button").map((b) => b.textContent)).toEqual(["全部", "通過", "失敗"]);
     expect(cli.getByRole("button", { name: "全部" })).toHaveAttribute("aria-pressed", "true");
 
-    await user.click(cli.getByRole("button", { name: "Gemini" }));
-    expect(cli.getByRole("button", { name: "Gemini" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(cli.getByRole("button", { name: "Antigravity" }));
+    expect(cli.getByRole("button", { name: "Antigravity" })).toHaveAttribute("aria-pressed", "true");
     expect(cli.getByRole("button", { name: "全部" })).toHaveAttribute("aria-pressed", "false");
     expect(cli.getAllByRole("button").filter((b) => b.getAttribute("aria-pressed") === "true")).toHaveLength(1);
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
