@@ -91,7 +91,7 @@ public sealed class PublishUseCase(
         {
             return Fail(request.Tag, commit, ErrorCodes.TagVersionMismatch,
                 $"tag 版本 {tag.Version} 與 {skillDirectory}/SKILL.md 的版本 {version ?? "（讀不到）"} 不一致",
-                "刪除這個 tag，修正版本後重新打 tag");
+                "已推送的 Skill tag 不能刪除或移動；修正 SKILL.md 的版本後，以新的版本號打 tag");
         }
 
         // 步驟 3：tag 指向的 commit 必須在 main 上

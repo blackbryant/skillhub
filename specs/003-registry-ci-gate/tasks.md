@@ -211,12 +211,12 @@ description: "003-registry-ci-gate 任務清單"
 
 ## Phase 7: Polish & Cross-Cutting Concerns（1.0 人天）
 
-- [ ] T094 [P] 起草 `docs/registry/publishing-guide.md`（FR-024：如何送 PR、每項檢查的意義與修正方式——逐一對應 SH-E301–E314、如何申請危險指令例外與格式範例、如何打 tag 發佈、如何申請下架）——**`docs/` 屬 PM，由 PM 審核合併**；Phase A 先寫 PR 與例外章節，Phase B 補發佈與下架章節
-- [ ] T095 [P] `README.md` 新增「Registry 與 CI」一節（四個 workflow、`skillhub-registry` 本機演練指令，連到 quickstart）
-- [ ] T096 [P] `RIT/GatePerformanceTests.cs`：10 個 Skill（假 registry、不連網）`gate` ≤ 5 秒（plan Performance Goals）
-- [ ] T097 [P] `RIT/LoggingSafetyTests.cs`：`--verbose` 下 gate、publish、index 的 stderr 不含 Skill 指令內容、命中行原文、`GITHUB_TOKEN` 值、`Authorization` 標頭
-- [ ] T098 依 quickstart §1–§8 從頭演練一次（Phase A 完成時跑 §1–§4、§8；Phase B 完成時再跑全部），回寫結果到開發回報；GitHub 實機 §9 在真實 repo 啟用前標示「未測」
-- [ ] T099 回寫 `specs/003-registry-ci-gate/research.md`：實際使用的 gitleaks、actions 版本與 SHA；`queue: max` 確認結果；與 plan 不同的取捨
+- [X] T094 [P] 起草 `docs/registry/publishing-guide.md`（FR-024：如何送 PR、每項檢查的意義與修正方式——逐一對應 SH-E301–E314、如何申請危險指令例外與格式範例、如何打 tag 發佈、如何申請下架）——**`docs/` 屬 PM，由 PM 審核合併**；Phase A 先寫 PR 與例外章節，Phase B 補發佈與下架章節
+- [X] T095 [P] `README.md` 新增「Registry 與 CI」一節（四個 workflow、`skillhub-registry` 本機演練指令，連到 quickstart）
+- [X] T096 [P] `RIT/GatePerformanceTests.cs`：10 個 Skill（假 registry、不連網）`gate` ≤ 5 秒（plan Performance Goals）
+- [X] T097 [P] `RIT/LoggingSafetyTests.cs`：`--verbose` 下 gate、publish、index 的 stderr 不含 Skill 指令內容、命中行原文、`GITHUB_TOKEN` 值、`Authorization` 標頭
+- [X] T098 依 quickstart §1–§8 從頭演練一次（Phase A 完成時跑 §1–§4、§8；Phase B 完成時再跑全部），回寫結果到開發回報；GitHub 實機 §9 在真實 repo 啟用前標示「未測」
+- [X] T099 回寫 `specs/003-registry-ci-gate/research.md`：實際使用的 gitleaks、actions 版本與 SHA；`queue: max` 確認結果；與 plan 不同的取捨
 
 ---
 
