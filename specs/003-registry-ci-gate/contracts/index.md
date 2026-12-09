@@ -31,7 +31,7 @@
           "prerelease": false,
           "deprecated": false,
           "deprecation": null,
-          "targets": ["claude", "codex", "gemini"],
+          "targets": ["claude", "codex", "antigravity"],
           "minCli": { "claude": "2.0" },
           "publishedAt": "2026-11-20T02:00:00Z",
           "packages": [
@@ -43,7 +43,7 @@
           "prerelease": false,
           "deprecated": true,
           "deprecation": { "reason": "腳本會刪除錯誤的暫存資料夾，請改用 1.3.1", "deprecatedAt": "2026-12-20T03:00:00Z" },
-          "targets": ["claude", "codex", "gemini"],
+          "targets": ["claude", "codex", "antigravity"],
           "minCli": { "claude": "2.0" },
           "publishedAt": "2026-12-04T08:15:00Z",
           "packages": [
@@ -95,7 +95,7 @@
 | `deprecated` | boolean | `registry/deprecations.json` 有這個 `name@version` |
 | `deprecation` | object 或 null | `deprecated` 為 `true` 時：`reason`（非空白字串）、`deprecatedAt`（ISO 8601 UTC）；否則 `null` |
 | `targets` | array of string | 支援的 CLI，原順序 |
-| `minCli` | object | 最低版本需求，可為 `{}`；鍵依 `claude`、`codex`、`gemini` 順序 |
+| `minCli` | object | 最低版本需求，可為 `{}`；鍵依 `claude`、`codex`、`antigravity` 順序 |
 | `publishedAt` | string ISO 8601 UTC（`Z`） | 取自 `release-record.json` |
 | `packages` | array | 每個 `targets` 的 CLI 一筆，依 `cli` 序數排序 |
 
@@ -103,7 +103,7 @@
 
 | 欄位 | 型別 | 規則 |
 | --- | --- | --- |
-| `cli` | string | `claude`、`codex`、`gemini` |
+| `cli` | string | `claude`、`codex`、`antigravity` |
 | `url` | string | 公開 Release 的下載網址；tag 中的 `@` 編碼為 `%40` |
 | `sha256` | string | 小寫 16 進位 64 字元（`^[0-9a-f]{64}$`） |
 | `size` | integer | 位元組數 |

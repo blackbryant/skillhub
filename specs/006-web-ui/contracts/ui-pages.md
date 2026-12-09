@@ -45,7 +45,7 @@ API 回傳 `ApiError` 時，顯示 `error.message` 與 `error.suggestion`。不�
 ### 工具列
 
 - 搜尋框：`type="search"`、`aria-label="搜尋"`、placeholder「搜尋名稱、說明或路徑」。輸入即時篩選（不需按 Enter），不分大小寫，比對 `display.name`、`display.description`、`path`。
-- 篩選「支援的 CLI」：可直接點選的單選選項（FR-015，取代原本的下拉），`role="group" aria-label="支援的 CLI"`，按鈕 **全部、Claude、Codex、Gemini**；每個按鈕有 `aria-pressed`，同時只有一個為 `true`。
+- 篩選「支援的 CLI」：可直接點選的單選選項（FR-015，取代原本的下拉），`role="group" aria-label="支援的 CLI"`，按鈕 **全部、Claude、Codex、Antigravity**；每個按鈕有 `aria-pressed`，同時只有一個為 `true`。
 - 篩選「驗證狀態」：同上，`role="group" aria-label="驗證狀態"`，按鈕 **全部、通過、失敗**。
 - 任一條件不是預設值、且仍有結果時，工具列右側顯示 **清除條件** 按鈕；篩選結果為 0 筆時改由下方「找不到符合條件的 Skill」區塊提供同名按鈕（同一時間畫面上只有一個「清除條件」）。
 - 三個條件取交集（FR-003）。
@@ -58,7 +58,7 @@ API 回傳 `ApiError` 時，顯示 `error.message` 與 `error.suggestion`。不�
 | 版本 | `display.version` | 「—」 |
 | 說明 | `display.description` | 「—」 |
 | 負責人 | `display.owner` | 「—」 |
-| 支援的 CLI | `targets` 以標籤顯示（Claude／Codex／Gemini） | 「—」 |
+| 支援的 CLI | `targets` 以標籤顯示（Claude／Codex／Antigravity） | 「—」 |
 | 狀態 | **通過**（綠）或 **失敗・N 個錯誤**（紅） | — |
 | 警告 | `warningCount > 0` 時顯示「N 個警告」；`hasDuplicateName` 為 true 時另顯示 **名稱重複** 標籤 | 不顯示 |
 

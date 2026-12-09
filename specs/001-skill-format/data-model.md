@@ -111,7 +111,7 @@ classDiagram
 | `Version` | `version` | `string` | 是 | 遵循語意化版本 2.0.0，可以有預發布標記和建置資訊，但不能有 `v` 前綴，也不能有前導零（`SH-E112`） |
 | `Description` | `description` | `string` | 是 | 1 到 200 個字元，以 Unicode 字元數（code point）計算；不能只有空白，也不能有換行（`SH-E113`） |
 | `Owner` | `owner` | `string` | 是 | GitHub 團隊，格式為 `@<組織>/<團隊>`，不接受個人帳號（`SH-E114`） |
-| `Targets` | `targets` | `IReadOnlyList<CliTarget>` | 是 | 至少一個，可用的值是 claude、codex、gemini（`SH-E115`）；重複值為警告 `SH-W102`，並自動去除重複 |
+| `Targets` | `targets` | `IReadOnlyList<CliTarget>` | 是 | 至少一個，可用的值是 claude、codex、antigravity（`SH-E115`）；重複值為警告 `SH-W102`，並自動去除重複 |
 | `MinCli` | `min_cli` | `IReadOnlyDictionary<CliTarget,string>` | 否 | 鍵只能使用 `targets` 已宣告的值（`SH-E116`）；值格式為「主版號.次版號」或「主版號.次版號.修訂號」（`SH-E117`） |
 | `Scripts` | `scripts` | `IReadOnlyList<string>` | 否 | 相對路徑，實際位置（含解析符號連結）在 Skill 資料夾內（`SH-E118`）；必須是已存在的檔案（`SH-E119`）；重複項目為警告 `SH-W103`；空清單視為沒有腳本 |
 
@@ -122,7 +122,7 @@ classDiagram
 
 ### 5. 支援的 CLI（`CliTarget`）— Domain
 
-列舉：`Claude`、`Codex`、`Gemini`。YAML 中的文字值固定為小寫 `claude`、`codex`、`gemini`，區分大小寫。輸出時也一律用小寫。
+列舉：`Claude`、`Codex`、`Antigravity`。YAML 中的文字值固定為小寫 `claude`、`codex`、`antigravity`，區分大小寫。輸出時也一律用小寫。
 
 ### 6. 驗證問題（`ValidationIssue`）— Domain
 

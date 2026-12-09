@@ -35,12 +35,12 @@
 | SH-E112 | `version` | 該值的行號 | 不符合 SemVer 2.0.0（`1.2`、`v1.2.0`、`01.2.0` 都會失敗） | 版本必須是「主版號.次版號.修訂號」 | 例如 `1.2.0`、`1.3.0-beta.1`、`1.2.0+build.1` |
 | SH-E113 | `description` | 該值的行號 | 只有空白、含換行，或超過 200 個字元（以 Unicode code point 計） | 說明不能是空白或含換行，長度 1–200 字 | 用一行文字說明這個 Skill 做什麼 |
 | SH-E114 | `owner` | 該值的行號 | 不是 `@<組織>/<團隊>`；只有 `@<帳號>` 時給個人帳號專屬訊息 | 負責人必須是 GitHub 團隊，不接受個人帳號 `@alice` | 格式為 `@<組織>/<團隊>`，例如 `@example-org/dev-team-a` |
-| SH-E115 | `targets` 或 `targets[i]` | 該值的行號 | 清單是空的，或有不認識的值（區分大小寫） | `copilot` 不在支援清單內 | 可以用的值：claude、codex、gemini |
+| SH-E115 | `targets` 或 `targets[i]` | 該值的行號 | 清單是空的，或有不認識的值（區分大小寫） | `copilot` 不在支援清單內 | 可以用的值：claude、codex、antigravity |
 | SH-E116 | `min_cli.<鍵>` | 該鍵的行號 | 鍵不是合法 CLI，或沒有在 `targets` 宣告 | `min_cli` 的 `codex` 沒有在 targets 宣告 | 從 min_cli 移除 codex，或把 codex 加入 targets |
 | SH-E117 | `min_cli.<鍵>` | 該值的行號 | 值是空的，或不符合「主.次」或「主.次.修」 | 最低版本格式不正確：`2` | 例如 `2.0` 或 `0.40.1` |
 | SH-E118 | `scripts[i]` | 該值的行號 | 空字串、絕對路徑、含 `..`，或解析符號連結後在 Skill 資料夾外 | 腳本 `../shared/run.ps1` 指向 Skill 資料夾以外 | 把腳本放進 Skill 資料夾，並用相對路徑，例如 `scripts/check.ps1` |
 | SH-E119 | `scripts[i]` | 該值的行號 | 路徑不存在，或指向資料夾 | 腳本 `scripts/check.ps1` 不存在 | 確認檔案存在，且路徑指向檔案而不是資料夾 |
-| SH-E120 | 該鍵或元素路徑，例如 `targets`、`targets[0]`、`min_cli.claude` | 該值的行號 | 型別不對：`targets`／`scripts` 不是清單、`min_cli` 不是對應表、`name` 等純量欄位是清單或對應表；清單元素或對應表的值不是純量（例如 `targets: [{claude: true}]`、`min_cli: { claude: ["2.0"] }`） | `targets` 必須是清單 | 例如 `targets: [claude, gemini]` |
+| SH-E120 | 該鍵或元素路徑，例如 `targets`、`targets[0]`、`min_cli.claude` | 該值的行號 | 型別不對：`targets`／`scripts` 不是清單、`min_cli` 不是對應表、`name` 等純量欄位是清單或對應表；清單元素或對應表的值不是純量（例如 `targets: [{claude: true}]`、`min_cli: { claude: ["2.0"] }`） | `targets` 必須是清單 | 例如 `targets: [claude, antigravity]` |
 
 ## 警告（不影響結果）
 

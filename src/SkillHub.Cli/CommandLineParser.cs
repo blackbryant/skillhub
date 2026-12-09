@@ -1,22 +1,28 @@
 using SkillHub.Domain;
+using SkillHub.Domain.Model;
 
 namespace SkillHub.Cli;
 
-public enum CliCommand { Validate, Help, Version }
+public enum CliCommand { Validate, Convert, Help, Version }
 
 public enum OutputFormat { Text, Json }
 
-public sealed record CliOptions(CliCommand Command, string? Path, OutputFormat Format, bool Ci, bool Verbose);
+/// <param name="Out">convert 的輸出資料夾。</param>
+/// <param name="Targets">convert 的 --target；null＝每份 Skill 宣告的全部 CLI。已去除重複並依 claude、codex、antigravity 排序。</param>
+public sealed record CliOptions(CliCommand Command, string? Path, OutputFormat Format, bool Ci, bool Verbose, string? Out = null, IReadOnlyList<CliTarget>? Targets = null);
 
 /// <summary>解析結果：成功時有 <see cref="Options"/>；失敗時 <see cref="Error"/> 以 SH-E190 開頭。</summary>
 public sealed record ParseResult(CliOptions? Options, string? Error);
 
-/// <summary>contracts/cli-validate.md 的手寫參數解析（research R7）。</summary>
+/// <summary>001 contracts/cli-validate.md 與 002 contracts/cli-convert.md 的手寫參數解析（001 research R7）。</summary>
 public static class CommandLineParser
 {
     public const string Usage =
         "用法：skillhub validate <path> [--format text|json] [--ci] [--verbose]\n" +
+        "      skillhub convert <path> --out <dir> [--target <cli>]… [--format text|json] [--ci] [--verbose]\n" +
         "      skillhub --help | --version";
+
+    private static string AllowedTargets => string.Join("、", CliTargets.AllowedValues);
 
     public static ParseResult Parse(string[] args)
     {
@@ -35,12 +41,18 @@ public static class CommandLineParser
             return Fail("缺少指令");
         }
 
-        if (args[0] != "validate")
+        CliCommand command;
+        switch (args[0])
         {
-            return Fail($"不認識的指令「{args[0]}」");
+            case "validate": command = CliCommand.Validate; break;
+            case "convert": command = CliCommand.Convert; break;
+            default: return Fail($"不認識的指令「{args[0]}」");
         }
 
+        var isConvert = command == CliCommand.Convert;
         string? path = null;
+        string? output = null;
+        HashSet<CliTarget>? targets = null;
         var format = OutputFormat.Text;
         var ci = false;
         var verbose = false;
@@ -71,6 +83,37 @@ public static class CommandLineParser
                     }
 
                     break;
+                case "--out" when isConvert:
+                    if (i + 1 >= args.Length || args[i + 1].Length == 0)
+                    {
+                        return Fail("--out 缺少輸出資料夾");
+                    }
+
+                    if (output is not null)
+                    {
+                        return Fail("只能指定一個 --out");
+                    }
+
+                    output = args[++i];
+                    break;
+                case "--target" when isConvert:
+                    if (i + 1 >= args.Length)
+                    {
+                        return Fail($"--target 缺少值（{AllowedTargets}）");
+                    }
+
+                    targets ??= [];
+                    foreach (var name in args[++i].Split(','))
+                    {
+                        if (!CliTargets.TryParse(name, out var target))
+                        {
+                            return Fail($"--target 的值「{name}」不認識，可用 {AllowedTargets}");
+                        }
+
+                        targets.Add(target);
+                    }
+
+                    break;
                 default:
                     if (arg.StartsWith('-'))
                     {
@@ -89,10 +132,15 @@ public static class CommandLineParser
 
         if (path is null)
         {
-            return Fail("缺少要驗證的路徑");
+            return Fail(isConvert ? "缺少要轉換的路徑" : "缺少要驗證的路徑");
         }
 
-        return new ParseResult(new CliOptions(CliCommand.Validate, path, ci ? OutputFormat.Json : format, ci, verbose), null);
+        if (isConvert && output is null)
+        {
+            return Fail("缺少 --out <dir>");
+        }
+
+        return new ParseResult(new CliOptions(command, path, ci ? OutputFormat.Json : format, ci, verbose, output, targets?.Order().ToList()), null);
     }
 
     private static ParseResult Ok(CliCommand command) =>

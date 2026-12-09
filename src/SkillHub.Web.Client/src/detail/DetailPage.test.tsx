@@ -42,7 +42,7 @@ describe("DetailPage", () => {
     const meta = section("描述資訊");
     expect(within(meta).getByText("提交 PR 前執行檢查")).toBeInTheDocument();
     expect(within(meta).getByText("@example-org/dev-team-a")).toBeInTheDocument();
-    expect(within(meta).getByText("Claude 2.0、Gemini 0.10")).toBeInTheDocument();
+    expect(within(meta).getByText("Claude 2.0、Antigravity 0.10")).toBeInTheDocument();
     expect(within(section("附帶腳本")).getByText("scripts/check.ps1")).toBeInTheDocument();
     expect(within(section("指令內容")).getByRole("heading", { name: "PR 自檢" })).toBeInTheDocument();
     expect(within(section("指令內容")).getAllByRole("listitem")).toHaveLength(2);

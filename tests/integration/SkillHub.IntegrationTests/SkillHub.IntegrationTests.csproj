@@ -14,7 +14,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Snapshots\**\*" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\..\examples\**\*" LinkBase="examples" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\specs\002-format-converter\guide\full-example-output\**\*" LinkBase="guide\full-example-output" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

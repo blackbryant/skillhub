@@ -3,7 +3,7 @@ name: gherkin-to-tests
 version: 1.0.0
 description: 把 Gherkin 驗收情境轉成 xUnit 測試骨架（格式測試樣本）
 owner: "@example-org/qa-team"
-targets: [claude, codex, gemini]
+targets: [claude, codex, antigravity]
 ---
 # Gherkin 轉測試（格式測試樣本）
 

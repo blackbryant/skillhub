@@ -18,7 +18,7 @@ const cliOptions: { value: CliFilter; label: string }[] = [
   { value: "all", label: "全部" },
   { value: "claude", label: "Claude" },
   { value: "codex", label: "Codex" },
-  { value: "gemini", label: "Gemini" },
+  { value: "antigravity", label: "Antigravity" },
 ];
 
 const statusOptions: { value: StatusFilter; label: string }[] = [
@@ -84,7 +84,7 @@ function HomeTasks({ onFind }: { onFind: () => void }) {
     <section className="hero-box" aria-labelledby="home-title">
       <div className="hero-head">
         <h1 id="home-title">今天想做什麼？</h1>
-        <p className="hero-lead">同一份 SKILL.md，跨 Claude、Codex、Gemini 共用。</p>
+        <p className="hero-lead">同一份 SKILL.md，跨 Claude、Codex、Antigravity 共用。</p>
       </div>
       <div className="task-grid">
         <button type="button" className="task-card" onClick={onFind}>

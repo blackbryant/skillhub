@@ -26,7 +26,7 @@ public sealed class WebUiAcceptanceTests
             version: 1.0.0
             description: 含未知欄位警告但非同名
             owner: "@example-org/qa-team"
-            targets: [claude, gemini]
+            targets: [claude, antigravity]
             extra_tag: info
             ---
             合法指令。
@@ -63,7 +63,7 @@ public sealed class WebUiAcceptanceTests
             version: 1.0.0
             description: 同名 Skill B
             owner: "@example-org/team-b"
-            targets: [gemini]
+            targets: [antigravity]
             ---
             指令 B。
             """);
@@ -196,8 +196,8 @@ public sealed class WebUiAcceptanceTests
             version: 1.2.0
             description: 附帶腳本的合法 Skill
             owner: "@example-org/qa-team"
-            targets: [claude, gemini]
-            min_cli: { claude: "2.0", gemini: "0.10" }
+            targets: [claude, antigravity]
+            min_cli: { claude: "2.0", antigravity: "1.2" }
             scripts: [scripts/run.ps1]
             ---
             # 測試指令
@@ -377,7 +377,7 @@ public sealed class WebUiAcceptanceTests
             version: 1.0.0
             description: 線上驗證合法含腳本
             owner: "@example-org/qa-team"
-            targets: [claude, gemini]
+            targets: [claude, antigravity]
             scripts: [scripts/run.ps1]
             ---
             指令內容。
@@ -521,7 +521,7 @@ public sealed class WebUiAcceptanceTests
         // QA 獨立錯誤／合法範例集（非檔案系統案例）
         var pureContentCases = new Dictionary<string, string>
         {
-            ["ok-basic"] = "---\nname: ok-basic\nversion: 1.0.0\ndescription: 合法範例\nowner: \"@example-org/qa-team\"\ntargets: [claude, gemini]\n---\n指令內容。\n",
+            ["ok-basic"] = "---\nname: ok-basic\nversion: 1.0.0\ndescription: 合法範例\nowner: \"@example-org/qa-team\"\ntargets: [claude, antigravity]\n---\n指令內容。\n",
             ["no-frontmatter"] = "# 缺描述區塊\n內文。\n",
             ["unclosed-frontmatter"] = "---\nname: unclosed\nversion: 1.0.0\n",
             ["broken-yaml"] = "---\nname: broken\ntargets: [claude\n---\n內文。\n",
@@ -679,7 +679,7 @@ public sealed class WebUiAcceptanceTests
                 version: 1.0.0
                 description: 效能驗收測試第 {i} 份 Skill
                 owner: "@example-org/qa-team"
-                targets: [claude, codex, gemini]
+                targets: [claude, codex, antigravity]
                 ---
                 # 效能測試 {i}
                 指令內容。

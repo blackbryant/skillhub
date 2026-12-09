@@ -27,7 +27,7 @@ public static class SkillFormatRules
         ["version"] = "version: 1.0.0",
         ["description"] = "description: 一行說明",
         ["owner"] = "owner: @<組織>/<團隊>",
-        ["targets"] = "targets: [claude, codex, gemini]",
+        ["targets"] = "targets: [claude, codex, antigravity]",
     };
 
     /// <param name="fileSystem"><see cref="ScriptCheckMode.FileSystem"/> 時必填；線上驗證（<see cref="ScriptCheckMode.SyntaxOnly"/>）不使用。</param>
@@ -134,7 +134,7 @@ public static class SkillFormatRules
     private static void ReportType(RuleContext context, string field, FieldNode node, string expectation) =>
         context.Add(ErrorCodes.InvalidType, field, node.Line,
             $"「{field}」{expectation}",
-            field.StartsWith("targets", StringComparison.Ordinal) ? "例如 targets: [claude, gemini]"
+            field.StartsWith("targets", StringComparison.Ordinal) ? "例如 targets: [claude, antigravity]"
             : field.StartsWith("min_cli", StringComparison.Ordinal) ? "例如 min_cli: { claude: \"2.0\" }"
             : field.StartsWith("scripts", StringComparison.Ordinal) ? "例如 scripts: [scripts/check.ps1]"
             : $"例如 {RequiredExamples.GetValueOrDefault(field, field + ": 值")}");

@@ -1,5 +1,5 @@
 // 與 specs/006-web-ui/contracts/web-api.md 一一對應
-export type CliTarget = "claude" | "codex" | "gemini";
+export type CliTarget = "claude" | "codex" | "antigravity";
 
 export interface Issue {
   code: string;

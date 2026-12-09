@@ -13,7 +13,7 @@ public class TextReportWriterPassTests
 
     private static SkillMetadata Meta(string name, IReadOnlyList<string>? scripts = null) => new(
         name, "1.2.0", "說明", "@example-org/dev-team-a",
-        [CliTarget.Claude, CliTarget.Gemini], [], scripts ?? []);
+        [CliTarget.Claude, CliTarget.Antigravity], [], scripts ?? []);
 
     internal static string Render(ValidationReport report)
     {
@@ -33,7 +33,7 @@ public class TextReportWriterPassTests
 
         Assert.Equal(
             "PASS  skills/pr-check/SKILL.md\n" +
-            "      name=pr-check  version=1.2.0  owner=@example-org/dev-team-a  targets=claude,gemini\n" +
+            "      name=pr-check  version=1.2.0  owner=@example-org/dev-team-a  targets=claude,antigravity\n" +
             "      scripts: scripts/check.ps1, scripts/b.sh\n" +
             "\n" +
             "驗證 1 份 Skill：1 通過、0 失敗；錯誤 0 筆、警告 0 筆\n",

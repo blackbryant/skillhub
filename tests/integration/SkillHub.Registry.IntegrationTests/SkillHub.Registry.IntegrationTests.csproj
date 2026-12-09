@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\SkillHub.Domain\SkillHub.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\SkillHub.Application\SkillHub.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\SkillHub.Infrastructure\SkillHub.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\SkillHub.Registry.Cli\SkillHub.Registry.Cli.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

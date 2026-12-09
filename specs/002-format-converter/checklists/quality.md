@@ -1,8 +1,8 @@
-# Requirements Quality Checklist: 格式轉換器（Claude / Codex / Gemini） (002-format-converter)
+# Requirements Quality Checklist: 格式轉換器（Claude / Codex / Antigravity） (002-format-converter)
 
 **Purpose**: QA 依 SDD 步驟 #3 檢核 `specs/002-format-converter/spec.md` 之需求完整性、明確性、一致性、可量測性、情境覆蓋與資安邊界，作為 Definition of Ready（DoR）品質閘門依據。
 **Created**: 2026-12-04
-**Reviewed**: 2026-12-04（初審 `spec.md` @ `7679eb4`）
+**Reviewed**: 2026-12-04（初審 `spec.md` @ `7679eb4`）；2026-12-07（第 2 輪複查 `spec.md` @ `7493062`）；2026-12-08（第 3 輪變更複查 `spec.md` @ `f8159e3` → 第 4 輪複查 `spec.md` @ `bdf2289`，25/25 全數通過）
 **Feature**: [spec.md](../spec.md)
 **Depth**: Standard（Formal DoR Gate）
 **Reviewer**: QA
@@ -13,49 +13,49 @@
 
 ## Requirement Completeness
 
-- [x] CHK001 轉換器的核心範疇（僅轉換並寫入指定輸出資料夾，排除安裝、lock 檔、`AGENTS.md` 合併、壓縮打包與 `index.json` 維護）及三種支援 CLI（claude、codex、gemini）是否已完整界定？ [Completeness, Spec §Clarifications, §FR-002, §Assumptions] — 已確認：Clarifications、`FR-002` 與 Assumptions 已清楚劃分 002 與 003／004 的責任邊界。
-- [ ] CHK002 Codex 兩種輸出（原生 Skill 與 `AGENTS.md` 備援區塊）對於「附帶腳本（`scripts`）」與「剝除格式外欄位後須保留的標準描述資訊欄位範圍」是否已完整定義？ [Completeness, Gap, Spec §FR-004, §FR-006, §Edge Cases] — **[High] 未通過**：`FR-003`（Claude）與 `FR-005`（Gemini）皆明訂附帶腳本的輸出與警告規則，唯獨 `FR-004` 與 `US1-AS3` 完全未說明 Codex 原生 Skill 及 `AGENTS.md` 備援區塊遇有附帶腳本時如何處理（是否複製腳本、是否顯示警告）；另 `Edge Cases` L82 要求不將格式外欄位寫入 Codex 輸出，卻未定義 Codex 原生 Skill 應保留哪些標準描述欄位與順序，影響 `FR-007` 可重現性與快照契約。
-- [ ] CHK003 批次資料夾轉換（`FR-009`）遇有「兩份以上同名 Skill（`name` 重複）」時的衝突處理規則（是否拒絕轉換、判定衝突項目皆失敗而不產出輸出）是否已完整定義？ [Completeness, Gap, Spec §FR-009, §Edge Cases, §Key Entities] — **[High] 未通過**：001 只驗證單檔而不擋跨資料夾同名（001 `Edge Cases` L90），而 002 輸出以 Skill 名稱與 CLI 識別（`Key Entities` L107）且會整份替換同名舊輸出（`Edge Cases` L77）。若同一次資料夾轉換包含兩份同名 Skill，未定義衝突規則會導致後者靜默覆蓋前者，破壞 `FR-007` 確定性與 `FR-008` 完整性。
-- [ ] CHK004 轉換結果報告（`FR-010`）在「001 驗證失敗而無法解析出名稱與版本」時的識別欄位（來源路徑）、001 警告透傳範圍與 002 自身警告結構（欄位／行號／原因／建議／`SH-Wxxx`）是否已完整定義？ [Completeness, Gap, Spec §FR-010, §US3-AS3, §Edge Cases] — **[Medium] 未通過**：`FR-010` 列出每份 Skill 的名稱與版本，但未要求包含來源路徑；批次轉換中若有 Skill 因語法損毀或缺少 `name` 失敗，報告將無法辨識失敗檔案。另 `Edge Cases` L82 僅提未知欄位警告照常顯示，未明訂 001 其他警告（重複 CLI、重複腳本）是否一併透傳，亦未定義 002 新增警告的欄位與編碼慣例。
+- [x] CHK001 轉換器的核心範疇（僅轉換並寫入指定輸出資料夾，排除安裝、lock 檔、`AGENTS.md` 合併、壓縮打包與 `index.json` 維護）及三種支援 CLI（claude、codex、antigravity；明確排除已停止發展之 gemini）是否已完整界定？ [Completeness, Spec §Clarifications, §FR-002, §Assumptions] — **第 3 輪複查通過（@ `f8159e3`）**：Clarifications 2026-12-08、`FR-002` 與 Assumptions 已清楚將第三種支援 CLI 改為 `antigravity` 並排除 `gemini`，維持與 003／004 的責任邊界。
+- [x] CHK002 Codex 兩種輸出（原生 Skill 與 `AGENTS.md` 備援區塊）對於「附帶腳本（`scripts`）」與「剝除格式外欄位後須保留的標準描述資訊欄位範圍」是否已完整定義？ [Completeness, Gap, Spec §FR-004, §FR-006, §Edge Cases] — **第 2 輪複查通過（@ `7493062`）**：`Clarifications`、`US1-AS3` 與 `FR-004` 已明訂 Codex 原生 Skill 附帶腳本一起輸出並保持相對位置、僅保留 001 標準欄位且順序固定（實際欄位與順序由 `contracts/` 定義）；`AGENTS.md` 備援區塊不含腳本且遇附帶腳本時 MUST 顯示警告。
+- [x] CHK003 批次資料夾轉換（`FR-009`）遇有「兩份以上同名 Skill（`name` 重複）」時的衝突處理規則（是否拒絕轉換、判定衝突項目皆失敗而不產出輸出）是否已完整定義？ [Completeness, Gap, Spec §FR-009, §Edge Cases, §Key Entities] — **第 2 輪複查通過（@ `7493062`）**：`Clarifications`、`US2-AS5`、`FR-009` 與 `SC-003` 已明訂同一次資料夾轉換出現同名 Skill 時，所有同名項目皆判定失敗（指出重複名稱與各來源路徑，且不寫入該名稱任何輸出），其餘 Skill 照常輸出，整體結束狀態為失敗。
+- [x] CHK004 轉換結果報告（`FR-010`）在「001 驗證失敗而無法解析出名稱與版本」時的識別欄位（來源路徑）、001 警告透傳範圍與 002 自身警告結構（欄位／行號／原因／建議／`SH-Wxxx`）是否已完整定義？ [Completeness, Gap, Spec §FR-010, §US3-AS3, §Edge Cases] — **第 2 輪複查通過（@ `7493062`）**：`US2-AS4`、`US3-AS3`、`FR-010` 與 `Key Entities` 已補入來源路徑（001 驗證失敗時名稱與版本可留空）、所有 001 警告 MUST 一併列出、002 新增警告與錯誤沿用 001 四欄位結構及 `SH-Exxx`／`SH-Wxxx` 慣例，並避開 001 與 RFC-001 §4.6 保留代碼。
 - [x] CHK005 轉換前強制執行 001 格式驗證、拒絕不合格來源與未宣告 CLI，以及錯誤碼採 `SH-Exxx` 慣例且不與 001 重複的原則是否已定義？ [Completeness, Spec §FR-001, §FR-002, §FR-010] — 已確認：`FR-001`、`FR-002`、`FR-010` 已完整規範（備註：`contracts/` 編號另須避開 RFC-001 §4.6 保留給 F04 的 `SH-E001`–`SH-E006`）。
-- [x] CHK006 本機執行與 CI 機器可讀呼叫共用同一轉換功能，以及補充格式說明文件（含各 CLI 輸出長相、Gemini 腳本限制、Codex 備援說明與完整範例三種輸出）的需求是否已完整定義？ [Completeness, Spec §FR-010, §FR-013, §FR-014] — 已確認：`FR-010`、`FR-013`、`FR-014` 涵蓋完整（交付位置邊界另見 `CHK025`）。
+- [x] CHK006 本機執行與 CI 機器可讀呼叫共用同一轉換功能，以及補充格式說明文件（含各 CLI 輸出長相、Codex 與 Antigravity 是否共用同一份輸出、Codex 備援說明與完整範例三種輸出）的需求是否已完整定義？ [Completeness, Spec §FR-010, §FR-013, §FR-014] — **第 3 輪複查通過（@ `f8159e3`）**：`FR-010`、`FR-013`、`FR-014` 涵蓋完整（001 凍結邊界衝突另見 `CHK025`）。
 
 ## Requirement Clarity
 
-- [x] CHK007 規格中是否已無 `[NEEDS CLARIFICATION]` 標記，且 Clarifications 決議（Codex 雙輸出、Gemini 腳本警告、不直接安裝）皆已同步寫入需求本文？ [Clarity, Spec §Clarifications, Constitution §I] — 已確認：0 處殘留標記，三項澄清決議均已同步至 `FR-004`、`FR-005`、`FR-011` 與 Assumptions。
-- [ ] CHK008 `Edge Cases` L74 關於 Gemini 特殊字樣（「`{{args}}` 等字樣原樣保留並顯示警告」）的「等字樣」是否具體明列，並針對 Gemini CLI 會觸發外部指令／檔案注入的語法（如 `!{...}`、`@{...}`）明確界定為警告或拒絕，同時涵蓋 `description` 特殊字元跳脫？ [Clarity, Ambiguity, Security, Spec §Edge Cases, §FR-005, Constitution §Security] — **[High] 未通過**：「`{{args}}` 等字樣」屬開放式措辭，Developer 與 QA 無法確認確切清單；尤以 Gemini CLI 支援 `!{...}`（執行 shell 指令）與 `@{...}`（注入檔案內容），若未明確界定 `!{...}` 是否拒絕或警示，恐觸及 `constitution.md` 資安紅線「Skill 附帶腳本 MUST NOT 自動執行」之精神。另 L74 僅提及指令內容，未涵蓋 `description` 含引號／反斜線之處理。
-- [ ] CHK009 `Edge Cases` L75 關於「指令內容已出現 Codex 區塊標記」的衝突判定規則（比對範圍為僅自身標記或任何 SkillHub 標記、含開始與結束標記及 `description`、行號對應來源 `SKILL.md` 行號、且僅於轉換目標含 codex 時觸發）是否明確無歧義？ [Clarity, Ambiguity, Spec §Edge Cases, §FR-004] — **[Medium] 未通過**：未明訂若指令內容含其他 Skill 的標記（如 `<!-- skillhub:other -->`）或結束標記（`<!-- /skillhub:... -->`）是否同判衝突、行號是否採來源 `SKILL.md` 絕對行號（與 001 一致）、多處衝突是否一次列出，以及僅指定轉換 `claude` 時是否不應觸發此錯誤。
-- [ ] CHK010 轉換請求指定 CLI（`FR-002`）的互動細節（是否允許一次指定多個 CLI 子集、指定非法的未知 CLI 如 `copilot` 之錯誤歸類、以及「批次轉換資料夾＋指定單一 CLI」遇不支援該 CLI 的 Skill 時應判定失敗或略過）是否明確定義？ [Clarity, Ambiguity, Spec §FR-002, §FR-009, §Key Entities] — **[Medium] 未通過**：`FR-002` 僅涵蓋指定未宣告 CLI 與未指定（全部），未定義：(1) 是否允許一次指定多個 CLI（如 `claude,gemini`）；(2) 指定未知 CLI 名稱屬參數錯誤或轉換錯誤；(3) 批次轉換資料夾同時指定特定 CLI 時，僅支援其他 CLI 的 Skill 應判定失敗或略過。
-- [ ] CHK011 `FR-006` 的來源追溯註記（「Skill 名稱、版本、由 SkillHub 產生，請勿手動修改」）在 Gemini 輸出中的放置位置，是否明確與 `FR-005`／`SC-004`（「解析後的提示文字與來源指令內容 100% 一致」）協調，並明定一致性的換行與空白基準？ [Clarity, Spec §FR-005, §FR-006, §SC-004] — **[Medium] 未通過**：規格未明訂該追溯註記必須放在解析後指令文字之外（例如檔案開頭註解）；若誤置於提示文字內會直接違反 `FR-005`／`SC-004`。亦建議明定「一致」係指轉為 LF 換行後的逐字比對。
-- [ ] CHK012 `FR-010` 轉換結果中的相對路徑分隔符號（跨平台統一 `/`）、結果與輸出檔案清單排序規則，以及僅轉換部分 CLI 時 `min_cli` 的呈現範圍（按 CLI 或整份 Skill）是否明確定義？ [Clarity, Spec §FR-007, §FR-010, §US3-AS3] — **[Low] 未通過**：為確保 Windows／Linux CI 取得一致的機器可讀報告（`US3-AS3`），建議明訂相對路徑統一採 `/`、各清單採序數排序，並釐清僅轉換單一 CLI 時 `min_cli` 僅輸出該 CLI 或保留全集。
+- [x] CHK007 規格中是否已無 `[NEEDS CLARIFICATION]` 標記，且各輪 Clarifications 決議（含 2026-12-08 Antigravity 取代 Gemini、Codex/Antigravity 共用輸出、跨功能更新 001/006 與跨 CLI 通用自動執行語法規則）皆已同步寫入需求本文？ [Clarity, Spec §Clarifications, Constitution §I] — **第 4 輪複查通過（@ `bdf2289`）**：0 處 `[NEEDS CLARIFICATION]` 殘留，2026-12-08 全部澄清決議皆已同步至 `FR-003`、`FR-005`、`FR-005a`、`FR-014` 與 `Assumptions`。
+- [x] CHK008 2026-12-08 通用「自動執行指令／讀入檔案／替換參數」語法規則是否已於正式功能需求完整覆蓋所有目標 CLI（含 Claude、Codex、Antigravity）以及「描述資訊（frontmatter）與指令內容」，並明確與 `FR-003`（保留來源格式外欄位）協調無衝突？ [Clarity, Consistency, Security, Spec §Clarifications 2026-12-08, §US1-AS6, §Edge Cases, §FR-003, §FR-005a, Constitution §Security] — **第 4 輪複查通過（@ `bdf2289`）**：已抽離為跨 CLI 之 `FR-005a` 涵蓋 `claude`/`codex`/`antigravity` 與「描述資訊或指令內容」（含自動執行拒絕與讀入檔案／替換參數／自動放行工具警告）；`FR-003` 已加註命中 `FR-005a` 拒絕規則時轉換失敗，`US1-AS6` 與 `Edge Cases` L94–95 亦已同步更新。
+- [x] CHK009 `Edge Cases` 關於「指令內容已出現 Codex 區塊標記」的衝突判定規則（比對範圍為僅自身標記或任何 SkillHub 標記、含開始與結束標記及 `description`、行號對應來源 `SKILL.md` 行號、且僅於轉換目標含 codex 時觸發）是否明確無歧義？ [Clarity, Ambiguity, Spec §Edge Cases, §FR-004] — **第 2 輪複查通過（@ `7493062`，第 3 輪無退化）**：`Edge Cases` 與 `FR-004` 已明訂涵蓋指令內容與說明中任何 SkillHub 開始／結束標記（不論 Skill 名稱），列出所有衝突的來源 `SKILL.md` 行號（同 001 計算方式），且僅於轉換目標包含 `codex` 時檢查。
+- [x] CHK010 轉換請求指定 CLI（`FR-002`）的互動細節（是否允許一次指定多個 CLI 子集、指定非法的未知 CLI 如 `copilot` 或已停用之 `gemini` 之錯誤歸類、以及「批次轉換資料夾＋指定單一 CLI」遇不支援該 CLI 的 Skill 時應判定失敗或略過）是否明確定義？ [Clarity, Ambiguity, Spec §FR-002, §FR-009, §Key Entities] — **第 3 輪複查通過（@ `f8159e3`）**：`Clarifications`、`Edge Cases` L124 與 `FR-002` 已同步更新為 `claude`、`codex`、`antigravity`，指定三者以外（含 `gemini`）視為參數錯誤且不轉換任何 Skill；批次轉換遇未宣告目標 CLI 之 Skill 判定失敗，其餘照常輸出。
+- [x] CHK011 `FR-006` 的來源追溯註記在各 CLI 輸出中的呈現方式（Codex 備援區塊註明名稱、版本與「由 SkillHub 產生，請勿手動修改」；Claude、Codex 原生與 Antigravity Skill 以描述資訊中的名稱與版本追溯）是否明確且與 `FR-003`/`FR-004`/`FR-005`/`FR-007` 無衝突？ [Clarity, Spec §FR-003–FR-007] — **第 3 輪複查通過（@ `f8159e3`）**：移除 Gemini TOML 後，`FR-006` 已清楚定義 Codex 區塊及三種 Skill 輸出之來源追溯方式，無格式解析衝突。
+- [x] CHK012 `FR-010` 轉換結果中的相對路徑分隔符號（跨平台統一 `/`）、結果與輸出檔案清單排序規則，以及僅轉換部分 CLI 時 `min_cli` 的呈現範圍（按 CLI 或整份 Skill）是否明確定義？ [Clarity, Spec §FR-007, §FR-010, §US3-AS3] — **第 2 輪複查通過（@ `7493062`）**：`FR-010` 已明訂輸出檔案清單路徑分隔一律用 `/`、Skill 與檔案清單 MUST 以固定順序排列，並明定最低版本需求僅涵蓋「本次轉換之 CLI」。
 
 ## Requirement Consistency
 
-- [ ] CHK013 `Edge Cases` L82（「Claude 輸出保留原檔內容」）與 `FR-007`／`US3-AS2`／`SC-002`（「輸出文字檔統一用 UTF-8 無 BOM 與 LF 換行，CRLF／BOM 來源變體輸出完全相同」）之間是否無矛盾？ [Consistency, Conflict, Spec §FR-003, §FR-007, §US3-AS2, §Edge Cases, §SC-002] — **[High] 未通過**：`Edge Cases` L82 稱「Claude 輸出保留原檔內容」，字面易解讀為原位元組複製，與 `FR-007`、`US3-AS2`、`SC-002` 要求移除 BOM 並正規化為 LF 直接衝突。須明定 Claude 輸出保留來源欄位（含格式外欄位）與指令文字，但仍依 `FR-007` 正規化為 UTF-8（無 BOM）與 LF 換行。
-- [ ] CHK014 `US2-AS3`（「轉換途中失敗時，這份 Skill 的輸出完全不存在」）與 `Edge Cases` L77（「已存在舊輸出時整份替換」）及 `SC-003`（「失敗時輸出資料夾沒有任何新增或變動的檔案」）之間，對於「已有舊輸出且本次轉換失敗」的最終狀態是否一致？ [Consistency, Conflict, Spec §FR-008, §US2-AS3, §Edge Cases, §SC-003] — **[High] 未通過**：當輸出資料夾原本已有舊版輸出且本次轉換失敗時，`SC-003` 要求維持原狀（無任何新增或變動），但 `US2-AS3` 寫「這份 Skill 的輸出完全不存在」（形同誤刪舊輸出），兩者矛盾。另須明訂 `Edge Cases` L77「整份替換」須清除舊版遺留但新版已移除的檔案，且只轉換單一 CLI 時不得動到同一 Skill 其他 CLI 的既有輸出。
-- [x] CHK015 規格是否符合 `constitution.md §I` 技術無關原則，未將程式語言、框架、CLI 旗標或內部 API 寫死於規格，並與 `docs/roadmap.md` 及 2026-12-03 RFC 決議（project 範圍、Codex 備援至 `AGENTS.md`）一致？ [Consistency, Constitution §I, Spec §Assumptions] — 已確認：各 CLI 實際路徑與格式交由 `research.md` 查證後寫入 `contracts/`，與專案路線圖及 RFC 決議一致。
-- [ ] CHK016 批次資料夾轉換（`FR-009`）的目錄掃描規則（遞迴尋找大寫 `SKILL.md`、略過 `.git`/`bin`/`obj`/`node_modules`、不跟隨資料夾符號連結、空資料夾／路徑不存在之失敗回報）是否明確與 F01（`001-skill-format`）保持一致？ [Consistency, Gap, Spec §FR-001, §FR-009] — **[Medium] 未通過**：`FR-009` 未明示沿用 001 的目錄掃描與空目錄／路徑不存在規則，易造成 `validate` 與 `convert` 掃描到的 Skill 集合不一致。
+- [x] CHK013 `Edge Cases`（「Claude 輸出保留來源欄位與指令內容」）與 `FR-007`／`US3-AS2`／`SC-002`（「輸出文字檔統一用 UTF-8 無 BOM 與 LF 換行，CRLF／BOM 來源變體輸出完全相同」）之間是否無矛盾？ [Consistency, Conflict, Spec §FR-003, §FR-007, §US3-AS2, §Edge Cases, §SC-002] — **第 2 輪複查通過（@ `7493062`）**：`Edge Cases` 與 `FR-003` 已修訂明定 Claude 輸出保留來源描述資訊欄位（含格式外欄位）與指令內容，但文字仍依 `FR-007` 統一正規化為 UTF-8（無 BOM）與 LF 換行，衝突已消除。
+- [x] CHK014 `US2-AS3`、`Edge Cases` L105、`FR-005`、`FR-008` 與 `SC-003` 之間，對於「已有舊輸出且本次轉換失敗」的最終狀態及「Codex 原生與 Antigravity 共用輸出位置時單獨轉換其一之整份替換範圍」是否一致？ [Consistency, Conflict, Spec §FR-005, §FR-008, §US2-AS3, §Edge Cases L105, §SC-003] — **第 4 輪複查通過（@ `bdf2289`）**：`Edge Cases` L105 已明訂 Codex 原生與 Antigravity 共用輸出位置之替換例外（Codex `AGENTS.md` 區塊不動），與 `FR-005`／`FR-008` 完全一致。
+- [x] CHK015 規格是否符合 `constitution.md §I` 技術無關原則，未將程式語言、框架、CLI 旗標或內部 API 寫死於規格，並與 `docs/roadmap.md`、2026-12-03 RFC 決議（project 範圍、Codex 備援至 `AGENTS.md`）及 2026-12-08 使用者決議（Antigravity 取代 Gemini）一致？ [Consistency, Constitution §I, Spec §Clarifications 2026-12-08, §Assumptions] — **第 3 輪複查通過（@ `f8159e3`）**：各 CLI 實際位置、格式與自動執行語法清單皆交由 `research.md` 查證後鎖進 `contracts/`，維持技術無關原則並忠實反映 2026-12-08 使用者決議。
+- [x] CHK016 批次資料夾轉換（`FR-009`）的目錄掃描規則（遞迴尋找大寫 `SKILL.md`、略過 `.git`/`bin`/`obj`/`node_modules`、不跟隨資料夾符號連結、空資料夾／路徑不存在之失敗回報）是否明確與 F01（`001-skill-format`）保持一致？ [Consistency, Gap, Spec §FR-001, §FR-009] — **第 2 輪複查通過（@ `7493062`）**：`FR-009` 與 `Assumptions` 已明訂資料夾掃描規則（找哪些檔案、略過哪些資料夾、符號連結、空資料夾與路徑不存在）MUST 與 001 驗證完全相同。
 
 ## Acceptance Criteria Quality
 
-- [x] CHK017 `SC-001`（001 完整範例與 3 份種子測試樣本 100% 通過且符合快照）、`SC-002`（跨 OS／CRLF／BOM 雜湊 100% 一致，Linux 必要時於 003 補測）、`SC-005`（單一 Skill 轉換 ≤ 2 秒）與 `SC-006`（實機指標不阻擋 Go）是否具體、可客觀量測且無跨功能驗收阻塞？ [Measurability, Spec §SC-001, §SC-002, §SC-005, §SC-006] — 已確認：測試樣本皆已存在於 repo，跨平台與實機 CLI 指標皆已妥善切分 Go/No-Go 邊界。
-- [ ] CHK018 `SC-003` 與 `SC-004` 的驗收覆蓋範圍是否完整對應本功能所有關鍵失敗與轉換規則（`SC-003` 含 Codex 標記衝突、不合法輸出路徑與途中寫入失敗回滾；`SC-004` 含解析後的 `description` 與 `prompt`）？ [Measurability, Coverage, Spec §SC-003, §SC-004, §FR-005, §FR-008, §FR-011] — **[Medium] 未通過**：`SC-003` 僅覆蓋 001 錯誤範例集與未宣告 CLI，遺漏 Codex 標記衝突、輸出路徑重疊來源、途中寫入失敗原子回滾三類 002 特有失敗；`SC-004` 僅驗 `prompt` 未驗同樣須對應轉換且可能含特殊字元的 `description`（`FR-005`）。
+- [x] CHK017 `SC-001`（001 完整範例與 3 份種子測試樣本 100% 通過且符合快照）、`SC-002`（跨 OS／CRLF／BOM 雜湊 100% 一致，Linux 必要時於 003 補測）、`SC-005`（單一 Skill 轉換 ≤ 2 秒）與 `SC-006`（實機指標含 Claude／Codex／Antigravity，CLI 未安裝時標「未測」、不阻擋 Go）是否具體、可客觀量測且無跨功能驗收阻塞？ [Measurability, Spec §SC-001, §SC-002, §SC-005, §SC-006] — **第 3 輪複查通過（@ `f8159e3`）**：`SC-006` 已更新為 Antigravity CLI 並保留未安裝不阻擋 Go 邊界。
+- [x] CHK018 `SC-003` 與 `SC-004` 的驗收覆蓋範圍是否完整對應本功能所有關鍵失敗與轉換規則（`SC-003` 含 Codex 標記衝突、目標 CLI 自動執行指令語法、不合法輸出路徑與途中寫入失敗回滾；`SC-004` 含 Codex／Antigravity 共用輸出逐位元相同與自動執行／讀入或替換參數規則）？ [Measurability, Coverage, Spec §SC-003, §SC-004, §FR-005, §FR-008, §FR-011] — **第 3 輪複查通過（@ `f8159e3`）**：`SC-003` 與 `SC-004` 已同步更新為 Antigravity 共用輸出逐位元一致與通用自動執行／讀入或替換參數語法驗收（註：待 `CHK008` 補入描述資訊範圍後，`SC-003`/`SC-004` 樣本將同步涵蓋 frontmatter 如 `hooks`）。
 - [x] CHK019 快照鎖定與格式變更 PR 審查要求（`FR-012`）是否明確且可於開發與審查階段客觀驗證？ [Measurability, Spec §FR-012, §SC-001] — 已確認：`FR-012` 與 `SC-001` 要求清楚且可驗證。
 
 ## Scenario & Edge Case Coverage
 
-- [ ] CHK020 輸出路徑的異常與邊界情境（批次轉換時輸出資料夾位於批次來源資料夾本身或其子資料夾、經由符號連結或 `..` 指向來源、輸出路徑為既有一般檔案而非資料夾、以及輸出資料夾無寫入權限）是否皆已完整覆蓋？ [Coverage, Edge Case, Security, Spec §FR-011, §Edge Cases] — **[Medium] 未通過**：`Edge Cases` L78 僅針對單一來源 Skill 資料夾撰寫，未明訂批次資料夾轉換時輸出路徑亦不可在批次來源資料夾內（避免污染來源並於後續重掃）、須解析真實路徑與符號連結後再比對，以及輸出路徑指向既有檔案時應拒絕。
-- [ ] CHK021 附帶腳本的進階邊界情境（腳本為指向 Skill 資料夾內的合法符號連結時應複製目標檔案內容而非重建符號連結、深層子目錄腳本、001 警告但允許的重複腳本去重，以及 `\` 與 `/` 路徑分隔符正規化）是否已定義？ [Coverage, Edge Case, Spec §FR-003, §FR-007, §Edge Cases] — **[Medium] 未通過**：001 允許資料夾內合法符號連結、重複腳本（警告）與 `\` 分隔符；002 未明訂符號連結須解參照複製實體內容（避免 Windows 權限問題與跨平台雜湊不一致）及重複腳本只複製一次。
+- [x] CHK020 輸出路徑的異常與邊界情境（批次轉換時輸出資料夾位於批次來源資料夾本身或其子資料夾、經由符號連結或 `..` 指向來源、輸出路徑為既有一般檔案而非資料夾、以及輸出資料夾無寫入權限）是否皆已完整覆蓋？ [Coverage, Edge Case, Security, Spec §FR-011, §Edge Cases] — **第 2 輪複查通過（@ `7493062`）**：`Edge Cases`、`FR-011` 與 `US2-AS3` 已完整涵蓋單一與批次來源路徑重疊（含先解析真實路徑／符號連結／`..`）、輸出路徑為既有一般檔案拒絕轉換，以及輸出資料夾無法寫入之錯誤回滾。
+- [x] CHK021 附帶腳本的進階邊界情境（腳本為指向 Skill 資料夾內的合法符號連結時應複製目標檔案內容而非重建符號連結、深層子目錄腳本、001 警告但允許的重複腳本去重，以及 `\` 與 `/` 路徑分隔符正規化）是否已定義？ [Coverage, Edge Case, Spec §FR-003, §FR-007, §Edge Cases] — **第 2 輪複查通過（@ `7493062`）**：`Edge Cases` 已明訂指向 Skill 資料夾內部的合法符號連結複製目標檔案內容（不建符號連結）、重複宣告腳本僅輸出一次、深層子目錄保持相對位置且 `\`／`/` 視為相同位置並於輸出與結果一律採 `/`。
 - [x] CHK022 來源檔換行與編碼變體（LF／CRLF、有／無 UTF-8 BOM）、二進位／非 UTF-8 附帶腳本原樣複製，以及未指定 CLI 時預設轉換全部宣告 CLI 等邊界情境是否已涵蓋？ [Coverage, Edge Case, Spec §US3-AS2, §FR-002, §FR-007, §Edge Cases] — 已確認：上述邊界情境皆有明確預期結果。
 
 ## Non-Functional & Security Requirements
 
-- [ ] CHK023 `FR-008`（單一 Skill 全有或全無原子寫入）與 `FR-011`（「MUST NOT 寫入輸出資料夾以外的任何位置」）及 `SC-003`（「失敗時輸出資料夾沒有任何新增或變動的檔案」）在暫存寫入與失敗清理階段的約束邊界是否協調無衝突？ [Security, Consistency, Spec §FR-008, §FR-011, §SC-003] — **[Medium] 未通過**：若於系統暫存目錄寫入暫存檔將違反 `FR-011`；若於輸出資料夾內建暫存目錄，失敗時須明訂一併清除暫存殘留，始符合 `SC-003`。建議於 `FR-008`／`FR-011` 明定僅於記憶體或輸出資料夾內暫存且失敗時完全清理。
+- [x] CHK023 `FR-008`（單一 Skill 全有或全無原子寫入）與 `FR-011`（「MUST NOT 寫入輸出資料夾以外的任何位置」）及 `SC-003`（「失敗時輸出資料夾沒有任何新增或變動的檔案」）在暫存寫入與失敗清理階段的約束邊界是否協調無衝突？ [Security, Consistency, Spec §FR-008, §FR-011, §SC-003] — **第 2 輪複查通過（@ `7493062`）**：`FR-008`、`FR-011`、`US2-AS3` 與 `SC-003` 已明確協調——暫存僅限記憶體或輸出資料夾內部（禁止寫入系統暫存資料夾），且結束時不論成功或失敗 MUST 清除所有暫存檔。
 - [x] CHK024 資安紅線（不自動執行附帶腳本、不連線網路、不寫入輸出資料夾以外位置、沿用 001 唯一驗證規則）是否已明確寫入規格？ [Security, Constitution §Security, Spec §FR-001, §FR-011] — 已確認：`FR-001` 與 `FR-011` 明確落實上述資安與離線限制。
 
 ## Dependencies & Assumptions
 
-- [ ] CHK025 `FR-014`（「格式說明文件 MUST 補充各 CLI 會得到什麼與完整範例三種輸出」）與已凍結之 `001-skill-format` 產出物邊界（避免修改已凍結之 001 契約，或明確交付位置與索引方式）是否已於規格或假設中釐清？ [Dependencies, Consistency, Constitution §I, Spec §FR-014, §Assumptions] — **[Low] 未通過**：001 格式說明文件位於 `specs/001-skill-format/contracts/skill-format.md`（屬已凍結功能）。建議於 `FR-014` 或 `Assumptions` 明訂 002 輸出說明與三種範例輸出之交付位置，避免與 001 凍結原則衝突。
+- [x] CHK025 `FR-014`、`Assumptions` 與 `Clarifications 2026-12-08` 之間，關於「已凍結之 `001-skill-format` 產出物邊界」（2026-12-08 經使用者核准將 `gemini` 改為 `antigravity` 並已於 001 `spec.md` 記錄凍結後變更，由 Developer 於 002 實作時同步更新 001／006，其餘 001 規則與文件不改動）是否一致無矛盾？ [Dependencies, Consistency, Conflict, Constitution §I, Spec §Clarifications 2026-12-08, §FR-014, §Assumptions, 001 §Clarifications] — **第 4 輪複查通過（@ `bdf2289`）**：`FR-014` 與 `Assumptions` 已補明 2026-12-08 `gemini`→`antigravity` 跨功能核准變更之唯一例外（並引用 `specs/001-skill-format/spec.md`），矛盾已消除。
 
 ## Notes
 
@@ -64,3 +64,6 @@
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers.
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify` and is preserved intact.
 - 初審結果（2026-12-04 @ `7679eb4`）：共 25 項，**9 項通過（`[x]`）、16 項未通過（`[ ]`：High 5、Medium 9、Low 2）**，判定 **`DOR: NOT READY`**。詳細審查報告與修改建議見 `.herdr-line/qa/1204-002-checklist.md`。
+- 第 2 輪複查結果（2026-12-07 @ `7493062`）：原 16 項未通過項目全數修訂到位、原 9 項通過項目無退化，共 **25 / 25 項通過（`[x]`）**，判定 **`DOR: READY`**，放行進入 SDD 步驟 #4 `/speckit.plan`。詳細複查報告見 `.herdr-line/qa/1207-002-recheck.md`。
+- 第 3 輪變更複查結果（2026-12-08 @ `f8159e3`，Gemini→Antigravity 規格變更）：共 25 項，**21 項通過（`[x]`）、4 項未通過（`[ ]`：High 1、Medium 3、Low 0）**，判定 **`DOR: NOT READY`**。詳細複查報告見 `.herdr-line/qa/1208-002-recheck.md`。
+- 第 4 輪複查結果（2026-12-08 @ `bdf2289`）：`CHK007`/`CHK008`/`CHK014`/`CHK025` 全數修訂到位、其餘 21 項無退化，共 **25 / 25 項通過（`[x]`）**，判定 **`DOR: READY`**，隨即進行 SDD 步驟 #6 `/speckit.analyze`（詳見 `.herdr-line/qa/1208-002-analyze.md`）。

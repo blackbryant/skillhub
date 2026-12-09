@@ -43,7 +43,7 @@ FAIL  skills/log-redact/SKILL.md
            → 例如 1.2.0、1.3.0-beta.1、1.2.0+build.1
 
 PASS  skills/pr-check/SKILL.md
-      name=pr-check  version=1.2.0  owner=@example-org/dev-team-a  targets=claude,codex,gemini
+      name=pr-check  version=1.2.0  owner=@example-org/dev-team-a  targets=claude,codex,antigravity
       scripts: scripts/check.ps1
       WARN SH-W101 tags (第 8 行): 不在格式定義內的欄位「tags」
            → 確認拼字；可用的鍵：name、version、description、owner、targets、min_cli、scripts
@@ -91,7 +91,7 @@ PASS  skills/pr-check/SKILL.md
         "name": "pr-check", "version": "1.2.0",
         "description": "提交 PR 前執行編譯、xUnit 與 OWASP 檢查清單",
         "owner": "@example-org/dev-team-a",
-        "targets": ["claude", "codex", "gemini"],
+        "targets": ["claude", "codex", "antigravity"],
         "minCli": { "claude": "2.0" },
         "scripts": ["scripts/check.ps1"]
       },

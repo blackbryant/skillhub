@@ -15,19 +15,19 @@ public class CliProcessTests
         Assert.Contains("PASS  Fixtures/seed/log-redact/SKILL.md", run.Stdout);
         Assert.Contains("PASS  Fixtures/seed/pr-check/SKILL.md", run.Stdout);
         Assert.DoesNotContain("FAIL", run.Stdout);
-        Assert.Contains("name=pr-check  version=1.0.0  owner=@example-org/dev-team-a  targets=claude,codex,gemini", run.Stdout);
-        Assert.Contains("name=log-redact  version=1.0.0  owner=@example-org/dev-team-b  targets=claude,gemini", run.Stdout);
+        Assert.Contains("name=pr-check  version=1.0.0  owner=@example-org/dev-team-a  targets=claude,codex,antigravity", run.Stdout);
+        Assert.Contains("name=log-redact  version=1.0.0  owner=@example-org/dev-team-b  targets=claude,antigravity", run.Stdout);
         Assert.Contains("scripts: scripts/check.ps1", run.Stdout);
         Assert.Contains("驗證 3 份 Skill：3 通過、0 失敗；錯誤 0 筆、警告 0 筆", run.Stdout);
     }
 
     [Fact]
-    public void Claude_and_gemini_only_lists_two_targets()
+    public void Claude_and_antigravity_only_lists_two_targets()
     {
-        var run = CliRunner.Run("validate", "Fixtures/valid/claude-gemini-only");
+        var run = CliRunner.Run("validate", "Fixtures/valid/claude-antigravity-only");
 
         Assert.Equal(0, run.ExitCode);
-        Assert.Contains("targets=claude,gemini", run.Stdout);
+        Assert.Contains("targets=claude,antigravity", run.Stdout);
         Assert.DoesNotContain("codex", run.Stdout);
     }
 

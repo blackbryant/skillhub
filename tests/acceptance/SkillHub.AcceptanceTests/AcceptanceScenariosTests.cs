@@ -19,7 +19,7 @@ public sealed class AcceptanceScenariosTests
             version: 1.0.0
             description: QA 驗收用合法 Skill 範例
             owner: "@example-org/qa-team"
-            targets: [claude, codex, gemini]
+            targets: [claude, codex, antigravity]
             ---
             # 驗收指令
 
@@ -32,7 +32,7 @@ public sealed class AcceptanceScenariosTests
         Assert.Contains("sample-skill", textRes.Stdout);
         Assert.Contains("1.0.0", textRes.Stdout);
         Assert.Contains("@example-org/qa-team", textRes.Stdout);
-        Assert.Contains("claude,codex,gemini", textRes.Stdout);
+        Assert.Contains("claude,codex,antigravity", textRes.Stdout);
 
         var jsonRes = await AcceptanceCli.RunAsync(ws.RootPath, "validate", "sample-skill", "--format", "json");
         Assert.Equal(0, jsonRes.ExitCode);
@@ -43,20 +43,20 @@ public sealed class AcceptanceScenariosTests
         Assert.Equal("1.0.0", skill.GetProperty("version").GetString());
         Assert.Equal("@example-org/qa-team", skill.GetProperty("owner").GetString());
         var targets = skill.GetProperty("targets").EnumerateArray().Select(e => e.GetString()!).ToArray();
-        Assert.Equal(["claude", "codex", "gemini"], targets);
+        Assert.Equal(["claude", "codex", "antigravity"], targets);
     }
 
     [Fact]
-    public async Task US1_AS2_ClaudeAndGeminiOnly_PassesWithExactTwoTargets()
+    public async Task US1_AS2_ClaudeAndAntigravityOnly_PassesWithExactTwoTargets()
     {
         using var ws = new TempAcceptanceWorkspace();
         ws.WriteSkill("two-targets", """
             ---
             name: two-targets
             version: 1.1.0
-            description: 僅支援 Claude 與 Gemini 的 Skill
+            description: 僅支援 Claude 與 Antigravity 的 Skill
             owner: "@example-org/qa-team"
-            targets: [claude, gemini]
+            targets: [claude, antigravity]
             ---
             執行步驟。
             """);
@@ -68,7 +68,7 @@ public sealed class AcceptanceScenariosTests
         var targets = doc.RootElement.GetProperty("results")[0]
             .GetProperty("skill").GetProperty("targets")
             .EnumerateArray().Select(e => e.GetString()!).ToArray();
-        Assert.Equal(["claude", "gemini"], targets);
+        Assert.Equal(["claude", "antigravity"], targets);
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public sealed class AcceptanceScenariosTests
             version: 1.0.0
             description: 附帶腳本的合法 Skill
             owner: "@example-org/qa-team"
-            targets: [claude, codex, gemini]
+            targets: [claude, codex, antigravity]
             scripts: [scripts/check.ps1, scripts/sub/lint.sh]
             ---
             執行附帶腳本說明。
@@ -237,7 +237,7 @@ public sealed class AcceptanceScenariosTests
         var suggestion = err.GetProperty("suggestion").GetString() ?? "";
         Assert.Contains("claude", suggestion);
         Assert.Contains("codex", suggestion);
-        Assert.Contains("gemini", suggestion);
+        Assert.Contains("antigravity", suggestion);
     }
 
     [Fact]
@@ -284,7 +284,7 @@ public sealed class AcceptanceScenariosTests
             version: 1.0.0
             description: 合法 Skill
             owner: "@example-org/qa-team"
-            targets: [claude, gemini]
+            targets: [claude, antigravity]
             extra_key: hello
             ---
             指令內容。

@@ -31,6 +31,30 @@ public static class FieldPatterns
 
     public static bool IsValidVersion(string value) => SemVer.IsMatch(value);
 
+    /// <summary>以同一個 SemVer regex 取出各段（003 SemVersion 共用，不另寫規則）。結尾換行不接受。</summary>
+    public static bool TryMatchSemVer(string value, out SemVerParts parts)
+    {
+        parts = default;
+        if (value.EndsWith('\n'))
+        {
+            return false;
+        }
+
+        var match = SemVer.Match(value);
+        if (!match.Success)
+        {
+            return false;
+        }
+
+        parts = new SemVerParts(
+            match.Groups[1].Value,
+            match.Groups[2].Value,
+            match.Groups[3].Value,
+            match.Groups[4].Success ? match.Groups[4].Value : null,
+            match.Groups[5].Success ? match.Groups[5].Value : null);
+        return true;
+    }
+
     public static bool IsValidOwner(string value) => Owner.IsMatch(value);
 
     /// <summary>看起來是個人帳號（<c>@alice</c>，沒有 <c>/團隊</c>）。</summary>
@@ -41,3 +65,6 @@ public static class FieldPatterns
     /// <summary>以 Unicode code point 計數（research R6）。</summary>
     public static int CodePointLength(string value) => value.EnumerateRunes().Count();
 }
+
+/// <summary>SemVer regex 的各段原文。</summary>
+public readonly record struct SemVerParts(string Major, string Minor, string Patch, string? PreRelease, string? Build);

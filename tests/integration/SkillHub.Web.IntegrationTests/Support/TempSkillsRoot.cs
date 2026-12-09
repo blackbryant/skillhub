@@ -14,7 +14,7 @@ internal sealed class TempSkillsRoot : IDisposable
     public string Path { get; }
 
     public static string ValidSkill(string name, string body = "# 指令\n照步驟執行。\n", string extra = "") =>
-        $"---\nname: {name}\nversion: 1.0.0\ndescription: {name} 的說明\nowner: \"@example-org/dev-team-a\"\ntargets: [claude, gemini]\n{extra}---\n{body}";
+        $"---\nname: {name}\nversion: 1.0.0\ndescription: {name} 的說明\nowner: \"@example-org/dev-team-a\"\ntargets: [claude, antigravity]\n{extra}---\n{body}";
 
     public TempSkillsRoot AddSkill(string relativeDir, string skillMd) =>
         AddBytes(System.IO.Path.Combine(relativeDir, "SKILL.md"), new UTF8Encoding(false).GetBytes(skillMd));

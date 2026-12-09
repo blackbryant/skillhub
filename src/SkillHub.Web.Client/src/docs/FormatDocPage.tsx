@@ -14,7 +14,7 @@ const fieldRows = [
   { key: "version", required: true, rule: "SemVer 2.0.0（不加 v、無前導零）", example: "1.0.0" },
   { key: "description", required: true, rule: "單行文字，1–200 字", example: "提交 PR 前執行編譯與檢查" },
   { key: "owner", required: true, rule: "GitHub 團隊 @組織/團隊，不接受個人帳號", example: '"@example-org/dev-team-a"' },
-  { key: "targets", required: true, rule: "至少一個：claude、codex、gemini", example: "[claude, codex, gemini]" },
+  { key: "targets", required: true, rule: "至少一個：claude、codex、antigravity", example: "[claude, codex, antigravity]" },
   { key: "min_cli", required: false, rule: "各 CLI 最低版本（鍵須在 targets 內）", example: '{ claude: "2.0" }' },
   { key: "scripts", required: false, rule: "Skill 資料夾內的相對路徑（不會自動執行）", example: "[scripts/check.ps1]" },
 ];

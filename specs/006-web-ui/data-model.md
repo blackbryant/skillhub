@@ -159,4 +159,4 @@ classDiagram
 | 詳細 | `loading` → `ready`／`notFound`／`connectionError` |
 | 線上驗證 | `idle`（按鈕停用：空內容）→ `validating` → `result`／`rejected`（SH-E202、E203 或前端檢查）／`requestFailed`（保留內容、恢復按鈕） |
 
-篩選條件（FR-003）：`keyword`（不分大小寫，比對 name、description、relativePath）、`cli`（`all`／`claude`／`codex`／`gemini`，單選）、`status`（`all`／`passed`／`failed`），三者取交集。
+篩選條件（FR-003）：`keyword`（不分大小寫，比對 name、description、relativePath）、`cli`（`all`／`claude`／`codex`／`antigravity`，單選）、`status`（`all`／`passed`／`failed`），三者取交集。

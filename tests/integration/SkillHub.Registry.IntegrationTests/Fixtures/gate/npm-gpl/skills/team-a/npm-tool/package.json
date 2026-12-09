@@ -1,0 +1,11 @@
+{
+  "name": "npm-tool",
+  "private": true,
+  "dependencies": {
+    "left-pad": "1.3.0",
+    "gpl-lib": "2.0.0"
+  },
+  "devDependencies": {
+    "range-lib": "^1.0.0"
+  }
+}

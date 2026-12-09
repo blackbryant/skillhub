@@ -12,7 +12,7 @@
 ## 共用型別（TypeScript 表示，前端 `src/api/types.ts` 照抄）
 
 ```ts
-type CliTarget = "claude" | "codex" | "gemini";
+type CliTarget = "claude" | "codex" | "antigravity";
 
 // 與 F01 JSON 輸出的 issue 完全相同（001 contracts/validation-result.schema.json）
 interface Issue {
@@ -100,7 +100,7 @@ interface SkillSummary {
     {
       "path": "pr-check/SKILL.md",
       "display": { "name": "pr-check", "version": "1.2.0", "description": "提交 PR 前執行檢查",
-                   "owner": "@example-org/dev-team-a", "targets": ["claude", "codex", "gemini"] },
+                   "owner": "@example-org/dev-team-a", "targets": ["claude", "codex", "antigravity"] },
       "passed": true, "errorCount": 0, "warningCount": 0, "hasDuplicateName": false
     }
   ]

@@ -2,7 +2,7 @@
 
 **Feature**: 006-web-ui | **Owner**: Developer | **Status**: Draft
 
-F01 的 `SH-E1xx`／`SH-W101–W103` 照用，定義見 [001 error-codes](../../001-skill-format/contracts/error-codes.md)。本文件只列 006 新增的代碼。編號規則沿用 F01：一經發佈不改號、不重用。
+F01 的 `SH-E1xx`／`SH-W101–W103` 照用，定義見 [001 error-codes](../../001-skill-format/contracts/error-codes.md)。本文件只列 006 新增的代碼。編號規則沿用 F01：一經發佈不改號、不重用。各功能的區段見 [共用編號表](../../003-registry-ci-gate/contracts/error-codes.md#共用編號表所有功能)（006：`SH-E201`–`SH-E209`、`SH-E299`、`SH-W104`–`SH-W105`）。
 
 ## 新增的驗證警告（出現在驗證結果的 `warnings`）
 

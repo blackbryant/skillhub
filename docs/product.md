@@ -9,7 +9,7 @@
 
 ## 1. 專案目的
 
-團隊已開始用 Claude Code、Codex CLI、Gemini CLI 輔助 C# / .NET 開發，但提示詞與 Skill 散落在個人電腦，造成：
+團隊已開始用 Claude Code、Codex CLI、Antigravity CLI 輔助 C# / .NET 開發，但提示詞與 Skill 散落在個人電腦，造成：
 
 - **重複造輪子**：同類 Skill（PR 自檢、Gherkin 轉測試）各自維護，品質不一致。
 - **無法跨工具共用**：三種 CLI 的指令格式不同，換工具就得重寫。

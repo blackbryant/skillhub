@@ -1,0 +1,3 @@
+exceptions:
+  - file: scripts/clean.ps1
+    line: "Remove-Item -Recurse -Force $env:TEMP/skillhub-cleanup"
