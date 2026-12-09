@@ -23,4 +23,13 @@ describe("SourceView", () => {
     expect(screen.getByText('<img src=x onerror="window.__xss=1">')).toBeInTheDocument();
     expect(container.querySelector("img")).toBeNull();
   });
+
+  it("highlights error and warning lines with classes only", () => {
+    const { container } = render(<SourceView text={"a\nb\nc"} errorLines={new Set([2])} warningLines={new Set([2, 3])} />);
+    const lines = container.querySelectorAll(".source-line");
+    expect(lines[0].className).toBe("source-line");
+    expect(lines[1].className).toBe("source-line is-err");
+    expect(lines[2].className).toBe("source-line is-warn");
+    expect(container.querySelector("[style]")).toBeNull();
+  });
 });

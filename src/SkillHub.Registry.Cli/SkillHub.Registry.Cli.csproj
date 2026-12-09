@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- skillhub-registry：Registry 維運工具（PR 閘門、覆蓋率、發佈、index），只在 CI 執行。見 specs/003-registry-ci-gate/plan.md -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>skillhub-registry</AssemblyName>
+    <RootNamespace>SkillHub.Registry.Cli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SkillHub.Application\SkillHub.Application.csproj" />
+    <ProjectReference Include="..\SkillHub.Infrastructure\SkillHub.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Serilog" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SkillHub.UnitTests" />
+    <InternalsVisibleTo Include="SkillHub.Registry.IntegrationTests" />
+  </ItemGroup>
+</Project>

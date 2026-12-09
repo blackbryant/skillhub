@@ -1,8 +1,10 @@
 using System.Reflection;
 using Serilog;
 using SkillHub.Application;
+using SkillHub.Application.Conversion;
 using SkillHub.Domain;
 using SkillHub.Infrastructure;
+using SkillHub.Infrastructure.Conversion;
 using SkillHub.Infrastructure.Logging;
 
 namespace SkillHub.Cli;
@@ -38,6 +40,8 @@ public static class CliApp
                 case CliCommand.Version:
                     await stdout.WriteLineAsync($"skillhub {ToolVersion}").ConfigureAwait(false);
                     return ExitCodes.Passed;
+                case CliCommand.Convert:
+                    return await ConvertAsync(options, stdout, logger, stdoutIsTerminal, cancellationToken).ConfigureAwait(false);
                 default:
                     return await ValidateAsync(options, stdout, logger, stdoutIsTerminal, cancellationToken).ConfigureAwait(false);
             }
@@ -83,6 +87,42 @@ public static class CliApp
 
         logger.Debug("驗證完成，{Count} 份，耗時 {ElapsedMs} ms", report.Results.Count, stopwatch.ElapsedMilliseconds);
         return report.Passed ? ExitCodes.Passed : ExitCodes.ValidationFailed;
+    }
+
+    /// <summary>002 contracts/cli-convert.md。日誌只記錄路徑、碼與耗時，不記錄指令內容與腳本內容。</summary>
+    private static async Task<int> ConvertAsync(CliOptions options, TextWriter stdout, ILogger logger, bool stdoutIsTerminal, CancellationToken cancellationToken)
+    {
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        var fileSystem = new PhysicalSkillFileSystem();
+        var useCase = new ConvertSkillsUseCase(
+            new FileSystemSkillLocator(),
+            new FileSkillDocumentReader(),
+            fileSystem,
+            new ScriptContentReader(),
+            new AtomicOutputWriter(),
+            new OutputPathGuard(fileSystem));
+
+        logger.Debug("開始轉換 {Path} → {Out}", options.Path, options.Out);
+        var report = await useCase.ExecuteAsync(new ConversionRequest(options.Path!, options.Out!, options.Targets), cancellationToken).ConfigureAwait(false);
+        foreach (var result in report.Results)
+        {
+            logger.Debug("{Path} {Status} {Codes}", result.Path, result.Passed ? "OK" : "FAIL", result.Errors.Select(e => e.Code).ToArray());
+        }
+
+        var workingDirectory = Directory.GetCurrentDirectory();
+        if (options.Format == OutputFormat.Json)
+        {
+            ConvertJsonWriter.Write(report, stdout, workingDirectory, options.Ci ? "ci" : "normal");
+        }
+        else
+        {
+            var color = stdoutIsTerminal && !options.Ci && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("NO_COLOR"));
+            ConvertTextWriter.Write(report, stdout, workingDirectory, color);
+        }
+
+        await stdout.FlushAsync(cancellationToken).ConfigureAwait(false);
+        logger.Debug("轉換完成，{Count} 份，耗時 {ElapsedMs} ms", report.Results.Count, stopwatch.ElapsedMilliseconds);
+        return report.Passed ? ExitCodes.Passed : ExitCodes.ConversionFailed;
     }
 
     /// <summary>Serilog 只輸出到 stderr；預設 Warning，--verbose 為 Debug（research R11）。</summary>

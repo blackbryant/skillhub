@@ -1,0 +1,10 @@
+# gitleaks 設定（FR-003）。修改需安全負責人核准（FR-005a）。
+# 沿用 gitleaks 內建規則；只放行測試用的假機密樣本。
+title = "SkillHub gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "測試用假機密樣本（只在 tests/**/Fixtures/secrets/ 下）"
+paths = ['''^tests/.+/Fixtures/secrets/''']

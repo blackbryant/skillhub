@@ -32,10 +32,20 @@ const components: Components = {
     typeof src === "string" && WEB_IMAGE.test(src) ? <img src={src} alt={alt ?? ""} /> : <span className="image-alt">{alt}</span>,
 };
 
-export function SafeMarkdown({ markdown }: { markdown: string }) {
+// 頁面已有自己的 <h1>（FR-018：每頁只有一個 h1），Markdown 內的標題一律降一級
+const demoted: Components = {
+  ...components,
+  h1: ({ children }) => <h2>{children}</h2>,
+  h2: ({ children }) => <h3>{children}</h3>,
+  h3: ({ children }) => <h4>{children}</h4>,
+  h4: ({ children }) => <h5>{children}</h5>,
+  h5: ({ children }) => <h6>{children}</h6>,
+};
+
+export function SafeMarkdown({ markdown, demoteHeadings = false }: { markdown: string; demoteHeadings?: boolean }) {
   return (
     <div className="markdown">
-      <Markdown remarkPlugins={[remarkHtmlAsText]} urlTransform={defaultUrlTransform} components={components}>
+      <Markdown remarkPlugins={[remarkHtmlAsText]} urlTransform={defaultUrlTransform} components={demoteHeadings ? demoted : components}>
         {markdown}
       </Markdown>
     </div>

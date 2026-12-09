@@ -24,7 +24,7 @@ describe("filterSkills", () => {
   });
 
   it("filters by supported CLI", () => {
-    expect(paths({ ...emptyFilters, cli: "gemini" })).toEqual(["gherkin-to-tests/SKILL.md", "pr-check/SKILL.md"]);
+    expect(paths({ ...emptyFilters, cli: "antigravity" })).toEqual(["gherkin-to-tests/SKILL.md", "pr-check/SKILL.md"]);
     expect(paths({ ...emptyFilters, cli: "codex" })).toEqual(["log-redact/SKILL.md", "pr-check/SKILL.md"]);
     expect(paths({ ...emptyFilters, cli: "claude" })).toEqual(["gherkin-to-tests/SKILL.md", "pr-check/SKILL.md"]);
   });
@@ -35,8 +35,8 @@ describe("filterSkills", () => {
   });
 
   it("combines all conditions as an intersection", () => {
-    expect(paths({ keyword: "檢查", cli: "gemini", status: "passed" })).toEqual(["pr-check/SKILL.md"]);
+    expect(paths({ keyword: "檢查", cli: "antigravity", status: "passed" })).toEqual(["pr-check/SKILL.md"]);
     expect(paths({ keyword: "gherkin", cli: "codex", status: "all" })).toEqual([]);
-    expect(paths({ keyword: "", cli: "gemini", status: "failed" })).toEqual([]);
+    expect(paths({ keyword: "", cli: "antigravity", status: "failed" })).toEqual([]);
   });
 });

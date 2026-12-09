@@ -15,6 +15,7 @@
     <ProjectReference Include="..\..\..\src\SkillHub.Infrastructure\SkillHub.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\src\SkillHub.Cli\SkillHub.Cli.csproj" />
     <ProjectReference Include="..\..\..\src\SkillHub.Web\SkillHub.Web.csproj" />
+    <ProjectReference Include="..\..\..\src\SkillHub.Registry.Cli\SkillHub.Registry.Cli.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

@@ -45,7 +45,7 @@ public sealed class CatalogApiTests : IDisposable
         Assert.False(string.IsNullOrEmpty(display.GetProperty("description").GetString()));
         Assert.StartsWith("@example-org/", display.GetProperty("owner").GetString());
         Assert.NotEmpty(display.GetProperty("targets").EnumerateArray());
-        Assert.All(display.GetProperty("targets").EnumerateArray(), t => Assert.Contains(t.GetString(), new[] { "claude", "codex", "gemini" }));
+        Assert.All(display.GetProperty("targets").EnumerateArray(), t => Assert.Contains(t.GetString(), new[] { "claude", "codex", "antigravity" }));
     }
 
     [Fact]

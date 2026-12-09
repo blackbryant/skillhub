@@ -18,6 +18,8 @@
   <ItemGroup>
     <None Include="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\SkillHub.IntegrationTests\Fixtures\**\*" LinkBase="FX" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 006 FR-016：前端範本只有一份，整合測試用 F01 引擎實測（TemplateValidationTests） -->
+    <None Include="..\..\..\src\SkillHub.Web.Client\src\validate\templates.json" Link="ClientTemplates\templates.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

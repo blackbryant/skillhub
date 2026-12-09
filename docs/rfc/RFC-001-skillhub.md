@@ -10,7 +10,7 @@
 
 ## 1. 摘要
 
-建立公司內部 Skill Registry 與 .NET CLI 安裝器。作者只維護一份 `SKILL.md`，CI 自動轉換為 Claude Code、Codex CLI、Gemini CLI 的格式並發佈；使用者以 `skillhub install <name> --target <cli>` 安裝，安裝時驗證 SHA-256。
+建立公司內部 Skill Registry 與 .NET CLI 安裝器。作者只維護一份 `SKILL.md`，CI 自動轉換為 Claude Code、Codex CLI、Antigravity CLI 的格式（2026-12-08 決議以 Antigravity CLI 取代 Gemini CLI）並發佈；使用者以 `skillhub install <name> --target <cli>` 安裝，安裝時驗證 SHA-256。
 
 ## 2. 動機
 
@@ -43,8 +43,8 @@ flowchart LR
   H -->|讀 index.json 下載| F
   H -->|驗證 sha256| H
   H --> I[.claude/skills]
-  H --> J[.codex/skills 或 AGENTS.md]
-  H --> K[.gemini/commands/*.toml]
+  H --> J[.agents/skills 或 AGENTS.md（Codex）]
+  H --> K[.agents/skills（Antigravity，與 Codex 共用）]
 ```
 
 ### 4.2 Repo 結構
@@ -69,8 +69,8 @@ name: pr-check              # kebab-case，全域唯一
 version: 1.2.0              # semver
 description: 提交 PR 前執行編譯、xUnit 與 OWASP 檢查清單
 owner: dev-team-a           # 必填，對應 CODEOWNERS
-targets: [claude, codex, gemini]
-min_cli: { claude: "2.0", codex: "0.40", gemini: "0.10" }
+targets: [claude, codex, antigravity]
+min_cli: { claude: "2.0", codex: "0.40", antigravity: "1.2" }
 scripts: [scripts/check.ps1]
 ---
 （Markdown 指令內容）
@@ -81,8 +81,8 @@ scripts: [scripts/check.ps1]
 | Target | 輸出位置 | 轉換方式 |
 | --- | --- | --- |
 | claude | `.claude/skills/<name>/SKILL.md` | 原檔複製，保留 scripts |
-| codex | `.codex/skills/<name>/SKILL.md`（不支援時 fallback 附加至 `AGENTS.md` 區塊） | 原檔複製；fallback 以 `<!-- skillhub:<name> -->` 標記區塊 |
-| gemini | `.gemini/commands/<name>.toml` | `description` → description，內文 → prompt |
+| codex | `.agents/skills/<name>/SKILL.md`（不支援時 fallback 附加至 `AGENTS.md` 區塊） | 原檔複製；fallback 以 `<!-- skillhub:<name> -->` 標記區塊 |
+| antigravity | `.agents/skills/<name>/SKILL.md`（與 codex 共用同一批檔案） | 原檔複製，保留 scripts；詳細規則見 `specs/002-format-converter/contracts/cli-convert.md` |
 
 > 各 CLI 格式變動快，轉換器以快照測試鎖定輸出，CLI 改版時由 QA 重新實測。
 

@@ -1,0 +1,17 @@
+[
+  {
+    "id": "minimal",
+    "label": "最小可用範本",
+    "content": "---\nname: my-first-skill\nversion: 1.0.0\ndescription: 用一行文字說明這個 Skill 幫團隊完成什麼工作\nowner: \"@example-org/dev-team-a\"\ntargets: [claude, antigravity]\n---\n# 我的第一個 Skill\n\n請依序協助確認下列項目：\n1. 確認輸入內容已完成個資與機密去識別化。\n2. 依團隊規範產出簡潔明確的檢查結果。\n"
+  },
+  {
+    "id": "with-script",
+    "label": "含腳本範本",
+    "content": "---\nname: pr-check\nversion: 1.0.0\ndescription: 提交 PR 前執行編譯、xUnit 與 OWASP 檢查清單\nowner: \"@example-org/dev-team-a\"\ntargets: [claude, codex, antigravity]\nmin_cli: { claude: \"2.0\", codex: \"0.40\", antigravity: \"1.2\" }\nscripts: [scripts/check.ps1]\n---\n# PR 自檢\n\n提交 PR 前，請依序確認：\n1. 執行 `dotnet build`，確認沒有警告。\n2. 執行 `dotnet test`，確認全部測試通過。\n3. 對照 OWASP Top 10 檢查清單，確認本次變更無資安風險。\n"
+  },
+  {
+    "id": "broken",
+    "label": "出錯練習題",
+    "content": "---\nname: deploy-helper\nversion: v1.2\ndescription: 檢查部署設定與回滾清單（出錯練習題）\nowner: \"@alice\"\ntargets: [claude, antigravity]\nscripts: [../shared/deploy.ps1]\ntags: [ops, release]\n---\n# 部署前檢查\n\n發布前確認回滾腳本與健康檢查端點。\n"
+  }
+]

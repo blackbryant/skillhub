@@ -19,3 +19,11 @@ it.each(forbidden)("no source file uses %s", (pattern) => {
     .map(([file]) => file);
   expect(offenders).toEqual([]);
 });
+
+// FR-008、ui-spec.md 1.2：CSP 不允許行內樣式——JSX 不得用 style 屬性，JS 不得改 element.style
+it.each(["style={", "style=\"", ".style.", "setAttribute(\"style\""])("no source file sets inline style via %s", (pattern) => {
+  const offenders = Object.entries(sources)
+    .filter(([, text]) => text.includes(pattern))
+    .map(([file]) => file);
+  expect(offenders).toEqual([]);
+});

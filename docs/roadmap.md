@@ -15,10 +15,10 @@ RICE 計分：Reach（1 個 Sprint 內影響人數）× Impact（0.5–3）× Co
 | ID | 功能 | MoSCoW | R | I | C | E | RICE | 階段 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | F01 | 統一 Skill 格式（SKILL.md + frontmatter）與 JSON Schema 驗證 | Must | 15 | 3 | 90% | 2 | 20.3 | MVP |
-| F02 | 格式轉換器（→ Claude / Codex / Gemini） | Must | 15 | 3 | 70% | 3 | 10.5 | MVP |
-| F03 | Skill Registry（內部 Git repo + semver tag + index.json） | Must | 15 | 2 | 90% | 1 | 27.0 | MVP |
+| F02 | 格式轉換器（→ Claude / Codex / Antigravity） | Must | 15 | 3 | 70% | 6.75 | 4.7 | MVP（2026-12-08 PM 核准 002 tasks 估時：原 3 人天 → 6.75，含 QA 補齊需求與 gemini→antigravity 跨功能改名；Spec Freeze） |
+| F03 | Skill Registry（內部 Git repo + semver tag + index.json） | Must | 15 | 2 | 90% | 6 | 4.5 | MVP（2026-12-04 依 003 plan 重估：原 1 人天 → 6，Phase B 發佈＋index.json） |
 | F04 | CLI 安裝器：install / update / uninstall / list / search | Must | 15 | 3 | 80% | 5 | 7.2 | MVP |
-| F05 | CI 品質閘門：Schema、gitleaks、危險指令、套件授權檢查 | Must | 15 | 3 | 80% | 3 | 12.0 | MVP |
+| F05 | CI 品質閘門：Schema、gitleaks、危險指令、套件授權檢查 | Must | 15 | 3 | 80% | 7 | 5.1 | MVP（2026-12-04 依 003 plan 重估：原 3 人天 → 7，含 PR 閘門與雙 OS 程式碼 CI；增加來自 QA 補上的 lock 檔授權、逐行例外、可重現套件、並發寫入、覆蓋率合併） |
 | F06 | 安裝時 SHA-256 完整性驗證、僅允許內部來源 | Must | 15 | 2 | 90% | 1 | 27.0 | MVP |
 | F07 | 3 個種子 Skill（PR 自檢、Gherkin 轉測試、Log 去識別化） | Must | 15 | 2 | 80% | 3 | 8.0 | MVP |
 | F08 | `skillhub new` 樣板產生器（Skill 作者用） | Should | 5 | 1 | 80% | 1 | 4.0 | MVP+ |
@@ -45,9 +45,9 @@ Feature: 安裝 Skill
     And 本機 skillhub.lock.json 記錄 name、version "1.2.0"、target、sha256
     And 結束碼為 0
 
-  Scenario: 安裝到 Gemini CLI
-    When 執行 "skillhub install pr-check --target gemini"
-    Then 產生 ".gemini/commands/pr-check.toml" 且 TOML 可被解析
+  Scenario: 安裝到 Antigravity CLI
+    When 執行 "skillhub install pr-check --target antigravity"
+    Then 檔案寫入 ".agents/skills/pr-check/SKILL.md"（與 Codex 原生共用）
     And 結束碼為 0
 
   Scenario: 完整性驗證失敗

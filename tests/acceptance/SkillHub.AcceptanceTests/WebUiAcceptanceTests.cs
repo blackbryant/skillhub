@@ -26,7 +26,7 @@ public sealed class WebUiAcceptanceTests
             version: 1.0.0
             description: 含未知欄位警告但非同名
             owner: "@example-org/qa-team"
-            targets: [claude, gemini]
+            targets: [claude, antigravity]
             extra_tag: info
             ---
             合法指令。
@@ -63,7 +63,7 @@ public sealed class WebUiAcceptanceTests
             version: 1.0.0
             description: 同名 Skill B
             owner: "@example-org/team-b"
-            targets: [gemini]
+            targets: [antigravity]
             ---
             指令 B。
             """);
@@ -196,8 +196,8 @@ public sealed class WebUiAcceptanceTests
             version: 1.2.0
             description: 附帶腳本的合法 Skill
             owner: "@example-org/qa-team"
-            targets: [claude, gemini]
-            min_cli: { claude: "2.0", gemini: "0.10" }
+            targets: [claude, antigravity]
+            min_cli: { claude: "2.0", antigravity: "1.2" }
             scripts: [scripts/run.ps1]
             ---
             # 測試指令
@@ -377,7 +377,7 @@ public sealed class WebUiAcceptanceTests
             version: 1.0.0
             description: 線上驗證合法含腳本
             owner: "@example-org/qa-team"
-            targets: [claude, gemini]
+            targets: [claude, antigravity]
             scripts: [scripts/run.ps1]
             ---
             指令內容。
@@ -521,7 +521,7 @@ public sealed class WebUiAcceptanceTests
         // QA 獨立錯誤／合法範例集（非檔案系統案例）
         var pureContentCases = new Dictionary<string, string>
         {
-            ["ok-basic"] = "---\nname: ok-basic\nversion: 1.0.0\ndescription: 合法範例\nowner: \"@example-org/qa-team\"\ntargets: [claude, gemini]\n---\n指令內容。\n",
+            ["ok-basic"] = "---\nname: ok-basic\nversion: 1.0.0\ndescription: 合法範例\nowner: \"@example-org/qa-team\"\ntargets: [claude, antigravity]\n---\n指令內容。\n",
             ["no-frontmatter"] = "# 缺描述區塊\n內文。\n",
             ["unclosed-frontmatter"] = "---\nname: unclosed\nversion: 1.0.0\n",
             ["broken-yaml"] = "---\nname: broken\ntargets: [claude\n---\n內文。\n",
@@ -679,7 +679,7 @@ public sealed class WebUiAcceptanceTests
                 version: 1.0.0
                 description: 效能驗收測試第 {i} 份 Skill
                 owner: "@example-org/qa-team"
-                targets: [claude, codex, gemini]
+                targets: [claude, codex, antigravity]
                 ---
                 # 效能測試 {i}
                 指令內容。
@@ -703,6 +703,96 @@ public sealed class WebUiAcceptanceTests
         using var doc = JsonDocument.Parse(body);
         Assert.Equal(50, doc.RootElement.GetProperty("skills").GetArrayLength());
         Assert.True(sw.ElapsedMilliseconds < 1000, $"SC-002 後端目錄 API 50 份 Skill 耗時 {sw.ElapsedMilliseconds} ms >= 1000 ms");
+    }
+
+    [Fact]
+    public async Task Web_US4_FR016_ThreeFrontendTemplates_LiveApiAndCliParity()
+    {
+        var templatesPath = Path.Combine(
+            AcceptanceCli.RepoRoot, "src", "SkillHub.Web.Client", "src", "validate", "templates.json");
+        Assert.True(File.Exists(templatesPath), $"找不到前端範本檔：{templatesPath}");
+
+        using var tplDoc = JsonDocument.Parse(File.ReadAllText(templatesPath, Utf8NoBom));
+        var templates = tplDoc.RootElement.EnumerateArray()
+            .Select(e => (
+                Id: e.GetProperty("id").GetString()!,
+                Label: e.GetProperty("label").GetString()!,
+                Content: e.GetProperty("content").GetString()!))
+            .ToList();
+
+        Assert.Equal(["minimal", "with-script", "broken"], templates.Select(t => t.Id).ToArray());
+        Assert.Equal(["最小可用範本", "含腳本範本", "出錯練習題"], templates.Select(t => t.Label).ToArray());
+        Assert.All(templates, t => Assert.DoesNotContain("\r", t.Content));
+
+        using var ws = new TempAcceptanceWorkspace();
+        await using var app = await RunningWebApp.StartAsync(ws.RootPath);
+
+        // FR-016：不新增後端範本 API（未知 /api/templates 回 404 SH-E204）
+        using (var tplApi = await app.Http.GetAsync("/api/templates"))
+        {
+            Assert.Equal(HttpStatusCode.NotFound, tplApi.StatusCode);
+            using var errDoc = JsonDocument.Parse(await tplApi.Content.ReadAsStringAsync());
+            Assert.Equal("SH-E204", errDoc.RootElement.GetProperty("error").GetProperty("code").GetString());
+        }
+
+        // 範本 1：最小可用範本 -> 通過，0 錯誤、0 警告，與 CLI 一致
+        var minimal = templates.Single(t => t.Id == "minimal");
+        using (var resp = await PostJsonAsync(app.Http, "/api/validate", new { content = minimal.Content }))
+        {
+            Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+            var result = doc.RootElement.GetProperty("result");
+            Assert.True(result.GetProperty("passed").GetBoolean());
+            Assert.Empty(ExtractTuples(result, "errors"));
+            Assert.Empty(ExtractTuples(result, "warnings"));
+
+            ws.WriteSkill("tpl-minimal", minimal.Content);
+            var cli = await AcceptanceCli.RunAsync(ws.RootPath, "validate", "tpl-minimal", "--ci");
+            Assert.Equal(0, cli.ExitCode);
+            using var cliDoc = AcceptanceCli.ParseJson(cli);
+            var cliResult = cliDoc.RootElement.GetProperty("results")[0];
+            Assert.Equal(ExtractTuples(cliResult, "errors"), ExtractTuples(result, "errors"));
+            Assert.Equal(ExtractTuples(cliResult, "warnings"), ExtractTuples(result, "warnings"));
+        }
+
+        // 範本 2：含腳本範本 -> 通過，0 錯誤、1 警告 SH-W104|scripts[0]|8（FR-007）
+        var withScript = templates.Single(t => t.Id == "with-script");
+        using (var resp = await PostJsonAsync(app.Http, "/api/validate", new { content = withScript.Content }))
+        {
+            Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+            var result = doc.RootElement.GetProperty("result");
+            Assert.True(result.GetProperty("passed").GetBoolean());
+            Assert.Empty(ExtractTuples(result, "errors"));
+            Assert.Equal([("SH-W104", "scripts[0]", 8)], ExtractTuples(result, "warnings"));
+            Assert.Contains(
+                "線上驗證無法確認腳本檔案",
+                result.GetProperty("warnings")[0].GetProperty("message").GetString());
+        }
+
+        // 範本 3：出錯練習題 -> 失敗 3 錯誤 + 1 警告，與 CLI 100% 一致
+        var broken = templates.Single(t => t.Id == "broken");
+        using (var resp = await PostJsonAsync(app.Http, "/api/validate", new { content = broken.Content }))
+        {
+            Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+            var result = doc.RootElement.GetProperty("result");
+            Assert.False(result.GetProperty("passed").GetBoolean());
+            var errors = ExtractTuples(result, "errors");
+            var warnings = ExtractTuples(result, "warnings");
+            Assert.Equal(
+                [("SH-E112", "version", 3), ("SH-E114", "owner", 5), ("SH-E118", "scripts[0]", 7)],
+                errors);
+            Assert.Equal([("SH-W101", "tags", 8)], warnings);
+
+            ws.WriteSkill("tpl-broken", broken.Content);
+            var cli = await AcceptanceCli.RunAsync(ws.RootPath, "validate", "tpl-broken", "--ci");
+            Assert.Equal(10, cli.ExitCode);
+            using var cliDoc = AcceptanceCli.ParseJson(cli);
+            var cliResult = cliDoc.RootElement.GetProperty("results")[0];
+            Assert.Equal(ExtractTuples(cliResult, "errors"), errors);
+            Assert.Equal(ExtractTuples(cliResult, "warnings"), warnings);
+        }
     }
 
     private static Task<HttpResponseMessage> PostJsonAsync(HttpClient http, string url, object payload, bool expectContinue = false)

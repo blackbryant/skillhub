@@ -17,8 +17,8 @@ export function IssueTable({ title, issues }: { title: string; issues: Issue[] }
         <tbody>
           {issues.map((issue, i) => (
             <tr key={`${issue.code}-${issue.field}-${issue.line}-${i}`}>
-              <td>{issue.code}</td>
-              <td>{issue.field}</td>
+              <td className={issue.severity === "warning" ? "code-warn" : "code-err"}>{issue.code}</td>
+              <td className="mono">{issue.field}</td>
               <td>{issue.line > 0 ? issue.line : "—"}</td>
               <td>{issue.message}</td>
               <td>{issue.suggestion}</td>

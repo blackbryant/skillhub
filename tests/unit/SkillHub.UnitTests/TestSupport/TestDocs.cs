@@ -16,7 +16,7 @@ public static class TestDocs
         "version: 1.2.0\n" +
         "description: 提交 PR 前執行檢查\n" +
         "owner: \"@example-org/dev-team-a\"\n" +
-        "targets: [claude, codex, gemini]\n";
+        "targets: [claude, codex, antigravity]\n";
 
     public static SkillDocument Parse(string skillMd)
     {

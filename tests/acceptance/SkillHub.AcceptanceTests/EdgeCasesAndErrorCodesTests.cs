@@ -415,7 +415,7 @@ public sealed class EdgeCasesAndErrorCodesTests
             version: 1.0.0
             description: 重複支援值
             owner: "@example-org/qa-team"
-            targets: [claude, gemini, claude]
+            targets: [claude, antigravity, claude]
             ---
             指令內容。
             """);
@@ -435,7 +435,7 @@ public sealed class EdgeCasesAndErrorCodesTests
         Assert.True(result.GetProperty("passed").GetBoolean());
         Assert.Equal("SH-W102", result.GetProperty("warnings")[0].GetProperty("code").GetString());
         var targets = result.GetProperty("skill").GetProperty("targets").EnumerateArray().Select(e => e.GetString()!).ToArray();
-        Assert.Equal(["claude", "gemini"], targets);
+        Assert.Equal(["claude", "antigravity"], targets);
     }
 
     [Fact]
@@ -550,8 +550,8 @@ public sealed class EdgeCasesAndErrorCodesTests
             version: 1.0.0
             description: 合法最低版本需求
             owner: "@example-org/qa-team"
-            targets: [claude, gemini]
-            min_cli: { claude: "2.0", gemini: "0.10.1" }
+            targets: [claude, antigravity]
+            min_cli: { claude: "2.0", antigravity: "1.2.0" }
             ---
             指令內容。
             """);

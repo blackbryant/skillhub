@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skillhub.example/schemas/gate-report-1.0.json",
+  "title": "SkillHub Registry Gate Report",
+  "description": "003-registry-ci-gate FR-009。`skillhub-registry gate --out` 與 `publish` 的發佈前檢查都輸出這個格式。任何欄位都不得包含機密原文。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "tool", "mode", "passed", "base", "head", "summary", "skills", "repository"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": { "name": { "const": "skillhub-registry" }, "version": { "type": "string" } }
+    },
+    "mode": { "enum": ["pr", "publish"] },
+    "passed": { "type": "boolean" },
+    "base": { "type": ["string", "null"], "description": "pr：base commit；publish：null" },
+    "head": { "type": "string", "description": "pr：head commit；publish：tag 指向的 commit" },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skills", "passedSkills", "failedSkills", "errors", "warnings"],
+      "properties": {
+        "skills": { "type": "integer", "minimum": 0 },
+        "passedSkills": { "type": "integer", "minimum": 0 },
+        "failedSkills": { "type": "integer", "minimum": 0 },
+        "errors": { "type": "integer", "minimum": 0 },
+        "warnings": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "skills": {
+      "description": "依 path 序數排序",
+      "type": "array",
+      "items": { "$ref": "#/$defs/skill" }
+    },
+    "repository": {
+      "description": "不屬於任何 Skill 的結果：Skill 以外檔案的機密命中、保護檔提醒（SH-W305）、下架紀錄檢查（SH-E314）",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checks"],
+      "properties": { "checks": { "type": "array", "items": { "$ref": "#/$defs/check" } } }
+    }
+  },
+  "$defs": {
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "name", "change", "passed", "checks", "exceptionsUsed"],
+      "properties": {
+        "path": { "type": "string", "description": "SKILL.md 相對 repo 根目錄的路徑，/ 分隔" },
+        "name": { "type": ["string", "null"], "description": "讀不到 name 時為 null" },
+        "change": { "enum": ["added", "modified", "deleted", "full"], "description": "full＝publish 模式的整份檢查" },
+        "passed": { "type": "boolean" },
+        "checks": { "type": "array", "items": { "$ref": "#/$defs/check" } },
+        "exceptionsUsed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["file", "line", "lineNumber", "rules", "reason"],
+            "properties": {
+              "file": { "type": "string" },
+              "line": { "type": "string", "description": "例外清單登記的整行內容（危險指令本身，不是機密）" },
+              "lineNumber": { "type": "integer", "minimum": 1 },
+              "rules": { "type": "array", "items": { "type": "string" } },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["check", "status", "issues"],
+      "properties": {
+        "check": {
+          "enum": ["encoding", "format", "owner-team", "unique-name", "dangerous-commands", "licenses", "secrets", "source-deletion", "protected-files", "deprecations"]
+        },
+        "status": { "enum": ["pass", "fail", "skipped"] },
+        "skippedReason": { "type": "string" },
+        "issues": { "type": "array", "items": { "$ref": "#/$defs/issue" } }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity", "file", "line", "message", "suggestion"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^SH-[EW]\\d{3}$" },
+        "severity": { "enum": ["error", "warning"] },
+        "file": { "type": "string", "description": "相對 repo 根目錄，/ 分隔" },
+        "line": { "type": "integer", "minimum": 0, "description": "0＝不適用" },
+        "field": { "type": "string", "description": "001 格式錯誤的欄位；其他檢查可省略" },
+        "rule": { "type": "string", "description": "危險指令規則 id 或 gitleaks 規則 id" },
+        "package": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ecosystem", "name", "version"],
+          "properties": {
+            "ecosystem": { "enum": ["npm", "nuget"] },
+            "name": { "type": "string" },
+            "version": { "type": "string" },
+            "license": { "type": ["string", "null"] }
+          }
+        },
+        "related": { "type": "array", "items": { "type": "string" }, "description": "名稱重複時的其他 SKILL.md 路徑" },
+        "message": { "type": "string" },
+        "suggestion": { "type": "string" }
+      }
+    }
+  }
+}

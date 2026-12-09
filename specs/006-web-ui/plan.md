@@ -1,6 +1,6 @@
 # Implementation Plan: SkillHub 網頁畫面（Skill 目錄與線上驗證）
 
-**Branch**: `006-web-ui`（實作在 `developer` 分支） | **Date**: 2026-12-03 | **Spec**: [spec.md](./spec.md)
+**Branch**: `006-web-ui`（實作在 `developer` 分支） | **Date**: 2026-12-03（2026-12-04 補「介面改版」） | **Spec**: [spec.md](./spec.md)、[ui-spec.md](./ui-spec.md)
 
 **Input**: Feature specification from `specs/006-web-ui/spec.md`（Status: Clarified；QA DoR PASS 25/25）
 
@@ -158,10 +158,33 @@ tests/
 - Phase 0：[research.md](./research.md)（R1–R19，沒有未解決的 `NEEDS CLARIFICATION`）
 - Phase 1：[data-model.md](./data-model.md)、[contracts/web-api.md](./contracts/web-api.md)、[contracts/error-codes.md](./contracts/error-codes.md)、[contracts/ui-pages.md](./contracts/ui-pages.md)、[quickstart.md](./quickstart.md)
 
+## 2026-12-04 介面改版（C 版「第一次用」：US4、FR-014–FR-018）
+
+**Input**: spec.md Session 2026-12-04（使用者選定 uiux C 版）、[ui-spec.md](./ui-spec.md)、原型 `docs/design/006-redesign/v-c.html`。
+
+**範圍**：只改前端 `src/SkillHub.Web.Client` 與 1 個 Web 整合測試；**後端行為、API、錯誤碼不變**（不新增端點，範本放前端）。
+
+| 需求 | 做法 | 主要檔案 |
+| --- | --- | --- |
+| FR-014、US4 情境 1–3 | 首頁上方「今天想做什麼？」＋ 3 個任務入口，下方接目錄。「找 Skill」捲到 `#catalog-anchor` 並聚焦搜尋框；「照範本寫」「檢查檔案」用 React Router `state.initialFocus` 進 `/validate`（不污染網址），頁面掛載後聚焦對應按鈕 | `catalog/CatalogPage.tsx`、`navigation.ts`、`validate/ValidatePage.tsx` |
+| FR-015 | CLI／狀態篩選由 `<select>` 改為 `role="group"` 內的 `button[aria-pressed]` 單選選項；篩選規則（`filterSkills.ts`）不變 | `catalog/CatalogPage.tsx` |
+| FR-016、US4 情境 4–5 | 3 個範本只存一份 `validate/templates.json`：前端 import；Web 整合測試讀同一份檔案，以 F01 引擎（`POST /api/validate` 與 `skillhub validate --ci`）實測預期結果。覆蓋前以 `ConfirmDialog`（alertdialog、焦點在取消、Esc、focus trap、還原焦點）詢問 | `validate/templates.json`、`components/ConfirmDialog.tsx`、`WIT/TemplateValidationTests.cs` |
+| FR-017、US4 情境 6 | 必填欄位清單狀態只由後端 `ValidationResult` 推導（純函式 `fieldStatuses`）：無結果／內容已變更 → 尚未驗證；SH-E101–E104 → 無法判斷；`errors[].field` 等於或以 `鍵[`／`鍵.` 開頭 → 未通過。前端不解析編輯區文字（FR-006） | `validate/requiredFields.ts` |
+| Session：格式說明 | 頁首「給新手的 1 分鐘重點摘要」（固定文字＋7 欄位速查表）＋下方 F01 原文 | `docs/FormatDocPage.tsx` |
+| FR-018 | 新 design tokens（ui-spec 第 3 節）、跳到主要內容、`<main id="main-content">`、每頁一個 `h1`（`SafeMarkdown demoteHeadings`）、`:focus-visible` 3px 外框、820px 斷點全部單欄 | `styles.css`、`App.tsx`、`components/SafeMarkdown.tsx` |
+| 詳細頁（US2 版面） | 麵包屑「回到目錄」、摘要卡、腳本「檔名（相對路徑）」、錯誤／警告計數標題、原始內容錯誤行淡紅／警告行淡黃底色 | `detail/DetailPage.tsx`、`components/SourceView.tsx`、`components/IssueTable.tsx` |
+
+**Constitution Check（改版）**：I 規格驅動 ✅（spec Session 2026-12-04 與 ui-spec 已定稿）；II 檔案權責 ✅（只改 Developer 的 `src/`、`tests/integration/`、plan／tasks／contracts，不改 spec、ui-spec、checklists、`tests/acceptance`）；III 測試先行 ✅（tasks Phase 7 測試任務在實作之前；QA acceptance 作回歸）；IV ✅（無新套件、無後端變更）；V 簡單優先 ✅（不做複製路徑、安裝、版本歷史；範本不新增 API）；資安紅線 ✅（範本只用 `@example-org/...` 與練習用的 `@alice` 個人帳號字串；CSP 仍無 `unsafe-inline`，`security.test.ts` 加檢查行內樣式）。
+
+**取捨**：
+- 「清除條件」只在工具列與 0 筆提示二擇一顯示，避免同名按鈕同時出現（ui-spec 4.2 要求工具列顯示；0 筆時由提示區提供）。
+- 「清空編輯區」依原型不詢問覆蓋（spec 只要求範本覆蓋前詢問）。
+- 1366×768 首屏與 768px 版面 jsdom 無法量測，以 headless Chrome 截圖人工確認（記錄於 tasks T072）。
+
 ## 需他人處理
 
 | 對象 | 事項 |
 | --- | --- |
 | PM | 規格中「名稱重複」的警告碼定為 **SH-W105**；線上驗證的腳本警告定為 **SH-W104**。是否在 `docs/` 補一份網頁介面的使用說明，由 PM 決定 |
-| QA | #8 可用 quickstart 第 2–10 節；瀏覽器 E2E（`tests/e2e/`）屬 QA。XSS 樣本放在 `tests/integration/SkillHub.Web.IntegrationTests/Fixtures/xss/`，可直接引用 |
+| QA | 改版後 `tests/acceptance` 仍全數通過（本次未改）；US4 情境 1（1366×768 首屏）、FR-018 鍵盤與 768px 建議納入瀏覽器 E2E。#8 可用 quickstart 第 2–10 節；瀏覽器 E2E（`tests/e2e/`）屬 QA。XSS 樣本放在 `tests/integration/SkillHub.Web.IntegrationTests/Fixtures/xss/`，可直接引用 |
 | 003（Registry／CI） | CI 需要安裝 Node.js ≥ 20；只跑後端測試的 job 可用 `-p:SkipClientBuild=true` |

@@ -166,6 +166,36 @@ description: "Task list for 006-web-ui（SkillHub 網頁畫面：Skill 目錄與
 
 ---
 
+## Phase 7: User Story 4 - 新人第一次使用就知道從哪開始＋C 版介面改版 (Priority: P2)
+
+**Goal**: 依 spec Session 2026-12-04 與 [ui-spec.md](./ui-spec.md)：首頁 3 個任務入口＋目錄、可點單選篩選、3 個範本與覆蓋確認、必填欄位提示清單（只依後端結果）、格式說明新手摘要、新視覺 token、WCAG 2.1 AA（FR-014–FR-018）。
+
+**Independent Test**: 首頁點「照範本寫」→ 焦點在「最小可用範本」→ 帶入 → 驗證 → 通過、必填清單 5 項 ✓；改點「出錯練習題」→ 失敗・3 個錯誤、version／owner 未通過。
+
+**範圍**：只改前端與 1 個 Web 整合測試；後端 API 與 F01 規則不變。
+
+### Tests for User Story 4（先寫、確認失敗）
+
+- [X] T061 [P] [US4] 撰寫 `WIT/TemplateValidationTests.cs`：讀 `WC/src/validate/templates.json`（csproj 連結到輸出 `ClientTemplates/`），3 個範本 id／名稱、LF；最小可用範本 → 通過、0 錯誤 0 警告；含腳本範本 → 通過、僅 `SH-W104|scripts[0]|8`；出錯練習題 → `SH-E112|version|3`、`SH-E114|owner|5`、`SH-E118|scripts[0]|7` ＋ `SH-W101|tags|8`；最小與出錯範本的線上結果與 `skillhub validate --ci` 相同
+- [X] T062 [P] [US4] 更新 `WC/src/catalog/CatalogPage.perf.test.tsx`：篩選改點 `group` 內按鈕，50 筆反應仍 < 0.5 秒
+- [X] T063 [P] [US4] 更新 `WC/src/catalog/CatalogPage.test.tsx`：3 個任務入口（載入中、連線失敗都在、在目錄之前、唯一 h1）；「找 Skill」→ `scrollIntoView` 目錄並聚焦搜尋框；CLI／狀態 `role="group"` 選項順序、`aria-pressed` 單選、鍵盤 Enter／Space；工具列「清除條件」只在篩選中出現並重設；「查看 <標題> 詳細」連結；原有 US1 測試改用按鈕查詢
+- [X] T064 [P] [US4] 撰寫 `WC/src/validate/ValidatePage.guided.test.tsx`：`state.initialFocus` = template／upload 的首焦點、直接開啟不搶焦點、檔案輸入 `tabindex=-1`；範本按鈕順序；空白時直接帶入、不呼叫 API、提示文字；帶入後按驗證送出範本原文；已有內容時 alertdialog（描述、焦點在取消）、取消／Esc 內容不變且焦點回原按鈕、Tab 循環、確定覆蓋清掉舊結果；清空不詢問；必填清單：驗證前只列欄位、依結果 ✓／✕、全部通過文字、SH-E103 → 無法判斷、修改後回到尚未驗證（is-warn）、上傳結果；步驟高亮；驗證中停用上傳
+- [X] T065 [P] [US4] 撰寫 `WC/src/validate/requiredFields.test.ts`：欄位順序；無結果 unvalidated；只有警告仍 pass；`鍵`、`鍵[i]`、`鍵.x` 視為該欄位，`names` 不算 `name`；選填欄位錯誤不影響；SH-E101–E104 → unknown
+- [X] T066 [P] [US4] 更新 `WC/src/validate/ValidatePage.test.tsx`（結果徽章改在「驗證結果」區內查詢）與 `WC/src/validate/inputLimits.test.ts`（`formatBytes`）
+- [X] T067 [P] [US4] 更新 `WC/src/docs/FormatDocPage.test.tsx`：h1「SKILL.md 格式說明」、新手摘要 h2、欄位速查 7 列（5 必填 2 選填）、「前往線上驗證選擇範本 →」、F01 原文標題降為 h2、全頁只有一個 h1
+- [X] T068 [P] [US4] 更新 `WC/src/App.test.tsx`（跳到主要內容是第一個可聚焦元素、`main#main-content`、`aria-current`、詳細頁時「Skill 目錄」維持 `is-active`、首頁「照範本寫」／「檢查檔案」→ `/validate` 焦點正確）、`WC/src/detail/DetailPage.test.tsx`（麵包屑、唯一 h1、腳本檔名＋路徑、原始內容錯誤行 `is-err`、錯誤／警告計數標題）、`WC/src/components/SourceView.test.tsx`（`is-err`／`is-warn`、沒有 `style` 屬性）、`WC/src/security.test.ts`（禁止 `style={`、`style="`、`.style.`、`setAttribute("style"`）
+
+### Implementation for User Story 4
+
+- [X] T069 [US4] `WC/src/validate/templates.json`＋`templates.ts`（ui-spec 第 7 節原文）、`requiredFields.ts`、`components/ConfirmDialog.tsx`、`navigation.ts`；`ValidatePage.tsx`：步驟提示、範本列、覆蓋確認、上傳按鈕＋隱藏檔案輸入、大小提示、必填欄位 `<aside>`、首焦點
+- [X] T070 [US4] `WC/src/catalog/CatalogPage.tsx`（任務入口、單選選項、卡片新版面）、`App.tsx`（跳到主要內容、導覽啟用樣式）、`docs/FormatDocPage.tsx`（新手摘要）、`detail/DetailPage.tsx`、`components/{SafeMarkdown,SourceView,IssueTable,NotFoundPage}.tsx`
+- [X] T071 [US4] `WC/src/styles.css`：ui-spec 第 3 節 design tokens、`:focus-visible`、820px 斷點（任務入口、卡片、步驟、驗證左右欄、詳細摘要單欄）；全部以 class／屬性切換，無行內樣式
+- [X] T072 [US4] 回歸與手動確認：`npm run build`、Vitest 全部、`dotnet build -c Release` 0 警告、`dotnet test SkillHub.sln`、QA `tests/acceptance` 全部通過；以 headless Chrome 截圖確認 1366×640 視口首屏可見 3 個任務入口與搜尋框、768px 單欄且「驗證」「上傳 .md 檔」未截斷；同步 `contracts/ui-pages.md` 與 plan.md
+
+**Checkpoint**: US1–US4 全部可獨立運作；後端測試與 QA 驗收不需修改即通過。
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -176,6 +206,7 @@ description: "Task list for 006-web-ui（SkillHub 網頁畫面：Skill 目錄與
 - **US2 (Phase 4)**：依賴 Foundational 與 US1 的 `BrowseCatalogUseCase`（詳細頁以目錄查表做路徑白名單，research R4）
 - **US3 (Phase 5)**：只依賴 Foundational（`ScriptCheckMode.SyntaxOnly`、`Read(byte[])`），可與 US1／US2 平行
 - **Polish (Phase 6)**：依賴所有 User Story
+- **US4 改版 (Phase 7)**：2026-12-04 追加；依賴 US1–US3 的前端（只改前端，後端不變）
 
 ### Within Each User Story
 
@@ -250,7 +281,8 @@ Task: "T051 WC/src/validate/ValidatePage.test.tsx"
 | 4 US2 詳細頁 | T035–T045 | 2.0 |
 | 5 US3 線上驗證 | T046–T054 | 2.0 |
 | 6 Polish | T055–T060 | 1.0 |
-| **合計** | **60 項** | **10.5** |
+| 7 US4 改版 | T061–T072 | 1.5 |
+| **合計** | **72 項** | **12.0** |
 
 - MVP（Phase 1–3）約 5.5 人天。
 - 風險緩衝：TypeScript 7 相容性（T002）、Windows 上符號連結測試只能略過（T038 的 `[SymlinkFact]`，與 F01 相同）。

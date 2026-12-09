@@ -1,0 +1,5 @@
+# 002 SC-002：附帶腳本與轉換快照原樣保存，跨 OS 不可轉換換行
+*.ps1 -text
+*.sh -text
+*.bin -text
+Snapshots/** -text

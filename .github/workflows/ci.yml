@@ -1,0 +1,130 @@
+# SkillHub 程式碼 CI（003 US4，contracts/ci-workflows.md §1）。修改需安全負責人核准（FR-005a）。
+# 不設 paths 篩選：必要檢查被略過時 PR 會一直等待。第三方 action 以 commit SHA 釘選（research R13）。
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  build-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Build
+        run: dotnet build SkillHub.sln -c Release
+
+      - name: Test (.NET)
+        run: dotnet test SkillHub.sln -c Release --no-build --collect:"XPlat Code Coverage" --logger trx --results-directory TestResults
+
+      - name: Test (front end)
+        working-directory: src/SkillHub.Web.Client
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
+      - name: Coverage and skipped tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s globstar nullglob
+          echo "### $RUNNER_OS" >> "$GITHUB_STEP_SUMMARY"
+          dotnet src/SkillHub.Registry.Cli/bin/Release/net8.0/skillhub-registry.dll coverage \
+            --threshold 80 --assemblies SkillHub.Domain,SkillHub.Application --max-skipped 0 \
+            TestResults/**/*.cobertura.xml TestResults/**/*.trx | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-${{ matrix.os }}
+          path: TestResults
+          retention-days: 30
+          if-no-files-found: warn
+
+  secrets:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    env:
+      EVENT_NAME: ${{ github.event_name }}
+      PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      BEFORE_SHA: ${{ github.event.before }}
+      AFTER_SHA: ${{ github.sha }}
+      GITLEAKS_VERSION: 8.30.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install gitleaks (checksum verified)
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          cd "$RUNNER_TEMP/gitleaks"
+          curl -fsSL --retry 3 -o "$archive" "$base/$archive"
+          curl -fsSL --retry 3 -o checksums.txt "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          sha256sum --check --ignore-missing --strict checksums.txt
+          tar -xzf "$archive" gitleaks
+          echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
+
+      - name: Scan changed commits with gitleaks
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            gitleaks git --config .gitleaks.toml --log-opts "$PR_BASE_SHA..$PR_HEAD_SHA" --redact=100 --report-format json --report-path gitleaks-ci.json --exit-code 0 .
+          elif [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            gitleaks dir . --config .gitleaks.toml --redact=100 --report-format json --report-path gitleaks-ci.json --exit-code 0
+          else
+            gitleaks git --config .gitleaks.toml --log-opts "$BEFORE_SHA..$AFTER_SHA" --redact=100 --report-format json --report-path gitleaks-ci.json --exit-code 0 .
+          fi
+          count=$(jq 'length' gitleaks-ci.json)
+          if [ "$count" -eq 0 ]; then
+            echo "機密掃描：沒有命中" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # 只列檔案、行號、規則；不輸出 Match、Secret
+          {
+            echo "### 機密掃描：$count 筆疑似機密（內容已隱藏）"
+            echo ""
+            echo "| 檔案 | 行號 | 規則 |"
+            echo "| --- | --- | --- |"
+            jq -r '.[] | "| \(.File | gsub("[|<>]"; "_")) | \(.StartLine) | \(.RuleID) |"' gitleaks-ci.json
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1

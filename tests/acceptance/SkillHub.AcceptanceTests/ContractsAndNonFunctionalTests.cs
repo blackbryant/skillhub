@@ -59,7 +59,7 @@ public sealed class ContractsAndNonFunctionalTests
             version: 1.0.0
             description: 測試中文不跳脫與序數排序
             owner: "@example-org/qa-team"
-            targets: [gemini]
+            targets: [antigravity]
             ---
             指令內容。
             """);
@@ -214,8 +214,8 @@ public sealed class ContractsAndNonFunctionalTests
             version: 1.0.0
             description: 提交 PR 前執行編譯、測試與資安自檢
             owner: "@example-org/dev-team"
-            targets: [claude, codex, gemini]
-            min_cli: { claude: "2.0", codex: "0.40", gemini: "0.10" }
+            targets: [claude, codex, antigravity]
+            min_cli: { claude: "2.0", codex: "0.40", antigravity: "1.2" }
             scripts: [scripts/check.ps1]
             ---
             # PR 自檢
@@ -229,7 +229,7 @@ public sealed class ContractsAndNonFunctionalTests
             version: 1.0.0
             description: 將 Gherkin 驗收條件轉換為 xUnit 測試骨架
             owner: "@example-org/qa-team"
-            targets: [claude, codex, gemini]
+            targets: [claude, codex, antigravity]
             ---
             # Gherkin 轉測試
             依 Given/When/Then 產生測試案例。
@@ -241,7 +241,7 @@ public sealed class ContractsAndNonFunctionalTests
             version: 1.0.0
             description: 將 Log 與 SQL 內的敏感資訊去識別化
             owner: "@example-org/sec-team"
-            targets: [claude, codex, gemini]
+            targets: [claude, codex, antigravity]
             ---
             # Log 去識別化
             遮罩連線字串、Token 與個資。
