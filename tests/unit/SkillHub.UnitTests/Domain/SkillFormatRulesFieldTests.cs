@@ -109,25 +109,45 @@ public class SkillFormatRulesFieldTests
     [Fact]
     public void Unknown_target_reports_E115_listing_allowed_values()
     {
-        var result = TestDocs.Validate(TestDocs.ValidFrontmatter.Replace("[claude, codex, gemini]", "[claude, copilot]"));
+        var result = TestDocs.Validate(TestDocs.ValidFrontmatter.Replace("[claude, codex, antigravity]", "[claude, copilot]"));
 
         var issue = TestDocs.Single(result, ErrorCodes.InvalidTargets);
         Assert.Equal("targets[1]", issue.Field);
         Assert.Equal(6, issue.Line);
         Assert.Contains("copilot", issue.Message);
-        Assert.Contains("claude、codex、gemini", issue.Suggestion);
+        Assert.Contains("claude、codex、antigravity", issue.Suggestion);
+    }
+
+    [Fact]
+    public void Removed_cli_name_in_targets_reports_E115_listing_antigravity()
+    {
+        // 002 research R13：舊的 CLI 名稱不保留，改為 antigravity
+        var result = TestDocs.Validate(TestDocs.ValidFrontmatter.Replace("[claude, codex, antigravity]", "[gemini]")); // skillhub-allow-gemini: 測試拒絕舊名
+
+        var issue = TestDocs.Single(result, ErrorCodes.InvalidTargets);
+        Assert.Equal("targets[0]", issue.Field);
+        Assert.Contains("claude、codex、antigravity", issue.Suggestion);
+    }
+
+    [Fact]
+    public void Removed_cli_name_in_min_cli_reports_E116()
+    {
+        var yaml = TestDocs.ValidFrontmatter + "min_cli: { gemini: \"0.10\" }\n"; // skillhub-allow-gemini: 測試拒絕舊名
+
+        var issue = TestDocs.Single(TestDocs.Validate(yaml), ErrorCodes.MinCliUndeclared);
+        Assert.Contains("claude、codex、antigravity", issue.Suggestion);
     }
 
     [Fact]
     public void Target_values_are_case_sensitive()
     {
-        TestDocs.Single(TestDocs.Validate(TestDocs.ValidFrontmatter.Replace("[claude, codex, gemini]", "[Claude]")), ErrorCodes.InvalidTargets);
+        TestDocs.Single(TestDocs.Validate(TestDocs.ValidFrontmatter.Replace("[claude, codex, antigravity]", "[Claude]")), ErrorCodes.InvalidTargets);
     }
 
     [Fact]
     public void Empty_targets_reports_E115_on_targets()
     {
-        var issue = TestDocs.Single(TestDocs.Validate(TestDocs.ValidFrontmatter.Replace("[claude, codex, gemini]", "[]")), ErrorCodes.InvalidTargets);
+        var issue = TestDocs.Single(TestDocs.Validate(TestDocs.ValidFrontmatter.Replace("[claude, codex, antigravity]", "[]")), ErrorCodes.InvalidTargets);
 
         Assert.Equal("targets", issue.Field);
         Assert.Equal(6, issue.Line);
@@ -136,12 +156,12 @@ public class SkillFormatRulesFieldTests
     [Fact]
     public void Duplicate_target_is_warning_W102_and_deduplicated()
     {
-        var result = TestDocs.Validate(TestDocs.ValidFrontmatter.Replace("[claude, codex, gemini]", "[claude, claude, gemini]"));
+        var result = TestDocs.Validate(TestDocs.ValidFrontmatter.Replace("[claude, codex, antigravity]", "[claude, claude, antigravity]"));
 
         Assert.True(result.Passed);
         var warning = TestDocs.Single(result, ErrorCodes.DuplicateTarget);
         Assert.Equal("targets[1]", warning.Field);
-        Assert.Equal(new[] { "Claude", "Gemini" }, result.Skill!.Targets.Select(t => t.ToString()));
+        Assert.Equal(new[] { "Claude", "Antigravity" }, result.Skill!.Targets.Select(t => t.ToString()));
     }
 
     [Theory]
@@ -149,7 +169,7 @@ public class SkillFormatRulesFieldTests
     [InlineData("min_cli: { copilot: \"1.0\" }", "min_cli.copilot")]
     public void Min_cli_key_not_in_targets_reports_E116(string line, string field)
     {
-        var yaml = TestDocs.ValidFrontmatter.Replace("[claude, codex, gemini]", "[claude]") + line + "\n";
+        var yaml = TestDocs.ValidFrontmatter.Replace("[claude, codex, antigravity]", "[claude]") + line + "\n";
 
         var issue = TestDocs.Single(TestDocs.Validate(yaml), ErrorCodes.MinCliUndeclared);
         Assert.Equal(field, issue.Field);

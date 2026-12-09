@@ -9,7 +9,7 @@ import { CatalogPage } from "./CatalogPage";
 // 006 T056（SC-002）：50 筆目錄渲染與每次搜尋／篩選反應 < 0.5 秒
 vi.mock("../api/client", () => ({ api: { skills: vi.fn() } }));
 
-const targets: CliTarget[][] = [["claude"], ["codex"], ["gemini"], ["claude", "codex", "gemini"]];
+const targets: CliTarget[][] = [["claude"], ["codex"], ["antigravity"], ["claude", "codex", "antigravity"]];
 const skills = Array.from({ length: 50 }, (_, i) =>
   summary(`team-${i % 5}/skill-${String(i).padStart(2, "0")}/SKILL.md`, { passed: i % 7 !== 0, errorCount: i % 7 === 0 ? 1 : 0 }, {
     name: `skill-${String(i).padStart(2, "0")}`,
@@ -43,7 +43,7 @@ it("renders 50 skills and reacts to search and filters within 0.5 seconds", asyn
   expect(timed(() => fireEvent.change(search, { target: { value: "skill-1" } }))).toBeLessThan(500);
   expect(screen.getAllByRole("listitem")).toHaveLength(10);
   expect(timed(() => fireEvent.change(search, { target: { value: "" } }))).toBeLessThan(500);
-  expect(timed(() => fireEvent.click(cli.getByRole("button", { name: "Gemini" })))).toBeLessThan(500);
+  expect(timed(() => fireEvent.click(cli.getByRole("button", { name: "Antigravity" })))).toBeLessThan(500);
   expect(screen.getAllByRole("listitem")).toHaveLength(24);
   expect(timed(() => fireEvent.click(status.getByRole("button", { name: "失敗" })))).toBeLessThan(500);
   expect(timed(() => fireEvent.click(cli.getByRole("button", { name: "全部" })))).toBeLessThan(500);

@@ -55,7 +55,7 @@
 ## R5. 機密掃描：直接使用 gitleaks 執行檔（不使用 gitleaks-action）
 
 - **Decision**：
-  - workflow 下載 gitleaks **v8.30.1**（2026-03 發佈，MIT）的 Linux 執行檔，**以官方 checksums 檔比對 sha256 後**才執行。實作時（T006）再查一次最新版並回寫。
+  - workflow 下載 gitleaks **v8.30.1**（2026-03 發佈，MIT）的 Linux 執行檔，**以官方 checksums 檔比對 sha256 後**才執行。T006（2026-12-04）以 GitHub API 再查一次：最新版仍是 v8.30.1，下載網址 `https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz`，checksums 檔 `…/v8.30.1/gitleaks_8.30.1_checksums.txt`。
   - 三個地方執行 gitleaks（寫法見 contracts/ci-workflows.md「gitleaks 步驟」）：
     1. `ci.yml` 的 `secrets` job：掃描每個 PR／push 的變更 commit，有命中就失敗。這是所有 PR 的必要檢查（`secrets`），涵蓋 SkillHub 程式碼本身（FR-022）。
     2. `registry-gate.yml` 的 `gate` job：PR diff 一份（FR-003）＋**整個 `skills/` 一份**（Skill 任一檔案有變更就整份重檢）。
@@ -107,7 +107,7 @@
     - NuGet：`https://api.nuget.org/v3/registration5-gz-semver2/<id-lowercase>/<version>.json` → `catalogEntry` 的 `licenseExpression`。只有 `licenseUrl`（舊格式）或內嵌授權檔 → 視為「查不到授權」SH-E305。
   - 套件或版本 404 → SH-E306；逾時（10 秒）、5xx、連線失敗重試 3 次（1s、2s、4s）後仍失敗 → SH-E312（外部服務問題，可重新執行；FR-010 不可預設通過）。
   - SPDX 運算式自行解析（只需要 `AND`、`OR`、括號、`WITH`，`WITH` 例外子句連同主授權一起判斷）：`OR` 任一在核准清單即可；`AND` 每一個都要在核准清單（spec FR-006）。
-  - 核准清單 `registry/policy/approved-licenses.json`，初始為 MIT、Apache-2.0、BSD-2-Clause、BSD-3-Clause、ISC、0BSD（ISC、0BSD 為寬鬆授權，與前四者同類。2026-12-04 PM 決議：先暫列，待安全負責人確認；不同意就刪除，程式不受影響）。
+  - 核准清單 `registry/policy/approved-licenses.json`，初始為 MIT、Apache-2.0、BSD-2-Clause、BSD-3-Clause、ISC、0BSD（ISC、0BSD 為寬鬆授權，與前四者同類。2026-12-07 使用者核准，正式列入）。
   - 同一次執行內以 `(registry, name, version)` 快取查詢結果。
 - **Rationale**：只用官方 registry、不需 Token，CI 與本機行為一致；測試以假 `HttpMessageHandler` 驗證所有分支，包括逾時。
 - **Alternatives**：ClearlyDefined、deps.dev：多一個第三方依賴且資料延遲，不採用；`dotnet list package --vulnerable`／`npm view`：需要安裝工具與啟動程序，違反 R2。
@@ -148,6 +148,15 @@
   - **`SkillHub.sln` 必須包含 QA 的驗收測試專案** `tests/acceptance/SkillHub.AcceptanceTests`（目前沒有；T001 加入）。否則 `dotnet test SkillHub.sln` 會靜默漏跑驗收測試，其中 1 個符號連結測試也就無法在 CI 補測（QA analyze F1）。只修改 sln 的專案清單，不動驗收測試專案內容（QA 權責）。
   - **覆蓋率量測方式**（spec 要求寫在 plan）：coverlet.collector（已在 `Directory.Packages.props`）每個測試專案產生 Cobertura；`skillhub-registry coverage --threshold 80 --assemblies SkillHub.Domain,SkillHub.Application <cobertura...>` 依「組件＋原始檔＋行號」合併所有報告（同一行任一報告有命中就算有覆蓋），分別計算 Domain 與 Application 的行覆蓋率，任一低於 80% 結束碼 33。
   - **略過數 0**：`skillhub-registry coverage` 同時讀所有 `.trx`，`--max-skipped 0` 時任一略過就失敗並列出測試名稱（FR-023）。GitHub 的 Windows runner 以系統管理員執行、Linux 不需權限，兩者都能建立符號連結，所以 001／006 的 5 個 `SymlinkFact` 都會實際執行。
+- **版本查證（T006，2026-12-04，GitHub API `releases/latest` 與 tag 指向的 commit）**：workflow 一律以下列 commit SHA 釘選，註解寫版本號。
+
+  | action | 版本 | commit SHA | 發佈日 |
+  | --- | --- | --- | --- |
+  | `actions/checkout` | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` | 2026-07-20 |
+  | `actions/setup-dotnet` | v6.1.0 | `0f4a354dd5547a28c70b7853dbd95d5b67886e73` | 2026-11-03 |
+  | `actions/setup-node` | v7.2.0 | `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` | 2026-12-02 |
+  | `actions/upload-artifact` | v7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` | 2026-10-07 |
+  | `actions/download-artifact` | v8.0.2 | `9000827ccba6bdab643e8b6fd33ac0654aef8333` | 2026-10-07 |
 - **Rationale**：自己合併 Cobertura 只需要讀 XML，約百行程式，有單元測試；比引入 ReportGenerator（查證：`ReportGenerator` 5.6.1，2026-11-20，Apache-2.0；但 global tool 套件版本號查詢結果不一致）少一個需要追蹤版本的工具。
 - **Alternatives**：`coverlet.msbuild` 的 `/p:Threshold`：只能對單一測試專案算，無法跨專案合併，而 Application 的覆蓋分散在單元與整合測試，不採用。
 
@@ -195,3 +204,24 @@
 ## R19. 日誌
 
 - **Decision**：沿用 Serilog → stderr（`StderrSink`）。stdout 只輸出結果（`--format json` 時只有一份 JSON）。日誌不輸出 Skill 內容、命中行原文、Token、HTTP 授權標頭。
+
+## R20. Phase 3 實作補充（2026-12-07）
+
+implement 時確定、計畫文件沒有寫明的細節：
+
+- **政策檔讀 head**：`gate` 從 PR head 讀 `registry/policy/*`。PR 修改政策檔時 Gate Report 有 SH-W305，合併仍需安全負責人透過 CODEOWNERS 核准。讀 base 不會更安全：workflow 本身也是從 PR 讀取，真正的保護在 CODEOWNERS（`.github/workflows/`、`registry/policy/` 都是 FR-005a 保護檔）；而讀 head 才能讓「新增核准團隊＋該團隊的 Skill」在同一個 PR 中通過。
+- **format 檢查對 commit 執行**：`SnapshotFileSystem` 以 head commit 的檔案清單實作 001 的 `ISkillFileSystem`，001 規則（含腳本存在、是不是檔案、`..` 逃逸）照原樣執行，不需要 checkout；`GateFormatParityTests` 證明與 `skillhub validate` 的 (code, field, line) 相同。git 中的符號連結是內容為目標路徑的 blob，gate 把它當一般檔案（只讀內容、不跟隨）。
+- **沒給 `--secrets-report` 不是參數錯誤**：依 contracts/registry-cli.md，兩個參數都沒給時照常執行，`secrets` 檢查判定 SH-E313（結束碼 30）；只有兩者同時出現才是 SH-E390。Phase 2 的參數解析原本回 64，已修正（`publish` 同樣處理，對應 publish 步驟 5「沒有報告 → SH-E313」）。
+- **整合測試的假套件 registry**：`skillhub-registry` 不提供以環境變數改 npm／NuGet 網址的機制（避免 CI 被改指向其他服務）。需要假 registry 的樣本（GPL、CPM、服務無法連線）以 in-process 方式呼叫 `RegistryCliApp.RunAsync` 並注入 `HttpMessageHandler`；其他樣本照 T037 以子程序執行。UTF-16 與含 `0x00` 的樣本在測試中產生，不提交二進位檔。
+- **機密命中歸屬**：受影響 Skill 資料夾內 → 該 Skill；`skills/` 以外 → `repository`；`skills/` 下但不屬於受影響 Skill 的命中，只有在 PR diff 中才放 `repository`，否則忽略（contracts/registry-cli.md）。被刪除的 Skill 只執行 `source-deletion`。
+- **SH-W303 放在 `source-deletion` 檢查**：兩者都依 index.json 判斷已發佈版本，讀不到 index（404 以外）時一起回 SH-E312。
+- **例外清單不是 UTF-8**：`encoding` 回 SH-E310，`dangerous-commands` 另回 SH-E303（例外清單不生效）。
+- **NuGet `catalogEntry` 是網址時**：只跟隨 `https://api.nuget.org/` 的網址，其他網址視為查不到授權（SH-E305），不對任意主機發出請求。
+- **CODEOWNERS 與 rulesets**：目前單人帳號 `@blackbryant`。`/skills/<…>/` 行同時列佔位團隊（與 `approved-teams.txt` 一致，T040 檢查）與 `@blackbryant`——GitHub 上不存在的團隊不算核准者，只列佔位團隊會讓該路徑沒有有效的 code owner。`main.json` 的必要檢查以 `integration_id: 15368`（GitHub Actions）綁定來源，其他 App 或 commit status 不能冒充；單人帳號無法核准自己的 PR（`require_last_push_approval`），PM 匯入時需決定是否暫時加管理者 bypass。
+
+## R21. Phase 4 實作補充（2026-12-07）
+
+- **Cobertura 路徑鍵**：只讀 `class` 直接底下的 `lines/line`（`method` 底下是重複資料）；相對 `filename` 在只有一個 `sources/source` 時接上該 source，分隔符號統一為 `/`，讓各測試專案的報告以相同鍵合併。
+- **百分比顯示**：無條件捨去到小數 2 位，判定用整數比較（`covered × 100 ≥ threshold × total`），不會出現顯示 80% 卻未達標。
+- **前端**：`build-test` 加 `actions/setup-node`（v7.2.0，SHA 已以 `gh api` 對過 tag）。`SkillHub.Web` 的建置本身會執行 `npm ci`、`npm run build`，因此 Node 必須在 `dotnet build` 之前安裝。
+- **本機 T062 結果**（Windows，quickstart §1、§4）：Domain 96.69%（879/909）、Application 96.73%（534/552），都達標，不需補測試。略過 5 筆（符號連結，本機沒有建立符號連結權限）→ 結束碼 33，與 quickstart 預期相同；CI 的 Windows runner 以管理者身分執行，預期不會略過，實機結果見 1207-003-gate 報告。

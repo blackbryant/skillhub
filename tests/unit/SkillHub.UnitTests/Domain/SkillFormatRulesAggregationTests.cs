@@ -60,7 +60,7 @@ public class SkillFormatRulesAggregationTests
     [Fact]
     public void Every_issue_has_message_and_suggestion()
     {
-        var yaml = "name: _\nversion: v1\ndescription: \"\"\nowner: x\ntargets: []\nmin_cli: { gemini: \"x\" }\nscripts: [../a, /b, c]\nextra: 1\n";
+        var yaml = "name: _\nversion: v1\ndescription: \"\"\nowner: x\ntargets: []\nmin_cli: { antigravity: \"x\" }\nscripts: [../a, /b, c]\nextra: 1\n";
 
         var result = TestDocs.Validate(yaml, body: "");
 

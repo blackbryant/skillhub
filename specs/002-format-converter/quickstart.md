@@ -101,4 +101,4 @@ Compare-Object (Get-ChildItem o1 -Recurse -File | Get-FileHash).Hash (Get-ChildI
 
 ## 已知限制
 
-- 程序被強制終止時可能留下 `<out>/.skillhub-staging/`；下次轉換開始時自動清除（research R8）。
+- 程序被強制終止時可能留下 `<out>/.skillhub-staging/`；下次寫入時自動清除超過 1 小時的殘留（research R8；未過期的可能屬於同時執行的另一個程序，不刪）。

@@ -26,9 +26,9 @@ export function catalog(skills: SkillSummary[], overrides: Partial<CatalogRespon
 }
 
 export const sampleSkills: SkillSummary[] = [
-  summary("gherkin-to-tests/SKILL.md", {}, { description: "把 Gherkin 情境轉成測試", targets: ["claude", "gemini"] }),
+  summary("gherkin-to-tests/SKILL.md", {}, { description: "把 Gherkin 情境轉成測試", targets: ["claude", "antigravity"] }),
   summary("log-redact/SKILL.md", {}, { description: "Log 去識別化", targets: ["codex"] }),
-  summary("pr-check/SKILL.md", {}, { description: "提交 PR 前執行檢查", targets: ["claude", "codex", "gemini"] }),
+  summary("pr-check/SKILL.md", {}, { description: "提交 PR 前執行檢查", targets: ["claude", "codex", "antigravity"] }),
   summary("broken/SKILL.md", { passed: false, errorCount: 2 }, { name: null, version: null, description: null, owner: null, targets: [] }),
 ];
 
@@ -48,7 +48,7 @@ export function issue(code: string, overrides: Partial<Issue> = {}): Issue {
 export function passingDetail(overrides: Partial<SkillDetailResponse> = {}): SkillDetailResponse {
   return {
     path: "pr-check/SKILL.md",
-    display: { name: "pr-check", version: "1.0.0", description: "提交 PR 前執行檢查", owner: "@example-org/dev-team-a", targets: ["claude", "gemini"] },
+    display: { name: "pr-check", version: "1.0.0", description: "提交 PR 前執行檢查", owner: "@example-org/dev-team-a", targets: ["claude", "antigravity"] },
     result: {
       passed: true,
       skill: {
@@ -56,8 +56,8 @@ export function passingDetail(overrides: Partial<SkillDetailResponse> = {}): Ski
         version: "1.0.0",
         description: "提交 PR 前執行檢查",
         owner: "@example-org/dev-team-a",
-        targets: ["claude", "gemini"],
-        minCli: { claude: "2.0", gemini: "0.10" },
+        targets: ["claude", "antigravity"],
+        minCli: { claude: "2.0", antigravity: "0.10" },
         scripts: ["scripts/check.ps1"],
       },
       errors: [],

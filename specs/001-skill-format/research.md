@@ -135,3 +135,5 @@
 ## R16. 效能（SC-005：單一 Skill 1 秒內）
 
 - **Decision**: 不做 NativeAOT 或 ReadyToRun。.NET 8 主控台程式冷啟動約 0.1–0.3 秒，加上 YAML 解析，單檔驗證遠低於 1 秒。整合測試會量測單檔驗證的耗時，超過 1 秒就失敗。
+
+> **變更註記（2026-12-08）**：支援的 CLI 由 `claude、codex、gemini` 改為 `claude、codex、antigravity`（Gemini CLI 已由 Antigravity CLI 取代；001 spec 規格變更），`gemini` 不保留。本檔以上內容為當時紀錄，不改寫；詳見 `specs/002-format-converter/research.md` R13。

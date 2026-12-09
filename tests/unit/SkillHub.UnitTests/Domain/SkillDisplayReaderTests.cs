@@ -17,7 +17,7 @@ public class SkillDisplayReaderTests
         Assert.Equal("1.2.0", info.Version);
         Assert.Equal("提交 PR 前執行檢查", info.Description);
         Assert.Equal("@example-org/dev-team-a", info.Owner);
-        Assert.Equal([CliTarget.Claude, CliTarget.Codex, CliTarget.Gemini], info.Targets);
+        Assert.Equal([CliTarget.Claude, CliTarget.Codex, CliTarget.Antigravity], info.Targets);
     }
 
     [Fact]
@@ -36,9 +36,9 @@ public class SkillDisplayReaderTests
     [Fact]
     public void Targets_keep_only_valid_distinct_values_in_order()
     {
-        var info = SkillDisplayReader.Read(TestDocs.Parse(TestDocs.Md("name: demo\ntargets: [gemini, copilot, Claude, gemini, claude, [x]]\n")));
+        var info = SkillDisplayReader.Read(TestDocs.Parse(TestDocs.Md("name: demo\ntargets: [antigravity, copilot, Claude, antigravity, claude, [x]]\n")));
 
-        Assert.Equal([CliTarget.Gemini, CliTarget.Claude], info.Targets);
+        Assert.Equal([CliTarget.Antigravity, CliTarget.Claude], info.Targets);
     }
 
     [Fact]

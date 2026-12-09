@@ -51,7 +51,7 @@ dotnet run --project src/SkillHub.Web -c Release -- --skills /tmp/sh006
 | --- | --- |
 | 打開首頁 | 4 筆；missing-owner 顯示「失敗・1 個錯誤」，其他 3 筆「通過」（US1 情境 1、2） |
 | 搜尋框輸入 `GHERKIN` | 只剩 gherkin-to-tests（情境 3） |
-| 支援的 CLI 選 Gemini | 只剩 targets 含 gemini 的 Skill（情境 4） |
+| 支援的 CLI 選 Antigravity | 只剩 targets 含 antigravity 的 Skill（情境 4） |
 | 驗證狀態選「失敗」 | 只剩 missing-owner（情境 5） |
 | 搜尋 `zzz` | 「找不到符合條件的 Skill」＋「清除條件」；按下後回到 4 筆（情境 6） |
 

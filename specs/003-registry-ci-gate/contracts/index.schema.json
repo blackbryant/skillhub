@@ -14,7 +14,7 @@
   },
   "$defs": {
     "utc": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
-    "cli": { "enum": ["claude", "codex", "gemini"] },
+    "cli": { "enum": ["claude", "codex", "antigravity"] },
     "skill": {
       "type": "object",
       "additionalProperties": false,
@@ -61,7 +61,7 @@
           "properties": {
             "claude": { "type": "string" },
             "codex": { "type": "string" },
-            "gemini": { "type": "string" }
+            "antigravity": { "type": "string" }
           }
         },
         "publishedAt": { "$ref": "#/$defs/utc" },

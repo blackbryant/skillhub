@@ -2,7 +2,7 @@
 
 **Feature**: 002-format-converter | **Owner**: Developer | **Status**: Draft（2026-12-08 Gemini 改為 Antigravity）
 
-依據 [research.md](../research.md) R1–R5、R7。語法檢查見 [cli-syntax.md](./cli-syntax.md)。範例以 001 完整範例 `examples/skill-format/full-example/`（`pr-check` 1.2.0，附 `scripts/check.ps1`）為準；完整快照見 `tests/integration/SkillHub.IntegrationTests/Snapshots/convert/`（T026 建立）。
+依據 [research.md](../research.md) R1–R5、R7。語法檢查見 [cli-syntax.md](./cli-syntax.md)。範例以 001 完整範例 `examples/skill-format/full-example/`（`pr-check` 1.2.0，附 `scripts/check.ps1`）為準；完整快照見 `tests/integration/SkillHub.IntegrationTests/Snapshots/convert/`（T027 測試、T035 建立並人工審查）。
 
 ## 共通規則
 

@@ -49,7 +49,7 @@ public class SkillFormatRulesRequiredAndTypeTests
     }
 
     [Theory]
-    [InlineData("targets: [claude, codex, gemini]", "targets: claude", "targets", 6)]
+    [InlineData("targets: [claude, codex, antigravity]", "targets: claude", "targets", 6)]
     [InlineData("name: pr-check", "name: [a]", "name", 2)]
     [InlineData("description: 提交 PR 前執行檢查", "description: { a: b }", "description", 4)]
     public void Wrong_top_level_type_reports_E120(string original, string replacement, string field, int line)
@@ -77,7 +77,7 @@ public class SkillFormatRulesRequiredAndTypeTests
     [Fact]
     public void Non_scalar_target_element_reports_E120_with_element_path()
     {
-        var result = TestDocs.Validate(TestDocs.ValidFrontmatter.Replace("[claude, codex, gemini]", "[{claude: true}]"));
+        var result = TestDocs.Validate(TestDocs.ValidFrontmatter.Replace("[claude, codex, antigravity]", "[{claude: true}]"));
 
         Assert.Equal("targets[0]", TestDocs.Single(result, ErrorCodes.InvalidType).Field);
     }

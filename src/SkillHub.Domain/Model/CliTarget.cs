@@ -5,13 +5,13 @@ public enum CliTarget
 {
     Claude,
     Codex,
-    Gemini,
+    Antigravity,
 }
 
 public static class CliTargets
 {
     /// <summary>可用的值，依 contracts 的順序。</summary>
-    public static IReadOnlyList<string> AllowedValues { get; } = ["claude", "codex", "gemini"];
+    public static IReadOnlyList<string> AllowedValues { get; } = ["claude", "codex", "antigravity"];
 
     public static bool TryParse(string? value, out CliTarget target)
     {
@@ -19,7 +19,7 @@ public static class CliTargets
         {
             case "claude": target = CliTarget.Claude; return true;
             case "codex": target = CliTarget.Codex; return true;
-            case "gemini": target = CliTarget.Gemini; return true;
+            case "antigravity": target = CliTarget.Antigravity; return true;
             default: target = default; return false;
         }
     }
@@ -28,7 +28,7 @@ public static class CliTargets
     {
         CliTarget.Claude => "claude",
         CliTarget.Codex => "codex",
-        CliTarget.Gemini => "gemini",
+        CliTarget.Antigravity => "antigravity",
         _ => throw new ArgumentOutOfRangeException(nameof(target)),
     };
 }

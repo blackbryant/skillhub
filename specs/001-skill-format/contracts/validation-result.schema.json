@@ -94,7 +94,7 @@
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "enum": ["claude", "codex", "gemini"] }
+          "items": { "enum": ["claude", "codex", "antigravity"] }
         },
         "minCli": {
           "type": "object",
@@ -102,7 +102,7 @@
           "properties": {
             "claude": { "type": "string" },
             "codex": { "type": "string" },
-            "gemini": { "type": "string" }
+            "antigravity": { "type": "string" }
           }
         },
         "scripts": {

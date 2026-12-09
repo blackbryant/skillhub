@@ -21,7 +21,7 @@ public class JsonReportWriterTests
             new ValidationIssue("SH-E105", "（指令內容）", 8, "指令內容是空白", "寫指令"),
         ]),
         new SkillValidationResult(Path.Combine(Path.GetTempPath(), "skills", "good", "SKILL.md"),
-            new SkillMetadata("good", "1.0.0", "說明", "@example-org/dev-team-a", [CliTarget.Claude, CliTarget.Gemini], [], []),
+            new SkillMetadata("good", "1.0.0", "說明", "@example-org/dev-team-a", [CliTarget.Claude, CliTarget.Antigravity], [], []),
             [new ValidationIssue("SH-W101", "tags", 7, "不在格式定義內的欄位「tags」", "確認拼字")]),
     ]);
 
@@ -72,7 +72,7 @@ public class JsonReportWriterTests
         var skill = passed.GetProperty("skill");
 
         Assert.Equal(new[] { "name", "version", "description", "owner", "targets", "minCli", "scripts" }, skill.EnumerateObject().Select(p => p.Name));
-        Assert.Equal(new[] { "claude", "gemini" }, skill.GetProperty("targets").EnumerateArray().Select(t => t.GetString()));
+        Assert.Equal(new[] { "claude", "antigravity" }, skill.GetProperty("targets").EnumerateArray().Select(t => t.GetString()));
         Assert.Equal(JsonValueKind.Object, skill.GetProperty("minCli").ValueKind);
         Assert.Empty(skill.GetProperty("minCli").EnumerateObject());
         Assert.Equal(JsonValueKind.Array, skill.GetProperty("scripts").ValueKind);

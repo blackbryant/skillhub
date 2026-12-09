@@ -2,7 +2,7 @@
 
 **Branch**: `002-format-converter`（實作在 `developer` 分支） | **Date**: 2026-12-08（12-07 版改為 Antigravity） | **Spec**: [spec.md](./spec.md)
 
-**Input**: Feature specification from `specs/002-format-converter/spec.md` @ `f8159e3`（Status: Clarified；2026-12-08 使用者決定 Gemini CLI 改為 Antigravity CLI，同時修改 001 spec 的支援 CLI 清單。原版 @ `92f4d42`，QA DoR READY 25/25 @ `c6f7f37`）
+**Input**: Feature specification from `specs/002-format-converter/spec.md` @ `b88cd18`（Spec Freeze 2026-12-08；內容同 `bdf2289`）（Status: Frozen；2026-12-08 使用者決定 Gemini CLI 改為 Antigravity CLI，同時修改 001 spec 的支援 CLI 清單。原版 @ `92f4d42`，QA DoR READY 25/25 @ `c6f7f37`）
 
 ## Summary
 
@@ -65,7 +65,7 @@ specs/002-format-converter/
 │   ├── cli-syntax.md               # 各 CLI 會自動執行指令／替換參數的語法：拒絕／警告清單
 │   ├── error-codes.md              # SH-E210–E216、SH-W210–W215、結束碼 20
 │   └── conversion-result.schema.json
-├── guide/                          # FR-014（實作時產生，T046）
+├── guide/                          # FR-014（實作時產生，T055）
 │   ├── cli-outputs.md              # 各 CLI 會得到什麼；連結 001 格式說明
 │   └── full-example-output/        # 001 完整範例的三種輸出（由測試驗證與快照相同）
 └── tasks.md
@@ -119,7 +119,7 @@ tests/
 | `CliTarget`／`SkillFormatRules`：`Gemini` → `Antigravity` | 001 spec 規格變更 2026-12-08 | 001 既有測試的斷言與樣本同一個 commit 更新（`gemini` → `antigravity`），另加「`gemini` 得到 SH-E115、訊息列出 claude、codex、antigravity」的測試；006 前端與 API 測試同步；QA 的 `tests/acceptance/` 由 QA 更新（交接） |
 | `CliApp` 分派 `convert` | FR-013 | 001 CLI 整合測試（`CliProcessTests`、`ModeConsistencyTests`）與 QA 驗收測試必須通過 |
 
-001 的 `SkillValidator`、`SkillFormatRules`、`FileSystemSkillLocator`、`FileSkillDocumentReader` 不修改，只被呼叫。`ConvertParityTests` 檢查：同一份 Skill，`convert` 回報的 001 錯誤（碼、欄位、行號）與 `validate --ci` 完全相同（FR-001）。
+除 T016 依 001 規格變更將 `CliTarget`／`SkillFormatRules` 的 `gemini` 改為 `antigravity` 外，001 的驗證邏輯（`SkillValidator`、`SkillFormatRules` 的其餘規則）與 `FileSystemSkillLocator`、`FileSkillDocumentReader` 不修改，只被呼叫。`ConvertParityTests` 檢查：同一份 Skill，`convert` 回報的 001 錯誤（碼、欄位、行號）與 `validate --ci` 完全相同（FR-001）。
 
 ## 與 003、004 的介面
 

@@ -46,7 +46,7 @@
         "name": { "type": ["string", "null"], "description": "001 驗證失敗而讀不到時為 null" },
         "version": { "type": ["string", "null"] },
         "targets": {
-          "description": "本次轉換的 CLI，依 claude、codex、antigravity 順序；失敗時 files 為空陣列",
+          "description": "本次轉換的 CLI，依 claude、codex、antigravity 順序。未通過目標檢查（001 驗證失敗、SH-E214、SH-E210）時為空陣列 []；通過目標檢查但之後失敗（SH-E211、SH-E212、SH-E213、SH-E215、SH-E216）時列出本次每個 CLI（含 minCli），各自的 files 為空陣列",
           "type": "array",
           "items": { "$ref": "#/$defs/target" }
         },

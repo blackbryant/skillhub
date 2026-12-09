@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-04
 
-**Status**: Clarified（2026-12-04 依 QA checklist 第 1 輪修訂；2026-12-08 Gemini CLI 改為 Antigravity CLI）
+**Status**: Frozen（2026-12-08 QA DoR 25/25 READY、speckit-analyze PASS〔0 CRITICAL〕，PM 核准估時 6.75 人天；Analyze F1–F5、F7 由 Developer 於實作前修正 plan/tasks/contracts，不變更本規格）
 
 **Input**: User description: "F02 格式轉換器。作者只維護一份符合 001 格式的 Skill 來源檔，轉換器依 Skill 宣告的支援 CLI，產生 Claude Code、Codex CLI、Gemini CLI 各自可以直接讀取的輸出。輸出要穩定、可重現，供 003 CI 打包計算 sha256、004 安裝器寫入使用者專案。"（來源：`docs/roadmap.md` F02、US-01 各 target 輸出；`docs/rfc/RFC-001-skillhub.md` §4.4、§9）
 

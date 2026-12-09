@@ -77,7 +77,7 @@ Render(SkillSnapshot) → RenderResult
 | --- | --- | --- |
 | `Path` | string | 來源 `SKILL.md`（SH-E214 時為輸出路徑） |
 | `Name`、`Version` | string? | 001 驗證失敗時 null |
-| `Targets` | `IReadOnlyList<TargetOutput>` | 本次要轉換的 CLI；失敗時 `Files` 為空 |
+| `Targets` | `IReadOnlyList<TargetOutput>` | 本次要轉換的 CLI。未通過目標檢查（001 驗證失敗、SH-E214、SH-E210）→ 空清單；通過目標檢查但之後失敗（SH-E211、SH-E212、SH-E213、SH-E215、SH-E216）→ 列出本次每個 CLI（含 `MinCli`），各自 `Files` 為空；成功 → 寫入的檔案 |
 | `Errors`、`Warnings` | `IReadOnlyList<ValidationIssue>` | 001 的與 002 的一起；排序沿用 001 `ValidationIssue.Sort`（行號 → 欄位 → 碼） |
 | `Passed` | bool | 沒有錯誤 |
 

@@ -17,7 +17,7 @@ public class SkillFormatRulesValidTests
         Assert.Equal("1.2.0", skill.Version);
         Assert.Equal("提交 PR 前執行檢查", skill.Description);
         Assert.Equal("@example-org/dev-team-a", skill.Owner);
-        Assert.Equal(new[] { CliTarget.Claude, CliTarget.Codex, CliTarget.Gemini }, skill.Targets);
+        Assert.Equal(new[] { CliTarget.Claude, CliTarget.Codex, CliTarget.Antigravity }, skill.Targets);
         Assert.Empty(skill.MinCli);
         Assert.Empty(skill.Scripts);
         Assert.Empty(result.Warnings);
@@ -26,10 +26,10 @@ public class SkillFormatRulesValidTests
     [Fact]
     public void Only_declared_targets_are_listed()
     {
-        var result = TestDocs.Validate(TestDocs.ValidFrontmatter.Replace("[claude, codex, gemini]", "[claude, gemini]"));
+        var result = TestDocs.Validate(TestDocs.ValidFrontmatter.Replace("[claude, codex, antigravity]", "[claude, antigravity]"));
 
         Assert.True(result.Passed, TestDocs.Describe(result));
-        Assert.Equal(new[] { CliTarget.Claude, CliTarget.Gemini }, result.Skill!.Targets);
+        Assert.Equal(new[] { CliTarget.Claude, CliTarget.Antigravity }, result.Skill!.Targets);
     }
 
     [Fact]
@@ -41,14 +41,14 @@ public class SkillFormatRulesValidTests
             .WithDirectory("/skills/demo/scripts/sub")
             .WithFile("/skills/demo/scripts/sub/b.sh");
         var yaml = TestDocs.ValidFrontmatter +
-                   "min_cli: { claude: \"2.0\", gemini: 0.10.1 }\n" +
+                   "min_cli: { claude: \"2.0\", antigravity: 0.10.1 }\n" +
                    "scripts: [scripts/check.ps1, 'scripts\\sub\\b.sh']\n";
 
         var result = TestDocs.Validate(yaml, fs: fs);
 
         Assert.True(result.Passed, TestDocs.Describe(result));
         Assert.Equal(
-            new[] { new KeyValuePair<CliTarget, string>(CliTarget.Claude, "2.0"), new KeyValuePair<CliTarget, string>(CliTarget.Gemini, "0.10.1") },
+            new[] { new KeyValuePair<CliTarget, string>(CliTarget.Claude, "2.0"), new KeyValuePair<CliTarget, string>(CliTarget.Antigravity, "0.10.1") },
             result.Skill!.MinCli);
         Assert.Equal(new[] { "scripts/check.ps1", "scripts/sub/b.sh" }, result.Skill.Scripts);
     }

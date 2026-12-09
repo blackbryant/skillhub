@@ -16,7 +16,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | SH-E210 | `targets` | `targets` 的行號 | 指定的 CLI 不在這份 Skill 的 `targets` 中 | 這個 Skill 不支援 codex（支援：claude、antigravity） | 在 targets 加入 codex，或不要指定 codex | FR-002、US2-AS2 |
 | SH-E211 | `name` | `name` 的行號 | 同一次資料夾轉換有兩份以上 Skill 的 `name` 相同（每一份都回報） | 名稱「pr-check」重複：skills/a/SKILL.md、skills/b/SKILL.md | 改用不同名稱 | FR-009、US2-AS5 |
-| SH-E212 | `（指令內容）`，或描述資訊的鍵（如 `hooks`） | 第一個命中的行（訊息列出全部行號） | 指令內容或描述資訊有本次目標 CLI 會**自動執行指令**的語法（[cli-syntax.md](./cli-syntax.md)；目前只有 claude：`` !` ``、```` ```! ````、`hooks`） | claude：指令內容第 12、30 行有 Claude Code 會自動執行指令的語法「!`」 | 移除這個語法；需要執行的步驟請寫成文字說明，由使用者自行執行 | FR-003、FR-005、US1-AS6 |
+| SH-E212 | `（指令內容）`，或描述資訊的鍵（如 `hooks`） | 第一個命中的行（訊息列出全部行號） | 指令內容或描述資訊有本次目標 CLI 會**自動執行指令**的語法（[cli-syntax.md](./cli-syntax.md)；目前只有 claude：`` !` ``、```` ```! ````、`hooks`） | claude：指令內容第 12、30 行有 Claude Code 會自動執行指令的語法「!`」 | 移除這個語法；需要執行的步驟請寫成文字說明，由使用者自行執行 | FR-005a、FR-003、US1-AS6 |
 | SH-E213 | `description` 或 `（指令內容）` | 第一個命中的行（訊息列出全部行號） | 目標含 codex，說明或指令內容有 SkillHub 區塊標記格式的文字 | 第 15 行有 SkillHub 區塊標記「<!-- skillhub:」，會讓 AGENTS.md 區塊切錯 | 移除或改寫這段文字 | FR-004、Edge Cases |
 | SH-E214 | `（檔案）` | 0 | 輸出路徑是既有的一般檔案，或輸出資料夾（解析真實路徑後）是來源本身或在來源之下。**整個請求不轉換任何 Skill**，結果只有這一筆（`path` 為輸出路徑） | 輸出資料夾 skills/out 在來源資料夾 skills 之內 | 指定來源以外的輸出資料夾 | FR-011 |
 | SH-E215 | `（檔案）` | 0 | 寫入輸出資料夾失敗（權限、磁碟已滿、檔案被鎖定）；已還原舊輸出、清除暫存 | 無法寫入輸出資料夾，這份 Skill 的輸出已還原 | 確認輸出資料夾可寫入後重新執行 | FR-008、US2-AS3 |
@@ -26,8 +26,8 @@
 
 | 碼 | 欄位 | 行號 | 觸發條件 | 訊息範例 | FR |
 | --- | --- | --- | --- | --- | --- |
-| SH-W210 | `（指令內容）` | 第一個命中的行 | 目標含 claude，指令內容有 Claude Code 會替換的參數或變數（`$ARGUMENTS`、`$N`、具名參數、`${CLAUDE_…}`，cli-syntax.md C4–C7） | claude：第 8、12 行的 $ARGUMENTS、${CLAUDE_SKILL_DIR} 會被 Claude Code 替換 | Clarifications 2026-12-08 |
-| SH-W211 | `allowed-tools` | 該鍵的行號 | 目標含 claude，描述資訊有 `allowed-tools`（cli-syntax.md C8） | claude：allowed-tools 列出的工具在 Skill 啟用後不會再詢問使用者 | Clarifications 2026-12-08 |
+| SH-W210 | `（指令內容）` | 第一個命中的行 | 目標含 claude，指令內容有 Claude Code 會替換的參數或變數（`$ARGUMENTS`、`$N`、具名參數、`${CLAUDE_…}`，cli-syntax.md C4–C7） | claude：第 8、12 行的 $ARGUMENTS、${CLAUDE_SKILL_DIR} 會被 Claude Code 替換 | FR-005a、FR-003 |
+| SH-W211 | `allowed-tools` | 該鍵的行號 | 目標含 claude，描述資訊有 `allowed-tools`（cli-syntax.md C8） | claude：allowed-tools 列出的工具在 Skill 啟用後不會再詢問使用者 | FR-005a、FR-003 |
 | SH-W212 | — | — | **保留未用**（12-07 版為 Gemini `@{...}`；不重用，見下方差異表） | — | — |
 | SH-W213 | `scripts` | `scripts` 的行號 | 目標含 codex，Skill 有附帶腳本 | codex：AGENTS.md 備援方式不會自動提供腳本，請改用原生 Skill 或由 004 安裝腳本 | FR-004、US1-AS3 |
 | SH-W214 | `（檔案）` | 0 | 目標含 codex，`AGENTS.md` 區塊超過 32768 位元組 | codex：AGENTS.md 區塊 40 KiB，超過 Codex 預設讀取上限 32 KiB | research R3 |

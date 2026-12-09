@@ -13,7 +13,7 @@ skillhub convert <path> --out <dir> [--target <cli>]… [--format text|json] [--
 | 參數 | 必填 | 預設 | 說明 |
 | --- | --- | --- | --- |
 | `<path>` | 是 | — | 一份 `SKILL.md`，或一個資料夾。路徑規則與 001 `validate` 完全相同（FR-009）：檔案直接轉換；資料夾遞迴找檔名剛好是 `SKILL.md` 的檔案，略過 `.git`、`bin`、`obj`、`node_modules`，不跟隨資料夾符號連結；找不到 → `SH-E106`；路徑不存在 → `SH-E101` |
-| `--out <dir>` | 是 | — | 輸出資料夾（配置等同專案根目錄，見 [output-formats.md](./output-formats.md)）。不存在時自動建立；規則見 error-codes.md SH-E214 |
+| `--out <dir>` | 是 | — | 輸出資料夾（配置等同專案根目錄，見 [output-formats.md](./output-formats.md)）。不存在時自動建立，但**只在第一份 Skill 實際寫入時才建立**（全部失敗時不會留下空資料夾，FR-001、SC-003）；規則見 error-codes.md SH-E214 |
 | `--target <cli>` | 否 | 每份 Skill 宣告的全部 CLI | `claude`、`codex`、`antigravity`。可重複（`--target claude --target antigravity`）或逗號分隔（`--target claude,antigravity`），重複值只算一次。其他值（含 `gemini`）→ SH-E190 |
 | `--format text\|json` | 否 | `text` | 輸出格式 |
 | `--ci` | 否 | 關閉 | 等同 `--format json`，不輸出色彩；`mode` 為 `"ci"` |
@@ -28,8 +28,9 @@ skillhub convert <path> --out <dir> [--target <cli>]… [--format text|json] [--
 2. 輸出路徑檢查（research R9）。失敗 → 結果只有一筆 SH-E214，結束碼 20。
 3. 找出 Skill（001 `ISkillLocator`），依來源路徑序數排序。
 4. 每份 Skill：001 驗證（失敗 → 001 錯誤清單，不輸出）→ 目標檢查（SH-E210）。
-5. 同名檢查：在**通過步驟 4 的 Skill** 中，`name` 相同者全部 SH-E211。
-6. 每份剩下的 Skill：讀腳本（SH-E216）→ 依本次目標做語法檢查（SH-E212、SH-E213、警告，[cli-syntax.md](./cli-syntax.md)）→ 產生所有目標的檔案（codex 與 antigravity 共用的 `.agents/skills/<name>/` 只產生一次）→ 全有或全無寫入（SH-E215）。一份失敗不影響其他份。
+5. 同名檢查：在**所有通過 001 驗證的 Skill** 中比較（不論步驟 4 的目標檢查是否通過、不受 `--target` 影響），`name` 相同者全部 SH-E211，不寫入這個名稱的任何輸出（FR-009）。同一份同時有 SH-E210 與 SH-E211 時兩筆都回報。
+   - 例：A、B 同名，A 宣告 `[claude]`、B 宣告 `[codex]`，執行 `--target claude` → A：SH-E211；B：SH-E210＋SH-E211；兩份都不輸出。
+6. 每份剩下的 Skill：讀腳本（SH-E216）→ 依本次目標做語法檢查（SH-E212、SH-E213、警告，[cli-syntax.md](./cli-syntax.md)）→ 產生所有目標的檔案（codex 與 antigravity 共用的 `.agents/skills/<name>/` 只產生一次）→ 全有或全無寫入（SH-E215；輸出資料夾不存在時在這一步才建立，research R8、R9）。一份失敗不影響其他份。
 7. 輸出結果；任一份失敗 → 結束碼 20。
 
 ## 文字輸出（`--format text`）

@@ -160,3 +160,5 @@ Phase 0 的技術決策。Technical Context 已沒有 `NEEDS CLARIFICATION`。
 - **Decision**: Web 沿用 F01 的 Serilog。F01 Cli 內的 `StderrSink` 移到 `SkillHub.Infrastructure/Logging/`，Cli 與 Web 共用。ASP.NET Core 的 `ILogger` 透過 `Serilog.Extensions.Logging` 導到同一個 logger，預設層級 Warning（`--verbose` 時 Information），只寫 stderr，stdout 只印啟動訊息。
 - 日誌**不得**包含 SKILL.md 內容、線上驗證貼上的內容與腳本內容（只記錄路徑、錯誤碼與耗時），沿用 F01 `LoggingTests` 的做法加測試。
 - 非預期例外：回應只給 SH-E299，例外類型與堆疊只寫在 stderr 日誌。
+
+> **變更註記（2026-12-08）**：支援的 CLI 由 `claude、codex、gemini` 改為 `claude、codex、antigravity`（Gemini CLI 已由 Antigravity CLI 取代；001 spec 規格變更），`gemini` 不保留。本檔以上內容為當時紀錄，不改寫；詳見 `specs/002-format-converter/research.md` R13。
