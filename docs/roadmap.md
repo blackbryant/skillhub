@@ -45,9 +45,9 @@ Feature: 安裝 Skill
     And 本機 skillhub.lock.json 記錄 name、version "1.2.0"、target、sha256
     And 結束碼為 0
 
-  Scenario: 安裝到 Gemini CLI
-    When 執行 "skillhub install pr-check --target gemini"
-    Then 產生 ".gemini/commands/pr-check.toml" 且 TOML 可被解析
+  Scenario: 安裝到 Antigravity CLI
+    When 執行 "skillhub install pr-check --target antigravity"
+    Then 檔案寫入 ".agents/skills/pr-check/SKILL.md"（與 Codex 原生共用）
     And 結束碼為 0
 
   Scenario: 完整性驗證失敗

@@ -80,4 +80,4 @@ skillhub validate skills --ci                # CI 呼叫模式（JSON）
 
 - 名稱在 Registry 內是否重複、`owner` 團隊是否真的存在：F03。
 - 指令內容或腳本裡的機密、危險指令：F05。
-- 轉換成各 CLI 的格式：F02。
+- 轉換成各 CLI 的格式：F02，輸出說明見 [002 cli-outputs.md](../../002-format-converter/guide/cli-outputs.md)（2026-12-09 PM 核准補上反向連結，屬文件連結，不改 001 凍結的格式規則）。
