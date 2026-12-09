@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skillhub.example/schemas/installer-result-1.0.json",
+  "title": "skillhub install/update/uninstall/list/search JSON output",
+  "description": "004-cli-installer contracts/cli-installer.md section 5. Ordering rules are in cli-installer.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "tool", "mode", "command", "exitCode", "errors", "warnings"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": { "name": { "const": "skillhub" }, "version": { "type": "string" } }
+    },
+    "mode": { "enum": ["json", "ci"] },
+    "command": { "enum": ["install", "update", "uninstall", "list", "search"] },
+    "exitCode": { "enum": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 70] },
+    "registry": { "$ref": "#/$defs/registry" },
+    "errors": {
+      "description": "Errors that stop the whole command (SH-E004 selection, SH-E006 search, SH-E014, SH-E015, SH-E018, SH-E199).",
+      "type": "array",
+      "items": { "$ref": "#/$defs/issue" }
+    },
+    "warnings": { "type": "array", "items": { "$ref": "#/$defs/issue" } },
+    "results": {
+      "description": "install, update, uninstall: one entry per (skill, cli).",
+      "type": "array",
+      "items": { "$ref": "#/$defs/result" }
+    },
+    "installed": {
+      "description": "list only.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/installedItem" }
+    },
+    "skills": {
+      "description": "search only.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/searchItem" }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "command": { "enum": ["install", "update", "uninstall"] } } },
+      "then": { "required": ["results"], "not": { "anyOf": [{ "required": ["installed"] }, { "required": ["skills"] }] } }
+    },
+    {
+      "if": { "properties": { "command": { "const": "list" } } },
+      "then": { "required": ["installed"], "not": { "anyOf": [{ "required": ["results"] }, { "required": ["skills"] }] } }
+    },
+    {
+      "if": { "properties": { "command": { "const": "search" } } },
+      "then": { "required": ["skills"], "not": { "anyOf": [{ "required": ["results"] }, { "required": ["installed"] }] } }
+    }
+  ],
+  "$defs": {
+    "cli": { "enum": ["claude", "codex", "antigravity"] },
+    "mode": { "enum": ["native", "agents-md"] },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "suggestion", "files"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^SH-[EW]\\d{3}$" },
+        "message": { "type": "string" },
+        "suggestion": { "type": ["string", "null"] },
+        "files": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "registry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "indexUrl", "source", "cachedAt"],
+      "properties": {
+        "name": { "type": "string" },
+        "indexUrl": { "type": "string" },
+        "source": { "enum": ["network", "cache", "none"] },
+        "cachedAt": { "type": ["string", "null"] }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skill", "cli", "mode", "action", "fromVersion", "toVersion", "minCli", "files", "errors", "warnings"],
+      "properties": {
+        "skill": { "type": "string" },
+        "cli": { "$ref": "#/$defs/cli" },
+        "mode": { "oneOf": [{ "$ref": "#/$defs/mode" }, { "type": "null" }] },
+        "action": { "enum": ["installed", "updated", "repaired", "unchanged", "switched", "removed", "failed"] },
+        "fromVersion": { "type": ["string", "null"] },
+        "toVersion": { "type": ["string", "null"] },
+        "minCli": { "type": ["string", "null"] },
+        "files": {
+          "description": "Files written or removed (repo-relative, '/'). agents-md mode lists 'AGENTS.md'.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "errors": { "type": "array", "items": { "$ref": "#/$defs/issue" } },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/issue" } }
+      }
+    },
+    "installedItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skill", "cli", "mode", "version", "registry", "state", "modifiedFiles", "missingFiles", "update", "deprecation", "warnings"],
+      "properties": {
+        "skill": { "type": "string" },
+        "cli": { "$ref": "#/$defs/cli" },
+        "mode": { "$ref": "#/$defs/mode" },
+        "version": { "type": "string" },
+        "registry": { "type": "string" },
+        "state": { "enum": ["intact", "missing", "modified", "corrupt"] },
+        "modifiedFiles": { "type": "array", "items": { "type": "string" } },
+        "missingFiles": { "type": "array", "items": { "type": "string" } },
+        "update": {
+          "description": "null when updates could not be checked (offline without cache, or source not allowed).",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["sameMajor", "newMajor"],
+              "properties": {
+                "sameMajor": { "type": ["string", "null"] },
+                "newMajor": { "type": ["string", "null"] }
+              }
+            }
+          ]
+        },
+        "deprecation": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["reason", "deprecatedAt"],
+              "properties": { "reason": { "type": "string" }, "deprecatedAt": { "type": "string" } }
+            }
+          ]
+        },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/issue" } }
+      }
+    },
+    "searchItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description", "owner", "version", "prerelease", "targets", "stale"],
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "owner": { "type": "string" },
+        "version": { "type": "string" },
+        "prerelease": { "type": "boolean" },
+        "targets": { "type": "array", "items": { "$ref": "#/$defs/cli" } },
+        "stale": { "type": "boolean" }
+      }
+    }
+  }
+}
