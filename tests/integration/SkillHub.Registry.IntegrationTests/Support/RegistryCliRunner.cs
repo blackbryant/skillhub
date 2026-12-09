@@ -42,7 +42,7 @@ public static class RegistryCliRunner
     {
         using var stdout = new StringWriter();
         using var stderr = new StringWriter();
-        var dependencies = new RegistryDependencies(() => handler, new ImmediateTimeProvider());
+        var dependencies = new RegistryDependencies(() => handler, new ImmediateTimeProvider(), _ => null);
         var exit = await RegistryCliApp.RunAsync(args, stdout, stderr, dependencies: dependencies);
         return new CliResult(exit, stdout.ToString(), stderr.ToString());
     }

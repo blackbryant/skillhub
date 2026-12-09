@@ -99,13 +99,16 @@ exceptions:
 ## 5. 套件（Package）格式（FR-013，Phase B）
 
 - 檔名：`<name>-<version>-<cli>.zip`，例如 `pr-check-1.3.0-antigravity.zip`。
-- 內容：002 轉換器對該 CLI 的輸出資料夾中所有檔案，路徑相對於該 CLI 的輸出根目錄（002 contracts 定案後補上各 CLI 的根目錄名稱）。
+- 內容：002 轉換器對該 CLI 的輸出中所有檔案，zip 內路徑＝002 輸出的相對路徑（等同使用者專案根目錄，002 contracts/output-formats.md）：
+  - `claude`：`.claude/skills/<name>/…`
+  - `codex`：`.agents/skills/<name>/…`＋`.skillhub/agents-md/<name>.md`
+  - `antigravity`：`.agents/skills/<name>/…`（與 codex 的 `.agents/skills/<name>/` 逐位元相同）
 - 確定性規則（research R7）：
   1. 項目依路徑（`/` 分隔）序數排序。
   2. 只有檔案項目，沒有資料夾項目。
-  3. `CompressionLevel.NoCompression`。
+  3. 不壓縮（stored，等同 `CompressionLevel.NoCompression`）。
   4. 每個項目 `LastWriteTime = 1980-01-01T00:00:00`、`ExternalAttributes = 0`。
-  5. 沒有封存註解、沒有項目註解。
+  5. 沒有封存註解、沒有項目註解、沒有額外欄位；中央目錄的「建立者」固定 MS-DOS 相容（research R22）。
 - sha256：整個 zip 檔位元組的 SHA-256，小寫 16 進位 64 字元。
 - 同一份 Skill 內容在 Windows／Linux、不同時間打包，zip 位元組完全相同（SC-004；CI 雙 OS 測試以寫死的期望 sha256 驗證）。
 

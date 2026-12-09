@@ -1,3 +1,4 @@
+using System.Text;
 using SkillHub.Application.Registry;
 using SkillHub.Application.Registry.Ports;
 using SkillHub.Domain;
@@ -284,5 +285,53 @@ public class GateUseCaseTests
     {
         _git.AddHead("skills/a/SKILL.md", SkillText.Valid("a", extra: "scripts: [scripts\\run.ps1]\n")).AddHead("skills/a/scripts/run.ps1", "Write-Output ok\n");
         Assert.Empty(Check((await Run()).Skills[0], GateCheck.Format).Issues);
+    }
+
+    // T079：PR 修改 registry/deprecations.json → repository 區段執行 deprecations 檢查（SH-E314）
+    private static string Deprecations(params (string Version, string Reason)[] entries) =>
+        Encoding.UTF8.GetString(DeprecationLedger.Serialize(entries.Select(e => IndexSamples.Deprecated("pr-check", e.Version, e.Reason))));
+
+    [Fact]
+    public async Task Valid_deprecation_passes()
+    {
+        _git.AddHead(DeprecationLedger.FilePath, Deprecations(("1.3.0", "請改用 1.3.1")));
+        var report = await Run(published: FakePublishedVersions.With("pr-check", "1.2.0", "1.3.0"));
+        Assert.Equal(CheckStatus.Pass, report.Repository.Single(c => c.Check == GateCheck.Deprecations).Status);
+        Assert.Empty(report.Skills);
+    }
+
+    [Fact]
+    public async Task Deprecation_of_unpublished_version_fails_with_E314()
+    {
+        _git.AddHead(DeprecationLedger.FilePath, Deprecations(("9.9.9", "原因")));
+        var report = await Run(published: FakePublishedVersions.With("pr-check", "1.3.0"));
+        Assert.False(report.Passed);
+        Assert.Equal(ErrorCodes.InvalidDeprecation, Assert.Single(report.Repository.Single(c => c.Check == GateCheck.Deprecations).Issues).Code);
+    }
+
+    [Fact]
+    public async Task Removing_deprecation_fails_with_E314()
+    {
+        _git.Both(DeprecationLedger.FilePath, Deprecations(("1.3.0", "原因")));
+        _git.AddHead(DeprecationLedger.FilePath, Deprecations());
+        var report = await Run(published: FakePublishedVersions.With("pr-check", "1.3.0"));
+        Assert.Contains(report.Repository.Single(c => c.Check == GateCheck.Deprecations).Issues, i => i.Code == ErrorCodes.InvalidDeprecation);
+    }
+
+    [Fact]
+    public async Task Unreadable_index_makes_deprecation_check_E312()
+    {
+        _git.AddHead(DeprecationLedger.FilePath, Deprecations(("1.3.0", "原因")));
+        var report = await Run(published: new FakePublishedVersions(new PublishedVersionsResult.Unavailable("HTTP 503")));
+        Assert.Equal(ErrorCodes.ExternalServiceUnavailable, Assert.Single(report.Repository.Single(c => c.Check == GateCheck.Deprecations).Issues).Code);
+    }
+
+    [Fact]
+    public async Task Deprecation_check_does_not_run_when_file_unchanged()
+    {
+        _git.Both(DeprecationLedger.FilePath, Deprecations(("1.3.0", "原因")));
+        _git.AddHead("skills/a/SKILL.md", SkillText.Valid("a"));
+        var report = await Run();
+        Assert.DoesNotContain(report.Repository, c => c.Check == GateCheck.Deprecations);
     }
 }

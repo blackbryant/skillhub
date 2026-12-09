@@ -154,27 +154,27 @@ description: "003-registry-ci-gate 任務清單"
 
 ### 測試（先寫）
 
-- [ ] T063 [P] [US3] `UT/Domain/Registry/ReleaseRecordTests.cs`：contracts/registry-files.md §7 序列化與反序列化往返；`publishedAt` 只到秒、UTC `Z`；`packages` 依 `cli` 排序
-- [ ] T064 [P] [US3] `UT/Domain/Registry/DeprecationLedgerTests.cs`：`reason` 空白、指向未發佈版本、刪除既有紀錄、修改既有紀錄、重複 → SH-E314（FR-019 不可撤銷）；只新增 → 通過
-- [ ] T065 [P] [US3] `UT/Domain/Registry/IndexBuilderTests.cs`：空 Registry → `skills: []`；名稱序數排序；版本依 SemVer 排序（`1.2.5` 晚於 `1.3.0` 發佈仍排在前面）；`prerelease` 標示；**代表版本三段規則**：有正式版取最高未下架正式版、**只有 `0.1.0-beta.1` 時取最高未下架預發布版**（QA 提醒 2）、全部下架取最高版本；stale 剛好 180 天 `false`、181 天 `true`；全部下架 `allDeprecated: true`、`stale: false`；已下架版本不影響 stale 計算；下載網址中 `@` 編碼為 `%40`
-- [ ] T066 [P] [US3] `UT/Domain/Registry/IndexInvariantsTests.cs`、`IndexSerializerTests.cs`：違反任一不變條件 → SH-E328；同一輸入序列化兩次位元組相同、UTF-8 無 BOM、LF、2 格縮排、中文原樣
-- [ ] T067 [P] [US3] `UT/Domain/Registry/IndexSchemaSyncTests.cs`：`contracts/index.schema.json` 每個物件的 `properties` 與 `required` 和 C# 序列化後的屬性名稱完全一致（防止 schema 與程式漂移，research R17）
-- [ ] T068 [P] [US3] `UT/Infrastructure/Registry/FileIndexStoreTests.cs`：不存在時讀回 `(null, null)`；版本標記＝sha256；`WriteAsync` 標記不符 → `Conflict`；`AcquireAsync` 逾時丟出可辨識的例外
-- [ ] T069 [P] [US3] `UT/Application/Registry/IndexUpdateUseCaseTests.cs`：內容沒變不寫入；`Conflict` 從「讀來源」重試、第 3 次仍衝突 → SH-E327；鎖等待逾時 → SH-E327；不變條件失敗 → SH-E328 且不寫入
-- [ ] T070 [P] [US3] `UT/Infrastructure/Registry/GitHubReleaseStoreReadTests.cs`（假 handler）：列出 Releases 分頁、只取 tag 符合 `SkillTag` 且非 draft 者、下載 `release-record.json`；`GitHubIndexStore` 讀取與版本標記（資產 id＋`updated_at`）、替換步驟 `index.next.json` → 驗證 → 再讀版本標記 → 刪舊 → 改名（research R18）；**上一次中斷留下 `index.next.json` 時，先刪除殘留再上傳，不會遇到 422**；**`registry-index` Release 不存在時自動建立公開 Release 並寫入**（第一次部署產生 `skills: []`，FR-017）；刪除舊 `index.json` 後、改名前中斷，下一次寫入可恢復（QA analyze F5）；Token 不出現在例外訊息與日誌
-- [ ] T071 [US3] `RIT/ConcurrentIndexWriteTests.cs`（**FR-020，QA 提醒 3**）：同一個 `FileIndexStore`／`FileReleaseStore`，(a) 兩個不同 Skill 的發佈同時完成並各自觸發 index 更新 (b) 發佈＋stale 重算 (c) 發佈＋下架 (d) 10 個寫入者並行 (e) 一個持有鎖、另一個 `--index-lock-timeout` 很短 → 後者 SH-E327／32 且 index.json 未變且合法、重跑成功 (f) 讀取與寫入之間注入內容替換 → 重試後成功。每個情境的最終 index.json 包含所有已完成變更並通過不變條件
-- [ ] T072 [US3] `RIT/IndexScenarioTests.cs`：3 份種子樣本 record（`pr-check` 1.2.0、1.3.0）→ `index --store` 結果符合 US3-AS1；加入下架 → US3-AS3（zip 仍在 store）；`--as-of` 前後跨 180 天 → US3-AS2；同一 `asOf` 重產兩次位元組相同 → US3-AS4
-- [ ] T073 [P] [US3] `UT/Workflows/WorkflowContractTests.cs`（index 部分）：`registry-index.yml` 有 `schedule`、`push main paths registry/deprecations.json`、`workflow_dispatch`；`permissions: contents: write`；concurrency group 為 `skillhub-registry-index`、`cancel-in-progress: false`
+- [X] T063 [P] [US3] `UT/Domain/Registry/ReleaseRecordTests.cs`：contracts/registry-files.md §7 序列化與反序列化往返；`publishedAt` 只到秒、UTC `Z`；`packages` 依 `cli` 排序
+- [X] T064 [P] [US3] `UT/Domain/Registry/DeprecationLedgerTests.cs`：`reason` 空白、指向未發佈版本、刪除既有紀錄、修改既有紀錄、重複 → SH-E314（FR-019 不可撤銷）；只新增 → 通過
+- [X] T065 [P] [US3] `UT/Domain/Registry/IndexBuilderTests.cs`：空 Registry → `skills: []`；名稱序數排序；版本依 SemVer 排序（`1.2.5` 晚於 `1.3.0` 發佈仍排在前面）；`prerelease` 標示；**代表版本三段規則**：有正式版取最高未下架正式版、**只有 `0.1.0-beta.1` 時取最高未下架預發布版**（QA 提醒 2）、全部下架取最高版本；stale 剛好 180 天 `false`、181 天 `true`；全部下架 `allDeprecated: true`、`stale: false`；已下架版本不影響 stale 計算；下載網址中 `@` 編碼為 `%40`
+- [X] T066 [P] [US3] `UT/Domain/Registry/IndexInvariantsTests.cs`、`IndexSerializerTests.cs`：違反任一不變條件 → SH-E328；同一輸入序列化兩次位元組相同、UTF-8 無 BOM、LF、2 格縮排、中文原樣
+- [X] T067 [P] [US3] `UT/Domain/Registry/IndexSchemaSyncTests.cs`：`contracts/index.schema.json` 每個物件的 `properties` 與 `required` 和 C# 序列化後的屬性名稱完全一致（防止 schema 與程式漂移，research R17）
+- [X] T068 [P] [US3] `UT/Infrastructure/Registry/FileIndexStoreTests.cs`：不存在時讀回 `(null, null)`；版本標記＝sha256；`WriteAsync` 標記不符 → `Conflict`；`AcquireAsync` 逾時丟出可辨識的例外
+- [X] T069 [P] [US3] `UT/Application/Registry/IndexUpdateUseCaseTests.cs`：內容沒變不寫入；`Conflict` 從「讀來源」重試、第 3 次仍衝突 → SH-E327；鎖等待逾時 → SH-E327；不變條件失敗 → SH-E328 且不寫入
+- [X] T070 [P] [US3] `UT/Infrastructure/Registry/GitHubReleaseStoreReadTests.cs`（假 handler）：列出 Releases 分頁、只取 tag 符合 `SkillTag` 且非 draft 者、下載 `release-record.json`；`GitHubIndexStore` 讀取與版本標記（資產 id＋`updated_at`）、替換步驟 `index.next.json` → 驗證 → 再讀版本標記 → 刪舊 → 改名（research R18）；**上一次中斷留下 `index.next.json` 時，先刪除殘留再上傳，不會遇到 422**；**`registry-index` Release 不存在時自動建立公開 Release 並寫入**（第一次部署產生 `skills: []`，FR-017）；刪除舊 `index.json` 後、改名前中斷，下一次寫入可恢復（QA analyze F5）；Token 不出現在例外訊息與日誌
+- [X] T071 [US3] `RIT/ConcurrentIndexWriteTests.cs`（**FR-020，QA 提醒 3**）：同一個 `FileIndexStore`／`FileReleaseStore`，(a) 兩個不同 Skill 的發佈同時完成並各自觸發 index 更新 (b) 發佈＋stale 重算 (c) 發佈＋下架 (d) 10 個寫入者並行 (e) 一個持有鎖、另一個 `--index-lock-timeout` 很短 → 後者 SH-E327／32 且 index.json 未變且合法、重跑成功 (f) 讀取與寫入之間注入內容替換 → 重試後成功。每個情境的最終 index.json 包含所有已完成變更並通過不變條件
+- [X] T072 [US3] `RIT/IndexScenarioTests.cs`：3 份種子樣本 record（`pr-check` 1.2.0、1.3.0）→ `index --store` 結果符合 US3-AS1；加入下架 → US3-AS3（zip 仍在 store）；`--as-of` 前後跨 180 天 → US3-AS2；同一 `asOf` 重產兩次位元組相同 → US3-AS4
+- [X] T073 [P] [US3] `UT/Workflows/WorkflowContractTests.cs`（index 部分）：`registry-index.yml` 有 `schedule`、`push main paths registry/deprecations.json`、`workflow_dispatch`；`permissions: contents: write`；concurrency group 為 `skillhub-registry-index`、`cancel-in-progress: false`
 
 ### 實作
 
-- [ ] T074 [P] [US3] `src/SkillHub.Domain/Registry/ReleaseRecord.cs`、`Deprecation.cs`、`DeprecationLedger.cs`
-- [ ] T075 [P] [US3] `src/SkillHub.Domain/Registry/Index/RegistryIndex.cs`、`IndexBuilder.cs`、`IndexInvariants.cs`、`IndexSerializer.cs`
-- [ ] T076 [US3] `src/SkillHub.Application/Registry/Ports/IReleaseStore.cs`、`IIndexStore.cs`；`src/SkillHub.Application/Registry/IndexUpdateUseCase.cs`
-- [ ] T077 [P] [US3] `src/SkillHub.Infrastructure/Registry/FileReleaseStore.cs`、`FileIndexStore.cs`（獨占 `FileStream` 鎖、sha256 標記、先寫暫存檔再 `File.Move(overwrite)`）
-- [ ] T078 [P] [US3] `src/SkillHub.Infrastructure/Registry/GitHubApiClient.cs`（REST `2022-11-28`、分頁、`GITHUB_TOKEN`）、`GitHubReleaseStore.cs`（讀取部分）、`GitHubIndexStore.cs`（`WriteAsync` 依 research R18 步驟 1–5：自動建立 `registry-index` Release、先清除殘留 `index.next.json`）
-- [ ] T079 [US3] `src/SkillHub.Application/Registry/Checks/DeprecationsCheck.cs` 接入 `GateUseCase` 的 `repository` 區段（PR 修改 `registry/deprecations.json` 時執行，SH-E314）；`RegistryCliApp` 接上 `index` 指令（`--store`、`--as-of`、`--index-lock-timeout`）
-- [ ] T080 [US3] 以官方文件確認 concurrency `queue: max` 語法（plan 待決事項 5），建立 `.github/workflows/registry-index.yml`（contracts/ci-workflows.md §4）；第一次部署只要手動執行一次 `workflow_dispatch`，工具會自動建立 `registry-index` Release 與 `skills: []` 的 index.json（不需要手動初始化）
+- [X] T074 [P] [US3] `src/SkillHub.Domain/Registry/ReleaseRecord.cs`、`Deprecation.cs`、`DeprecationLedger.cs`
+- [X] T075 [P] [US3] `src/SkillHub.Domain/Registry/Index/RegistryIndex.cs`、`IndexBuilder.cs`、`IndexInvariants.cs`、`IndexSerializer.cs`
+- [X] T076 [US3] `src/SkillHub.Application/Registry/Ports/IReleaseStore.cs`、`IIndexStore.cs`；`src/SkillHub.Application/Registry/IndexUpdateUseCase.cs`
+- [X] T077 [P] [US3] `src/SkillHub.Infrastructure/Registry/FileReleaseStore.cs`、`FileIndexStore.cs`（獨占 `FileStream` 鎖、sha256 標記、先寫暫存檔再 `File.Move(overwrite)`）
+- [X] T078 [P] [US3] `src/SkillHub.Infrastructure/Registry/GitHubApiClient.cs`（REST `2022-11-28`、分頁、`GITHUB_TOKEN`）、`GitHubReleaseStore.cs`（讀取部分）、`GitHubIndexStore.cs`（`WriteAsync` 依 research R18 步驟 1–5：自動建立 `registry-index` Release、先清除殘留 `index.next.json`）
+- [X] T079 [US3] `src/SkillHub.Application/Registry/Checks/DeprecationsCheck.cs` 接入 `GateUseCase` 的 `repository` 區段（PR 修改 `registry/deprecations.json` 時執行，SH-E314）；`RegistryCliApp` 接上 `index` 指令（`--store`、`--as-of`、`--index-lock-timeout`）
+- [X] T080 [US3] 以官方文件確認 concurrency `queue: max` 語法（plan 待決事項 5），建立 `.github/workflows/registry-index.yml`（contracts/ci-workflows.md §4）；第一次部署只要手動執行一次 `workflow_dispatch`，工具會自動建立 `registry-index` Release 與 `skills: []` 的 index.json（不需要手動初始化）
 
 **Checkpoint**: US3 可單獨演練：手工 record → index.json 正確、並發安全
 
@@ -188,22 +188,22 @@ description: "003-registry-ci-gate 任務清單"
 
 ### 測試（先寫）
 
-- [ ] T081 [P] [US2] `UT/Domain/Registry/DeterministicZipTests.cs`：固定輸入（含中文檔名、子資料夾、空檔）產生的 zip sha256 等於寫死的期望值（Windows／Linux CI 都跑，SC-004）；項目序數排序、沒有資料夾項目、時間 1980-01-01、`ExternalAttributes = 0`、stored；輸入順序不同結果相同
-- [ ] T082 [P] [US2] `UT/Application/Registry/PublishUseCaseTests.cs`（假 git／store／converter）：非 Skill tag → 略過、結束碼 0；SH-E320、E321、E322、E323、E324 各一案，且 store 與 index 完全沒有寫入；**發佈前重跑檢查使用 `GateUseCase` full 模式，owner 不在核准團隊 → SH-E325 含 SH-E309（FR-012 含 FR-007a，QA 提醒 1）**，機密報告缺少 → SH-E325 含 SH-E313；轉換失敗、上傳失敗、sha256 不一致 → 刪除 draft、SH-E326；刪除 draft 也失敗 → 仍回 SH-E326，下次發佈覆寫 draft 成功（US2-AS5）；公開後 index 寫入失敗 → 改回 draft（補償），補償失敗 → SH-E329；轉換警告 → SH-W304 寫入 record；成功時 record 含 tag、commit、執行者、sha256、警告（FR-021）且不含 Token
-- [ ] T083 [P] [US2] `UT/Infrastructure/Registry/GitHubReleaseStoreWriteTests.cs`（假 handler）：建立 draft（`draft: true`、`make_latest: false`、`prerelease` 依版本）、上傳資產、下載比對、改為公開、改回 draft、刪除 draft、覆寫既有 draft 的資產
-- [ ] T084 [US2] **（等 002 #7 完成）** `RIT/ConverterAdapterTests.cs`：以 001 完整範例與 3 份種子樣本呼叫 002 轉換器，`ConverterAdapter` 回傳的檔案清單與 002 快照一致；002 回報的警告原樣轉成 SH-W304
-- [ ] T085 [US2] `RIT/PublishScenarioTests.cs`：暫存 git repo（main＋tag）＋`--dry-run --store`，逐一執行 quickstart §5 表格每一列，比對結束碼、錯誤碼、store 與 index.json 是否變更（SC-005）；成功發佈後從 store 讀回每份 zip 重算 sha256 與 index.json 一致（SC-004）
-- [ ] T086 [P] [US2] `RIT/DeterministicPackageTests.cs`：同一 Skill 版本在兩個獨立 store 各發佈一次，所有 sha256 相同（SC-004）
-- [ ] T087 [P] [US2] `UT/Workflows/WorkflowContractTests.cs`（publish 部分）：`registry-publish.yml` 只由 `push.tags: ['*@*']` 觸發；`permissions: contents: write` 只在 publish job；concurrency group 與 index 相同；tag 以環境變數傳入、`run:` 中沒有直接展開 `github.ref_name`；gitleaks 有 checksum 驗證與 `--redact=100`，掃描指令是 `gitleaks dir skills`（不在 shell 中以資料夾名稱定位 Skill，QA analyze F4）；`publish` 指令帶 `--secrets-report`
+- [X] T081 [P] [US2] `UT/Domain/Registry/DeterministicZipTests.cs`：固定輸入（含中文檔名、子資料夾、空檔）產生的 zip sha256 等於寫死的期望值（Windows／Linux CI 都跑，SC-004）；項目序數排序、沒有資料夾項目、時間 1980-01-01、`ExternalAttributes = 0`、stored；輸入順序不同結果相同
+- [X] T082 [P] [US2] `UT/Application/Registry/PublishUseCaseTests.cs`（假 git／store／converter）：非 Skill tag → 略過、結束碼 0；SH-E320、E321、E322、E323、E324 各一案，且 store 與 index 完全沒有寫入；**發佈前重跑檢查使用 `GateUseCase` full 模式，owner 不在核准團隊 → SH-E325 含 SH-E309（FR-012 含 FR-007a，QA 提醒 1）**，機密報告缺少 → SH-E325 含 SH-E313；轉換失敗、上傳失敗、sha256 不一致 → 刪除 draft、SH-E326；刪除 draft 也失敗 → 仍回 SH-E326，下次發佈覆寫 draft 成功（US2-AS5）；公開後 index 寫入失敗 → 改回 draft（補償），補償失敗 → SH-E329；轉換警告 → SH-W304 寫入 record；成功時 record 含 tag、commit、執行者、sha256、警告（FR-021）且不含 Token
+- [X] T083 [P] [US2] `UT/Infrastructure/Registry/GitHubReleaseStoreWriteTests.cs`（假 handler）：建立 draft（`draft: true`、`make_latest: false`、`prerelease` 依版本）、上傳資產、下載比對、改為公開、改回 draft、刪除 draft、覆寫既有 draft 的資產
+- [X] T084 [US2] **（等 002 #7 完成）** `RIT/ConverterAdapterTests.cs`：以 001 完整範例與 3 份種子樣本呼叫 002 轉換器，`ConverterAdapter` 回傳的檔案清單與 002 快照一致；002 回報的警告原樣轉成 SH-W304
+- [X] T085 [US2] `RIT/PublishScenarioTests.cs`：暫存 git repo（main＋tag）＋`--dry-run --store`，逐一執行 quickstart §5 表格每一列，比對結束碼、錯誤碼、store 與 index.json 是否變更（SC-005）；成功發佈後從 store 讀回每份 zip 重算 sha256 與 index.json 一致（SC-004）
+- [X] T086 [P] [US2] `RIT/DeterministicPackageTests.cs`：同一 Skill 版本在兩個獨立 store 各發佈一次，所有 sha256 相同（SC-004）
+- [X] T087 [P] [US2] `UT/Workflows/WorkflowContractTests.cs`（publish 部分）：`registry-publish.yml` 只由 `push.tags: ['*@*']` 觸發；`permissions: contents: write` 只在 publish job；concurrency group 與 index 相同；tag 以環境變數傳入、`run:` 中沒有直接展開 `github.ref_name`；gitleaks 有 checksum 驗證與 `--redact=100`，掃描指令是 `gitleaks dir skills`（不在 shell 中以資料夾名稱定位 Skill，QA analyze F4）；`publish` 指令帶 `--secrets-report`
 
 ### 實作
 
-- [ ] T088 [P] [US2] `src/SkillHub.Domain/Registry/DeterministicZip.cs`（`ZipArchive`、`CompressionLevel.NoCompression`）
-- [ ] T089 [US2] `src/SkillHub.Application/Registry/Ports/ISkillConverter.cs`；`src/SkillHub.Application/Registry/PublishUseCase.cs`（步驟 1–9；index 區段呼叫 `IndexUpdateUseCase`）
-- [ ] T090 [US2] `src/SkillHub.Infrastructure/Registry/GitHubReleaseStore.cs` 寫入部分（建立／上傳／驗證／公開／改回 draft／刪除）
-- [ ] T091 [US2] **（等 002 #7 完成）** `src/SkillHub.Infrastructure/Registry/ConverterAdapter.cs`：呼叫 002 use case 轉換到暫存資料夾、讀回檔案位元組、刪除暫存資料夾；依 002 contracts 補上 contracts/registry-files.md §5 各 CLI 的根目錄名稱
-- [ ] T092 [US2] `RegistryCliApp` 接上 `publish` 指令（`--dry-run --store`、`--secrets-report`（整個 `skills/` 的報告，只採用 tag 對應 Skill 資料夾的命中）、`--skip-secrets`、`--index-lock-timeout`；發佈紀錄寫 stdout 與 `$GITHUB_STEP_SUMMARY`；結束碼 0／31／32／75）
-- [ ] T093 [US2] `.github/workflows/registry-publish.yml`（contracts/ci-workflows.md §3）、`.github/rulesets/skill-tags.json`（§5）
+- [X] T088 [P] [US2] `src/SkillHub.Domain/Registry/DeterministicZip.cs`（stored；改為自行寫出 zip 結構，原因見 research R22）
+- [X] T089 [US2] `src/SkillHub.Application/Registry/Ports/ISkillConverter.cs`；`src/SkillHub.Application/Registry/PublishUseCase.cs`（步驟 1–9；index 區段呼叫 `IndexUpdateUseCase`）
+- [X] T090 [US2] `src/SkillHub.Infrastructure/Registry/GitHubReleaseStore.cs` 寫入部分（建立／上傳／驗證／公開／改回 draft／刪除）
+- [X] T091 [US2] **（等 002 #7 完成）** `src/SkillHub.Infrastructure/Registry/ConverterAdapter.cs`：呼叫 002 use case 轉換到暫存資料夾、讀回檔案位元組、刪除暫存資料夾；依 002 contracts 補上 contracts/registry-files.md §5 各 CLI 的根目錄名稱
+- [X] T092 [US2] `RegistryCliApp` 接上 `publish` 指令（`--dry-run --store`、`--secrets-report`（整個 `skills/` 的報告，只採用 tag 對應 Skill 資料夾的命中）、`--skip-secrets`、`--index-lock-timeout`；發佈紀錄寫 stdout 與 `$GITHUB_STEP_SUMMARY`；結束碼 0／31／32／75）
+- [X] T093 [US2] `.github/workflows/registry-publish.yml`（contracts/ci-workflows.md §3）、`.github/rulesets/skill-tags.json`（§5）
 
 **Checkpoint**: Phase B（US3＋US2）完成，可送 QA #8 驗收 Phase B
 

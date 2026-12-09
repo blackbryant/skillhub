@@ -1,0 +1,50 @@
+# 重新產生 index.json（003 US3，contracts/ci-workflows.md §4）：每日 stale 重算、下架紀錄合併後、手動執行。
+# 第一次部署手動執行一次 workflow_dispatch：工具自動建立 registry-index Release 與 skills: [] 的 index.json（research R18）。
+# 與 registry-publish 共用同一個 concurrency group（queue: max 已以官方文件確認，見 registry-publish.yml）。
+name: registry-index
+
+on:
+  schedule:
+    - cron: '30 0 * * *'
+  push:
+    branches: [main]
+    paths: ['registry/deprecations.json']
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: skillhub-registry-index
+      cancel-in-progress: false
+      queue: max
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Build skillhub-registry
+        run: dotnet build src/SkillHub.Registry.Cli -c Release
+
+      - name: Regenerate index.json
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          dotnet src/SkillHub.Registry.Cli/bin/Release/net8.0/skillhub-registry.dll index \
+            --repo . --github "$GITHUB_REPOSITORY"

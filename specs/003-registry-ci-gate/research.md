@@ -225,3 +225,14 @@ implement 時確定、計畫文件沒有寫明的細節：
 - **百分比顯示**：無條件捨去到小數 2 位，判定用整數比較（`covered × 100 ≥ threshold × total`），不會出現顯示 80% 卻未達標。
 - **前端**：`build-test` 加 `actions/setup-node`（v7.2.0，SHA 已以 `gh api` 對過 tag）。`SkillHub.Web` 的建置本身會執行 `npm ci`、`npm run build`，因此 Node 必須在 `dotnet build` 之前安裝。
 - **本機 T062 結果**（Windows，quickstart §1、§4）：Domain 96.69%（879/909）、Application 96.73%（534/552），都達標，不需補測試。略過 5 筆（符號連結，本機沒有建立符號連結權限）→ 結束碼 33，與 quickstart 預期相同；CI 的 Windows runner 以管理者身分執行，預期不會略過，實機結果見 1207-003-gate 報告。
+
+## R22. Phase B 實作補充（2026-12-09）
+
+- **zip 自行寫出結構，不用 `ZipArchive`**：.NET 的 `ZipArchive` 在中央目錄寫入「建立者作業系統」（Windows 0、Unix 3），同一份內容在兩個 OS 的位元組不同，違反 SC-004。`DeterministicZip` 直接寫 local header＋中央目錄＋EOCD：stored、UTF-8 檔名旗標、時間 1980-01-01 00:00、外部屬性 0、建立者版本 20（MS-DOS 相容）、沒有額外欄位與註解。輸出是標準 zip，`ZipArchive` 可讀（`DeterministicZipTests` 以寫死的 sha256 在雙 OS 驗證）。R7 的其餘規則不變。
+- **index 不變條件的網址規則**：`IndexInvariants` 以 index.schema.json 的 `package.url` 樣式（`https://github.com/<owner>/<repo>/releases/download/<tag>/<file>.zip`）檢查。
+- **本機演練的網址前綴**：`--dry-run --store` 與 `index --store` 一律用 `https://github.com/local/registry-store/releases/download/`（不可下載、但符合 schema）。`index` 的 `--store` 與 `--github` 互斥，所以兩個指令用同一個固定前綴，store 中的 index.json 才一致。
+- **`publish --skip-secrets` 只允許搭配 `--dry-run`**：否則 SH-E390。演練時機密檢查為 skipped 不算失敗，其他檢查照常；CI 的 publish 一定要有 `--secrets-report`（`WorkflowContractTests` 檢查）。
+- **concurrency `queue: max`**（plan 待決事項 5，T080）：2026-12-09 查官方文件 docs.github.com workflow-syntax `jobs.<job_id>.concurrency`：`queue` 可為 `single`（預設，新的排隊者取消舊的排隊者）或 `max`（最多 100 個排隊，滿了才取消），不可與 `cancel-in-progress: true` 併用，依開始等待的時間 FIFO。`registry-publish.yml`、`registry-index.yml` 依此設定。
+- **GitHub 資產下載**：用資產 API（`Accept: application/octet-stream`），draft 的資產沒有公開網址；轉址到簽章網址時另發不帶 `Authorization` 的請求，Token 不會送到 GitHub API 以外的主機。GET 依 R9 重試，寫入不重試。
+- **執行者**：`GITHUB_ACTOR`；本機為 `local`。發佈紀錄另寫 `$GITHUB_STEP_SUMMARY`（環境變數存在時）。
+
