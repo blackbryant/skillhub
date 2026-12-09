@@ -31,7 +31,7 @@ spec 要求由 Developer 在 `contracts/` 鎖定的數值與格式：允許清�
 }
 ```
 
-| 欄位 | 規則（違反 → 該層設定整份不生效並以 SH-E004 回報「設定無效」，指出檔案與欄位） |
+| 欄位 | 規則（違反 → 該層設定整份無效，指出檔案與欄位；install、update、search → SH-E004「設定無效」並停止，list → SH-W014，uninstall 不讀設定，見 [cli-installer.md](./cli-installer.md) §2 步驟 3） |
 | --- | --- |
 | `name` | `^[a-z0-9]+(-[a-z0-9]+)*$`；不可為 `official`；同層不可重複；使用者層與組織層同名時以組織層為準 |
 | `indexUrl` | `https://`、預設連接埠、沒有使用者資訊（`user:pass@`）、沒有查詢字串 |
@@ -50,7 +50,7 @@ spec 要求由 Developer 在 `contracts/` 鎖定的數值與格式：允許清�
 | `name` | `official` |
 | `indexUrl` | `https://github.com/blackbryant/skillhub/releases/download/registry-index/index.json` |
 | `packageUrlPrefix` | `https://github.com/blackbryant/skillhub/releases/download/` |
-| `redirectHosts` | `release-assets.githubusercontent.com`、`objects.githubusercontent.com` |
+| `redirectHosts` | `release-assets.githubusercontent.com`、`objects.githubusercontent.com`（使用者 2026-12-09 決定保留舊主機，QA F9 已決） |
 | `auth` | `none`（公開 repo） |
 
 ## 3. 網路
@@ -103,10 +103,10 @@ spec 要求由 Developer 在 `contracts/` 鎖定的數值與格式：允許清�
 | --- | --- |
 | `time` | ISO 8601 含時區 |
 | `command` | `install`、`update`、`uninstall` |
-| `repo` | repo 根目錄完整路徑（只在使用者層級紀錄中出現，不寫進專案） |
-| `skill`、`cli`、`mode` | 失敗時可能為 null（例如來源不允許在選定 Skill 前就失敗） |
+| `repo` | repo 根目錄完整路徑（只在使用者層級紀錄中出現，不寫進專案）；找不到 repo（SH-E014）時為 `null` |
+| `skill`、`cli`、`mode` | 取自參數與 lock 檔；在確定之前就失敗時為 `null`（例如 `uninstall pr-check` 未帶 `--target` 且 lock 檔損毀，`cli` 為 `null`）。前置失敗（SH-E014、SH-E015、SH-E018、SH-E004）每個由參數可確定的單位各寫一筆，無法確定時寫一筆 `cli: null` |
 | `fromVersion`、`toVersion` | 更新前後版本 |
-| `registry` | index URL |
+| `registry` | index URL；尚未選定 Registry 就失敗（SH-E014、設定無效等）或 `uninstall` 時 lock 檔沒有記錄可用時為 `null` |
 | `packageSha256` | 下載或快取套件的 sha256；未取得時 null |
 | `result` | 同 [cli-installer.md](./cli-installer.md) §3 的 `action` |
 | `code` | 失敗時的錯誤碼 |

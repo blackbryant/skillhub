@@ -26,7 +26,7 @@
 - **Decision**：官方 Registry 的預設設定寫死在程式中（[config-and-network.md](./contracts/config-and-network.md) §2）：
   - index：`https://github.com/blackbryant/skillhub/releases/download/registry-index/index.json`（003 index.md「位置」）。
   - 套件前綴：`https://github.com/blackbryant/skillhub/releases/download/`（套件 `url` 必須以此開頭，FR-007a「同一個 Registry」）。
-  - 允許的轉址主機：`release-assets.githubusercontent.com`（2026-12-09 實測）、`objects.githubusercontent.com`（GitHub 先前使用的下載主機，同屬 GitHub 官方；保留是為了 GitHub 改回舊主機時不會讓所有安裝失敗）。
+  - 允許的轉址主機：`release-assets.githubusercontent.com`（2026-12-09 實測）、`objects.githubusercontent.com`（GitHub 先前使用的下載主機，同屬 GitHub 官方；保留是為了 GitHub 改回舊主機時不會讓所有安裝失敗）。**已決**：使用者 2026-12-09 決定保留（QA F9）。
 - **Rationale**：轉址主機只列 GitHub 官方的下載主機，不用萬用字元（`*.githubusercontent.com` 會包含 `raw.githubusercontent.com`，任何人都能放內容）。
 - **Alternatives**：只列實測到的一個主機——GitHub 換主機時官方 Registry 會整個無法安裝；用萬用字元——過寬，不採用。
 - **後續**：GitHub 再換主機時，使用者會看到 SH-E004（訊息含被拒絕的主機名稱），由 Developer 更新預設清單並發新版；組織層級設定可以先自行加入（§R4）。
@@ -58,7 +58,8 @@
 - **Decision**：Registry 設定 `"auth": "github"` 時：
   1. Token 來源依序：環境變數 `GH_TOKEN` → `GITHUB_TOKEN` → `git credential fill`（`protocol=https`、`host=github.com`，讀出 `password`）。都沒有 → 不帶認證（公開 Registry 照常可用；私人的會得到 404 → SH-E001／SH-E006 的訊息提示「私人 Registry 需要 GitHub 憑證」）。
   2. 私人 repo 的 `releases/download/...` 網址不接受 Token，所以 `auth: github` 時把 `https://github.com/<o>/<r>/releases/download/<tag>/<file>` 轉成 API：`GET https://api.github.com/repos/<o>/<r>/releases/tags/<tag>` 取得資產 id → `GET …/releases/assets/<id>`（`Accept: application/octet-stream`），之後轉址到下載主機時不帶 Token。`api.github.com` 只在 `auth: github` 時加入該 Registry 的允許主機。
-  3. Token 只存在記憶體；日誌、錯誤訊息、稽核紀錄、快取路徑都不含 Token（FR-009、SC-009）。`git credential fill` 是唯一會啟動外部程序的地方，參數固定、不經過 shell；架構測試只允許 `Infrastructure/Installer/GitCredentialSource.cs` 啟動程序。
+  3. Token 只存在記憶體；日誌、錯誤訊息、稽核紀錄、快取路徑都不含 Token（FR-009、SC-009）。`git credential fill` 是唯一會啟動外部程序的地方，參數固定、不經過 shell。
+  4. **放置位置**（QA F1）：Application 定義 `IGitHubTokenSource`；環境變數來源 `EnvironmentTokenSource` 在 Infrastructure；`git credential fill` 在組合根 `src/SkillHub.Cli/Adapters/GitCredentialSource.cs`（比照 003 `skillhub-registry` 的 `Adapters/GitCli.cs`），由 `skillhub` 組合兩者（環境變數優先）。Domain、Application、Infrastructure 維持完全不參考 `System.Diagnostics.Process`——既有 `NoScriptExecutionTests`、`RegistryArchitectureTests` 不必放寬；架構測試另加「`src/SkillHub.Cli` 中只有 `Adapters/GitCredentialSource.cs` 啟動程序，`FileName = "git"`、`UseShellExecute = false`」。
 - **Rationale**：使用者已用 `gh auth login` 或 Git Credential Manager 登入，不需要另外設定 Token。
 - **Alternatives**：只支援環境變數——要求使用者把 Token 放進環境，增加外洩機會；呼叫 `gh auth token`——要求安裝 gh，`git` 一定存在（project 範圍本來就要 Git repo）。
 - **風險**：私人 Registry 實機測試需要真實私人 repo，與 003 待決事項 3 相同，未提供前標示「未測」。
@@ -122,8 +123,9 @@
 
 ## R12. 版本選擇（FR-004、FR-013）
 
-- **Decision**：純函式 `VersionSelector`（Domain），輸入 index 中該 Skill 的版本清單、CLI 集合、目前版本（可空）、使用者指定版本（可空）、`--major`。候選版本先過濾「`targets` 包含所有要處理的 CLI」。規則逐條對應 FR-004／FR-013，結果是 `Selected(version)`、`UpToDate`、`Failed(code, reason)` 加上提示（新 major、已下架、略過不支援的版本）。決策表見 [data-model.md](./data-model.md) §4。
-- 同時處理 codex（原生）與 antigravity 時，兩者以**同一組**候選版本選擇（交集），確保同版本（FR-005a）。找不到同時支援兩者的版本 → SH-E009。
+- **Decision**：純函式 `VersionSelector`（Domain），**每個選版單位呼叫一次**（QA F2）。輸入 index 中該 Skill 的版本清單、該單位的 CLI 集合、目前版本（可空）、使用者指定版本（可空）、`--major`、必須相同的已安裝版本（可空）。候選版本先過濾「`targets` 包含該單位的所有 CLI」。規則逐條對應 FR-004／FR-013，結果是 `Selected(version)`、`UpToDate`、`Failed(code, reason)` 加上提示（新 major、已下架、略過不支援的版本）。決策表見 [data-model.md](./data-model.md) §4。
+- **選版單位**＝FR-010 的「一份 Skill 的一個 CLI」：`claude`、codex（`agents-md`）、單獨的 antigravity 或單獨的 codex（原生）各自獨立選版、各自成功或失敗——同一次 `install pr-check --target claude,codex,antigravity` 中，只有不支援的那個 CLI 失敗（SH-E002），其他照常（cli-installer.md §4 範例）；未指定版本時不同單位可以選到不同版本。
+- **唯一的例外**是共用 `.agents/skills/<name>/` 的 codex（原生）＋antigravity（FR-005a）：同一次操作同時處理兩者時合成**一個**單位，以交集選版本，找不到同時支援兩者的版本 → SH-E009；只處理其中一個而另一個已安裝時，版本固定為已安裝的版本（不是該版本 → SH-E009）。
 - **Rationale**：版本選擇是 SC-004 的核心，純函式最好以表格測試窮舉。
 
 ## R13. 快取與稽核紀錄的位置（FR-019、FR-020）
@@ -137,7 +139,7 @@
 
 ## R14. 結束碼與多錯誤時的選擇（FR-018）
 
-- **Decision**：錯誤碼用 `SH-E001`–`SH-E006`（RFC）與 `SH-E007`–`SH-E019`（004 新增），警告碼 `SH-W001`–`SH-W013`；參數錯誤與內部錯誤沿用全功能共用的 `SH-E190`（64）、`SH-E199`（70），與 002、006 相同。結束碼 1–6（RFC）＋ 7、8、9（004 新增）。這些區段沒有被 001（`SH-E1xx`、10）、002（`SH-E21x`、20）、003（`SH-E3xx`、30–33、75）、006（`SH-E20x`、`SH-E299`、69）使用。多種錯誤時依固定優先順序選一個（[error-codes.md](./contracts/error-codes.md) §3）。
+- **Decision**：錯誤碼用 `SH-E001`–`SH-E006`（RFC）與 `SH-E007`–`SH-E019`（004 新增），警告碼 `SH-W001`–`SH-W014`；參數錯誤與內部錯誤沿用全功能共用的 `SH-E190`（64）、`SH-E199`（70），與 002、006 相同。結束碼 1–6（RFC）＋ 7、8、9（004 新增）。這些區段沒有被 001（`SH-E1xx`、10）、002（`SH-E21x`、20）、003（`SH-E3xx`、30–33、75）、006（`SH-E20x`、`SH-E299`、69）使用。多種錯誤時依固定優先順序選一個（[error-codes.md](./contracts/error-codes.md) §3）。
 - **Rationale**：Clarification「不登記到 003 的共用編號表」——004 的區段只寫在 004 自己的 contracts；`SH-E0xx`／`SH-W0xx` 原本就由 RFC 歸給 004（`SH-E001` 起）。
 - **Alternatives**：用 `SH-E4xx`——與 RFC 已給的 `SH-E001`–`E006` 分在兩個區段，查表不便。
 

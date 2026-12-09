@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://skillhub.example/schemas/skillhub-lock-1.0.json",
   "title": "skillhub.lock.json",
-  "description": "004-cli-installer contracts/lock-file.md. Sorting and cross-field invariants are in lock-file.md and data-model.md section 3.",
+  "description": "004-cli-installer contracts/lock-file.md, lockVersion 1.0 only. Readers of 1.x (x > 0) do not apply additionalProperties: unknown members are ignored at every level and the file is read-only (lock-file.md Compatibility). Sorting and cross-field invariants are in lock-file.md and data-model.md section 3.",
   "type": "object",
   "additionalProperties": false,
   "required": ["lockVersion", "createdDirectories", "skills"],
   "properties": {
-    "lockVersion": { "type": "string", "pattern": "^1\\.(0|[1-9]\\d*)$" },
+    "lockVersion": { "const": "1.0" },
     "createdDirectories": {
       "type": "array",
       "uniqueItems": true,

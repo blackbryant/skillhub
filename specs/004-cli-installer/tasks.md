@@ -39,20 +39,20 @@ description: "004-cli-installer 任務清單"
 
 ### 測試（先寫）
 
-- [ ] T006 [P] `UT/Domain/InstallerErrorCodesTests.cs`（比照既有 `ConversionErrorCodesTests`、`RegistryErrorCodesTests`）：004 的 `SH-E001`–`E019`、`SH-W001`–`W013` 存在、落在 `SH-E0xx`／`SH-W0xx` 區段，且與 001／002／003／006 的碼不重複；`UT/Cli/InstallerExitCodesTests.cs`：結束碼 1–9 與 contracts/error-codes.md §3 一致，多錯誤優先順序 `70>4>3>9>8>5>7>2>1>6`
-- [ ] T007 [P] `UT/Cli/InstallerCommandLineTests.cs`：contracts/cli-installer.md §1 每個選項；`install` 缺 `--target`、未知 CLI（含 `gemini`）、`--scope user`、`--codex-mode` 用在不含 codex、`--major` 與 `@version` 並用、版本格式錯誤、`uninstall name@1.0.0` → SH-E190；逗號分隔與重複去重；`--scope project` 接受；`validate`、`convert` 既有參數測試不受影響
+- [ ] T006 [P] `UT/Domain/InstallerErrorCodesTests.cs`（比照既有 `ConversionErrorCodesTests`、`RegistryErrorCodesTests`）：004 的 `SH-E001`–`E019`、`SH-W001`–`W014` 存在、落在 `SH-E0xx`／`SH-W0xx` 區段，且與 001／002／003／006 的碼不重複；`UT/Cli/InstallerExitCodesTests.cs`：結束碼 1–9 與 contracts/error-codes.md §3 一致，多錯誤優先順序 `70>4>3>9>8>5>7>2>1>6`
+- [ ] T007 [P] `UT/Cli/InstallerCommandLineTests.cs`：contracts/cli-installer.md §1 每個選項；`install` 缺 `--target`、未知 CLI（含 `gemini`）、`--scope user`、`--codex-mode` 用在不含 codex、`--major` 與 `@version` 並用、版本格式錯誤、`uninstall name@1.0.0` → SH-E190；逗號分隔與重複去重；`--scope project` 接受；`--registry` 只接受於 `install`、`search`，用在 `update`／`uninstall`／`list` → SH-E190（QA F6）；`validate`、`convert` 既有參數測試不受影響。測試 `gemini` 的那一行必須加 `// skillhub-allow-gemini: <理由>` 標記，否則既有 `NoGeminiTargetTests` 失敗（QA F10）
 - [ ] T008 [P] `UT/Infrastructure/Installer/RepoLocatorTests.cs`：子資料夾往上找到根目錄；`.git` 為檔案（worktree，`gitdir:` 相對與絕對路徑）；找不到 → SH-E014
-- [ ] T009 [P] `UT/Domain/Installer/AllowlistResolverTests.cs`：contracts/config-and-network.md §1 全部規則——內建 official；組織加入、`disableOfficial`、`allowUserRegistries:false`；使用者加入；專案只能選名稱，其他鍵 → SH-W007 且不生效（US2-AS7）；選擇順序 `--registry` ＞ 專案 ＞ 使用者 ＞ 組織 ＞ official；名稱不在清單 → SH-E004；`indexUrl` 非 https、含使用者資訊、`redirectHosts` 含萬用字元 → 該層設定無效
+- [ ] T009 [P] `UT/Domain/Installer/AllowlistResolverTests.cs`：contracts/config-and-network.md §1 全部規則——內建 official；組織加入、`disableOfficial`、`allowUserRegistries:false`；使用者加入；專案只能選名稱，其他鍵 → SH-W007 且不生效（US2-AS7）；選擇順序 `--registry` ＞ 專案 ＞ 使用者 ＞ 組織 ＞ official；名稱不在清單 → SH-E004；`indexUrl` 非 https、含使用者資訊、`redirectHosts` 含萬用字元 → 該層設定無效（install／update／search 回 SH-E004 並停止，不退回預設值；list 回 SH-W014，QA F7）
 - [ ] T010 [P] `UT/Domain/Installer/RegistryIndexReaderTests.cs`：003 index.md 範例可讀；缺必要欄位、型別錯誤、`sha256` 格式錯、`packages` 與 `targets` 不一致、`schemaVersion: "2.0"`、非 JSON → SH-E017；`schemaVersion: "1.1"` 與未知欄位接受
 - [ ] T011 [P] `UT/Infrastructure/Installer/RegistryHttpClientTests.cs`（假 handler）：research R5——轉址逐次檢查（不允許的主機、`http`、非預設連接埠、第 6 次轉址 → SH-E004，且該請求沒有送出）；換主機時沒有 `Authorization`；逾時 10 秒、重試 1/2/4 秒（`FakeTimeProvider`，不實際等待）；5xx／429 重試；index 404 重試、套件 404 不重試；下載超過 `size` 中止；index 超過 16 MiB 中止
 - [ ] T012 [P] `UT/Domain/Installer/PackageEntryRulesTests.cs`：research R7 每條規則各至少一個拒絕案例（`..`、`/abs`、`C:x`、`\`、空段、`.`、控制字元、`<>:"|?*`、段尾點或空白、`CON`／`nul.txt`、符號連結屬性、範圍外項目、缺 `SKILL.md`、codex 缺 `.skillhub/agents-md/<name>.md`、大小寫重複）與每個 CLI 的合法套件；`UT/Infrastructure/Installer/ZipPackageReaderTests.cs`：項目數、單檔、總量上限以實際讀到的位元組計算（zip 標頭謊報大小也擋下）
-- [ ] T013 [P] `UT/Domain/Installer/LockFileTests.cs`：contracts/lock-file.md 範例往返逐位元組相同（LF、無 BOM、2 格縮排、結尾換行）；寫出時排序；讀入時排序錯亂不算損毀；無法解析（含行號）、違反 schema、路徑含 `..` 或在 `.git/` 下、codex／antigravity 版本不同、`lockVersion: "2.0"` → SH-E015；`lockVersion: "1.1"` 只能讀；`UT/Domain/Installer/LockFileSchemaSyncTests.cs`：序列化結果的屬性與 `contracts/lock-file.schema.json` 的 `properties`／`required` 一致
-- [ ] T014 [P] `UT/Domain/Installer/VersionSelectorTests.cs`：data-model §4 決策表每一列至少一個案例（含 US1-AS3、US3-AS1/AS2/AS7/AS8、Edge Cases「新版本不再支援某個 CLI」、QA 提醒 4）
+- [ ] T013 [P] `UT/Domain/Installer/LockFileTests.cs`：contracts/lock-file.md 範例往返逐位元組相同（LF、無 BOM、2 格縮排、結尾換行）；寫出時排序；讀入時排序錯亂不算損毀；無法解析（含行號）、違反 schema、路徑含 `..` 或在 `.git/` 下、codex／antigravity 版本不同、`lockVersion: "2.0"` → SH-E015；`lockVersion: "1.1"` 含各層未知欄位 → 寬鬆讀取可讀（供 `list`）、已知欄位違規仍 SH-E015、寫入指令 SH-E015（QA F3）；`lockVersion: "1.0"` 含未知欄位 → SH-E015；`UT/Domain/Installer/LockFileSchemaSyncTests.cs`：序列化結果的屬性與 `contracts/lock-file.schema.json` 的 `properties`／`required` 一致
+- [ ] T014 [P] `UT/Domain/Installer/VersionSelectorTests.cs`：data-model §4 決策表每一列至少一個案例（含 US1-AS3、US3-AS1/AS2/AS7/AS8、Edge Cases「新版本不再支援某個 CLI」、QA 提醒 4）；選版單位（QA F2）：只支援 `[claude, codex]` 的 Skill 以 `claude,codex,antigravity` 安裝 → claude、codex 成功、只有 antigravity SH-E002；更新 claude＋codex 而新版不再支援 codex → claude 升級、codex 略過（SH-W008）；codex（原生）＋antigravity 成對時取交集，沒有共同版本 → SH-E009
 - [ ] T015 [P] `UT/Domain/Installer/AgentsMdDocumentTests.cs`：research R11——新增到空檔、到沒有結尾換行的檔案、到最後一行非空的檔案（`separatorAdded`）；替換；移除（含分隔空行）；CRLF 檔案維持 CRLF、UTF-8 BOM 保留；區塊雜湊在 LF／CRLF 檔案相同；只有開始、只有結束、順序相反、重複 → SH-E016（含行號）；非 UTF-8 → SH-E016；區塊外內容修改不影響雜湊
 - [ ] T016 [P] `UT/Application/Installer/TransactionRunnerTests.cs`（假 `IProjectFileSystem`）：每一個 `FileChange` 步驟各注入一次失敗 → 完全復原（檔案、資料夾、`AGENTS.md`、lock 檔）且 `tx-*` 被刪除；復原時參照計數保護共用檔；殘留 `journal.json` → 下次執行先復原並回報 SH-W012；跨磁碟區時 `Move` 退化為複製＋刪除仍正確
 - [ ] T017 [P] `UT/Infrastructure/Installer/FileWriteLockTests.cs`：第二個取得者等待逾時（`FakeTimeProvider`）→ SH-E018；第一個釋放後可取得；程序內 `Dispose` 後鎖檔不殘留
 - [ ] T018 [P] `UT/Infrastructure/Installer/UserStoreTests.cs`：快取 key 規則；index 快取只在新 index 通過檢查後替換（損毀不覆寫）；套件快取讀出時重新驗證；稽核 JSON Lines 欄位符合 contracts/config-and-network.md §6，不含 Token；稽核目錄不可寫 → 回報 SH-W006 而不擲出例外
-- [ ] T019 [P] `UT/Architecture/LayerDependencyTests.cs`、`NoScriptExecutionTests.cs` 擴充：`Domain/Installer` 不參考 I/O；只有 `Infrastructure/Installer/GitCredentialSource.cs` 可以使用 `Process`，且檔名固定為 `git`
+- [ ] T019 [P] `UT/Architecture/LayerDependencyTests.cs`、`NoScriptExecutionTests.cs` 擴充：`Domain/Installer` 不參考 I/O；`src/SkillHub.Cli` 中只有 `Adapters/GitCredentialSource.cs` 含 `ProcessStartInfo`／`Process.Start`，且 `FileName = "git"`、`UseShellExecute = false`；Domain、Application、Infrastructure 仍不參考 `System.Diagnostics.Process`（既有斷言不放寬，QA F1）
 
 ### 實作
 
@@ -116,7 +116,7 @@ description: "004-cli-installer 任務清單"
 
 - [ ] T046 [US2] `InstallPlanner` 加入衝突檢查（lock 檔沒有記錄的既有檔案 → SH-E005，列出全部；`--force` 時覆蓋並列出 SH-W010）
 - [ ] T047 [US2] `A/RegistryAccess.cs` 補齊：套件 `url` 必須以該 Registry 的 `packageUrlPrefix` 開頭（FR-007a）；錯誤訊息只顯示主機名稱，不顯示含簽章的網址
-- [ ] T048 [US2] `I/GitHubAssetResolver.cs`、`I/GitCredentialSource.cs`（research R6：`GH_TOKEN` → `GITHUB_TOKEN` → `git credential fill`；只送給 `api.github.com`）
+- [ ] T048 [US2] `A/Ports/IGitHubTokenSource.cs`、`I/GitHubAssetResolver.cs`、`I/EnvironmentTokenSource.cs`、`src/SkillHub.Cli/Adapters/GitCredentialSource.cs`（research R6：`GH_TOKEN` → `GITHUB_TOKEN` → `git credential fill`；只送給 `api.github.com`；`git` 只在組合根啟動，QA F1）
 - [ ] T049 [US2] 依 T042–T045 的失敗修正 Phase 2 元件；確認每個拒絕路徑都寫稽核
 
 **Checkpoint**: US1＋US2 完成＝ MVP 可交付給 QA 驗收（F04 install＋F06）。
@@ -154,8 +154,8 @@ description: "004-cli-installer 任務清單"
 
 ### 測試（先寫）
 
-- [ ] T057 [P] [US4] `UT/Application/Installer/ListUseCaseTests.cs`：狀態、可用更新（同 major／新 major）、下架原因；離線有快取 → SH-W004，沒有 → SH-W005 且 `update: null`，結束碼 0；來源不在允許清單 → SH-W013；不取寫入鎖
-- [ ] T058 [P] [US4] `UT/Application/Installer/SearchUseCaseTests.cs`：名稱、說明、負責人不分大小寫子字串；沒有關鍵字列全部；只有預發布 → 顯示最新預發布並標示；全部下架不顯示；`stale`；沒有結果 → 空清單結束碼 0；離線無快取 → SH-E006
+- [ ] T057 [P] [US4] `UT/Application/Installer/ListUseCaseTests.cs`：狀態、可用更新（同 major／新 major）、下架原因；離線有快取 → SH-W004，沒有 → SH-W005 且 `update: null`，結束碼 0；來源不在允許清單 → SH-W013；組織或使用者設定無效 → SH-W014，本機狀態照常、結束碼 0（QA F7）；不取寫入鎖
+- [ ] T058 [P] [US4] `UT/Application/Installer/SearchUseCaseTests.cs`：名稱、說明、負責人不分大小寫子字串；沒有關鍵字列全部；只有預發布 → 顯示最新預發布並標示；全部下架不顯示；`stale`；沒有結果 → 空清單結束碼 0；離線無快取 → SH-E006；在 Git repo 外執行照常（只用組織／使用者設定）；lock 檔損毀不影響 `search`（QA F5）
 - [ ] T059 [P] [US4] `IIT/QueryScenarioTests.cs`：US4-AS1～AS4；每個指令的 `--format json` 以 schema 驗證；`--ci` 與 `--format json` 只差 `mode`（SC-010）；另一個程序持有寫入鎖時 `list`、`search` 照常
 
 ### 實作
@@ -169,7 +169,7 @@ description: "004-cli-installer 任務清單"
 
 ## Phase 7: Polish & Cross-Cutting Concerns（0.5 人天，另有等 003 的項目）
 
-- [ ] T062 [P] `IIT/OfflineAndAuditTests.cs`：SC-008（離線從快取重新安裝、快取被改一個位元組 → SH-E003）、SC-009（每次 install／update／uninstall 成功與失敗都有稽核）
+- [ ] T062 [P] `IIT/OfflineAndAuditTests.cs`：SC-008（離線從快取重新安裝、快取被改一個位元組 → SH-E003）、SC-009（每次 install／update／uninstall 成功與失敗都有稽核；非 Git repo（SH-E014）時 `repo`、`registry` 為 `null`，QA F7）；JSON 頂層 `errors[]` 與 `results: []`：install 找不到 Skill（SH-E001）、index 損毀（SH-E017）、離線無快取（SH-E006）、`uninstall foo` 未安裝（SH-E012）
 - [ ] T063 [P] `IIT/ConcurrencyTests.cs`：兩個 `install` 同時對同一專案執行，一個成功、一個等待後成功或 SH-E018，lock 檔不損毀（FR-012）；中斷模擬（交易套用到一半丟棄程序狀態）→ 下次指令 SH-W012 復原
 - [ ] T064 [P] `IIT/InstallPerformanceTests.cs`：單一 Skill 安裝到一個 CLI ≤ 5 秒（SC-005）
 - [ ] T065 [P] `IIT/CrossOsDeterminismTests.cs`：lock 檔（去掉 `installedAt`）與安裝檔案的 sha256 等於寫死的期望值，雙 OS CI 都要通過（SC-006）

@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 錯誤碼 | `SH-E001`–`SH-E006` | RFC-001 §4.6（003 共用編號表已保留給 004） |
 | 錯誤碼 | `SH-E007`–`SH-E019`（本文件新增；`SH-E020`–`SH-E099` 保留給 004 日後使用） | 本文件 |
-| 警告碼 | `SH-W001`–`SH-W013`（`SH-W014`–`SH-W099` 保留） | 本文件 |
+| 警告碼 | `SH-W001`–`SH-W014`（`SH-W015`–`SH-W099` 保留） | 本文件 |
 | 共用碼 | `SH-E190`（參數錯誤）、`SH-E199`（非預期內部錯誤） | 001 定義，002、006 同樣沿用，意義不變 |
 | 結束碼 | 1–6（RFC）、7、8、9（本文件新增）、64、70 | |
 
@@ -22,7 +22,7 @@
 | 006 | `SH-E201`–`SH-E209`、`SH-E299` | `SH-W104`–`SH-W105` | 64、69、70 |
 | 002 | `SH-E210`–`SH-E219` | `SH-W210`–`SH-W219` | 20、64、70 |
 | 003 | `SH-E3xx` | `SH-W3xx` | 30–33、64、70、75 |
-| **004** | **`SH-E001`–`SH-E019`**（`SH-E0xx`） | **`SH-W001`–`SH-W013`**（`SH-W0xx`） | **1–9**、64、70 |
+| **004** | **`SH-E001`–`SH-E019`**（`SH-E0xx`） | **`SH-W001`–`SH-W014`**（`SH-W0xx`） | **1–9**、64、70 |
 
 - 一經發佈不改號、不重用。新增時往後加號碼。
 - 每一筆錯誤都有：碼、訊息、建議；與檔案有關的另有 `files`（相對 repo 根目錄、`/` 分隔）。**任何訊息都不得包含 Token、密碼或含簽章的網址**（轉址網址只顯示主機名稱，FR-009）。
@@ -50,11 +50,17 @@
 | SH-E017 | 3 | index.json（下載或快取）無法解析、缺少必要欄位、型別錯誤、`schemaVersion` 主版號不支援 | Registry「official」的 index.json 格式版本 2.0 不支援 | 更新 SkillHub 安裝器；或通知 Registry 管理者 | FR-008 |
 | SH-E018 | 9 | 等待寫入鎖 10 秒仍拿不到 | 這個專案正在執行另一個 SkillHub 指令 | 等另一個指令結束後重新執行 | FR-012 |
 | SH-E019 | 9 | 套用變更時 I/O 失敗（權限、磁碟已滿、檔案被鎖定），已復原 | 無法寫入 .claude/skills/pr-check/SKILL.md（沒有權限），已恢復到操作前的狀態 | 確認寫入權限後重新執行 | FR-010 |
-| SH-E190 | 64 | 參數錯誤：未知指令或選項、`install` 沒有 `--target`、未知的 CLI（含 `gemini`）、`--scope user`、`--codex-mode` 用在不含 codex 時、版本格式錯誤、`list`／`search` 加了寫入用的選項 | 必須至少指定一個 --target（claude、codex、antigravity） | 見用法說明 | FR-003 |
+| SH-E190 | 64 | 參數錯誤：未知指令或選項、`install` 沒有 `--target`、未知的 CLI（含 `gemini`）、`--scope user`、`--codex-mode` 用在不含 codex 時、版本格式錯誤、`list`／`search` 加了寫入用的選項、`--registry` 用在 `update`／`uninstall`／`list` | 必須至少指定一個 --target（claude、codex、antigravity） | 見用法說明 | FR-003 |
 | SH-E199 | 70 | 非預期內部錯誤（訊息不含例外細節；細節只在 `--verbose` 的 stderr 日誌） | 發生非預期的錯誤 | 加 `--verbose` 重新執行並回報 | — |
 
 - SH-E190 在連線與讀取 lock 檔之前檢查，沒有任何副作用（Edge Cases「不連線」）。
-- SH-E014、SH-E015、SH-E018 發生時整個指令停止，沒有個別單位的結果。
+- **頂層錯誤**（QA F7）：發生在任何「(Skill, CLI) 單位」成立之前、或影響整個指令的錯誤，放在 JSON 頂層 `errors[]`，`results`（install、update、uninstall）為空陣列：
+  - SH-E004：Registry 選擇或設定無效（install、update、search）。
+  - SH-E001：install 時 Registry 中沒有這個 Skill（版本層級的 SH-E001 屬於各單位）。
+  - SH-E006、SH-E017：install、search 取得 index 失敗（install 只用一個 Registry，所有單位都無法進行）。update 依每份 Skill 的來源分別取得 index，所以 update 的 SH-E004／SH-E006／SH-E017 放在受影響的各單位。
+  - SH-E012：update、uninstall 指定的 Skill 或 CLI 沒有安裝（整個指令不改動任何檔案；未帶 `--target` 時沒有可填的 `cli`）。
+  - SH-E014、SH-E015、SH-E018、SH-E199：整個指令停止。
+- 其餘錯誤放在各單位 `results[].errors`，該單位 `action: "failed"`。
 - SH-E016 只讓涉及 `AGENTS.md` 備援的單位失敗；其他單位照常。
 
 ## 3. 結束碼
@@ -97,6 +103,7 @@
 | SH-W011 | Skill 宣告的最低 CLI 版本（安裝器不檢查本機版本，只提醒） | claude 需要 2.0 以上 | FR-018a |
 | SH-W012 | 發現上次中斷的操作，已依日誌復原 | 上次的操作沒有完成，已恢復 3 個檔案 | FR-010 |
 | SH-W013 | lock 檔記錄的來源 Registry 已不在允許清單（list） | pr-check 的來源已不在允許清單，無法更新 | Edge Cases |
+| SH-W014 | list：組織或使用者設定無效，無法判斷允許清單，不檢查更新（本機狀態照常顯示） | 使用者設定 ~/.skillhub/config.json 無效（registries[0].indexUrl 不是 https），不檢查更新 | FR-007、FR-016 |
 
 - 警告不改變結束碼。
 - `list` 中的「已修改／缺少」「有可用更新」是狀態欄位，不是警告。

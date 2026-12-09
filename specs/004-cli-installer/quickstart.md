@@ -15,9 +15,14 @@
 ```powershell
 dotnet build SkillHub.sln -c Release
 dotnet test SkillHub.sln -c Release
+
+# global tool（FR-001，plan「對既有程式的修改」）：打包、安裝到暫存資料夾、執行
+dotnet pack src/SkillHub.Cli -c Release -o artifacts/nupkg
+dotnet tool install SkillHub.Cli --add-source artifacts/nupkg --tool-path artifacts/tool
+artifacts/tool/skillhub --version
 ```
 
-預期：`SkillHub.UnitTests` 與 `SkillHub.Installer.IntegrationTests` 全部通過；既有 001／002／003／006 測試不受影響。
+預期：`SkillHub.UnitTests` 與 `SkillHub.Installer.IntegrationTests` 全部通過；既有 001／002／003／006 測試不受影響；`skillhub --version` 結束碼 0。
 
 ## 2. 安裝情境（US1，SC-001）
 
@@ -64,11 +69,12 @@ sha256 不符、大小不符、來源不在允許清單、專案設定試圖加�
 ```powershell
 # 用 003 的 FileReleaseStore/FileIndexStore 發佈 3 份種子 Skill 到暫存 Registry 後
 skillhub install pr-check --target claude,codex,antigravity
-skillhub install log-redact --target codex --codex-mode agents-md
+skillhub install log-redact --target claude,antigravity
+skillhub install gherkin-to-tests --target claude,codex --codex-mode agents-md
 skillhub list --format json
 ```
 
-預期：SC-001——三份種子 Skill 安裝到各自宣告的 CLI 全部成功，安裝後檔案與 002 快照逐位元相同。
+預期：SC-001——三份種子 Skill 安裝到各自宣告的 CLI 全部成功（`pr-check`、`gherkin-to-tests` 宣告 claude、codex、antigravity；`log-redact` 只宣告 claude、antigravity），安裝後檔案與 002 快照逐位元相同；`gherkin-to-tests` 以備援方式寫入 `AGENTS.md`（沒有附帶腳本，所以沒有 SH-W001）。另以 `skillhub install log-redact --target codex` 確認 SH-E002（結束碼 2），專案沒有變動。
 
 ## 8. 實機（SC-007，未安裝 CLI 時標示「未測」）
 

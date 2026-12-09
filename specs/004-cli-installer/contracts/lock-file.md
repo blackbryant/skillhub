@@ -13,13 +13,12 @@
 
 ## 範例
 
+只裝了 claude（原生）與 codex（`agents-md`）：codex 備援方式只改 `AGENTS.md`，不建立 `.agents/` 資料夾，所以 `createdDirectories` 只有 `.claude/…`。
+
 ```json
 {
   "lockVersion": "1.0",
   "createdDirectories": [
-    ".agents",
-    ".agents/skills",
-    ".agents/skills/pr-check",
     ".claude",
     ".claude/skills",
     ".claude/skills/pr-check",
@@ -68,7 +67,7 @@
 
 | 欄位 | 型別 | 規則 |
 | --- | --- | --- |
-| `lockVersion` | string | 本版寫入 `"1.0"`。主版號不是 `1` → SH-E015；`1.x`（x > 0）只能讀，見下方「相容」 |
+| `lockVersion` | string | 本版寫入 `"1.0"`。主版號不是 `1` → SH-E015；`1.x`（x > 0）以寬鬆讀取、只能讀，見下方「相容」 |
 | `createdDirectories` | array of string | SkillHub 新建的資料夾，序數排序、唯一（research R10） |
 | `agentsMd` | object | 只有存在 `agents-md` 安裝時才出現：`createdBySkillHub`（bool） |
 | `skills` | array | 依 `name` 序數排序，`name` 唯一 |
@@ -89,11 +88,14 @@
 
 ## 讀取時的檢查（違反 → SH-E015，不覆寫）
 
-1. JSON 可解析、符合 schema。
+1. JSON 可解析；`lockVersion` 為 `"1.0"` 時符合 schema（[lock-file.schema.json](./lock-file.schema.json) 描述的就是 `1.0`，任何層級的未知欄位 → SH-E015）；`1.x`（x > 0）依下方「相容」的寬鬆讀取。
 2. 路徑：相對、`/` 分隔、無 `..`、無空段、不在 `.git/` 下。
 3. data-model §3 的不變條件。
 4. 排序不符**不**算損毀（使用者手動合併 Git 衝突時常見）；下次寫入時會重新排序。
 
 ## 相容
 
-- 新版安裝器新增欄位時提高次版號（`1.1`），舊版讀到 `1.1` 仍可讀；但舊版寫回時會丟掉不認得的欄位，所以**舊版遇到較新的次版號時只允許唯讀指令**（`list`），寫入指令 → SH-E015「lock 檔由較新版本的 SkillHub 產生，請更新安裝器」。
+- 新版安裝器新增欄位時提高次版號（`1.1`），並發佈對應的 schema；本版的 schema 只描述 `1.0`（QA F3）。
+- 本版讀到 `1.x`（x > 0）時用**寬鬆讀取**：不套用 schema 的 `additionalProperties: false`，**任何層級的未知欄位都忽略**；已知欄位仍照本文件與 schema 的型別、必填、格式規則檢查，上方第 2–4 點照常——違反 → SH-E015。
+- 舊版寫回時會丟掉不認得的欄位，所以**遇到較新的次版號時只允許唯讀指令**（`list`）；寫入指令（install、update、uninstall）→ SH-E015「lock 檔由較新版本的 SkillHub 產生，請更新安裝器」，不改動任何檔案。
+- 主版號不是 `1`（例如 `2.0`）→ 所有指令 SH-E015。

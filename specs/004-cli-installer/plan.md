@@ -15,7 +15,7 @@
 - **lock 檔**：確定性輸出（固定順序、LF、無絕對路徑），「由 SkillHub 建立」的資料夾與 `AGENTS.md` 記在 lock 檔層級，確保最後一個 Skill 移除後完整清理（R10，QA recheck 提醒 1）。
 - **`AGENTS.md` 備援**：只動該 Skill 的標記區塊，保留原檔的換行與 BOM（R11）。
 - **版本選擇**：純函式決策表（data-model §4），codex（原生）與 antigravity 以同一組候選版本選擇，保證同版本（R12）。
-- **錯誤碼**：`SH-E001`–`SH-E019`、`SH-W001`–`SH-W013`、結束碼 1–9，只定義在 004 自己的 [contracts/error-codes.md](./contracts/error-codes.md)，**不改 003 已凍結的共用編號表**（R14）。
+- **錯誤碼**：`SH-E001`–`SH-E019`、`SH-W001`–`SH-W014`、結束碼 1–9，只定義在 004 自己的 [contracts/error-codes.md](./contracts/error-codes.md)，**不改 003 已凍結的共用編號表**（R14）。
 
 ## Technical Context
 
@@ -68,7 +68,7 @@ specs/004-cli-installer/
 ├── quickstart.md                    # §1–§6 本機自動化；§7 等 003 Phase B；§8 實機
 ├── contracts/
 │   ├── cli-installer.md             # 5 個指令的語法、處理順序、輸出
-│   ├── error-codes.md               # SH-E001–E019、SH-W001–W013、結束碼 1–9 與多錯誤規則
+│   ├── error-codes.md               # SH-E001–E019、SH-W001–W014、結束碼 1–9 與多錯誤規則
 │   ├── lock-file.md                 # skillhub.lock.json
 │   ├── lock-file.schema.json
 │   ├── config-and-network.md        # 設定層級、允許清單、官方主機、重試、上限、快取、稽核
@@ -81,7 +81,7 @@ specs/004-cli-installer/
 ```text
 src/
 ├── SkillHub.Domain/                         # 擴充
-│   ├── ErrorCodes.cs                        # + SH-E001–E019、SH-W001–W013
+│   ├── ErrorCodes.cs                        # + SH-E001–E019、SH-W001–W014
 │   └── Installer/
 │       ├── CliTarget 相關：InstallMode.cs、ManagedScope.cs（每個 CLI 的允許範圍）
 │       ├── Catalog/ (RegistryCatalog、RegistryIndexReader)        # R16
@@ -93,7 +93,7 @@ src/
 │       └── RegistrySourceRules.cs、AllowlistResolver.cs           # R4
 ├── SkillHub.Application/                    # 擴充
 │   └── Installer/
-│       ├── Ports/ (IRegistryClient、IPackageCache、IIndexCache、IProjectFileSystem、IAuditLog、IConfigSource、IWriteLock)
+│       ├── Ports/ (IRegistryClient、IPackageCache、IIndexCache、IProjectFileSystem、IAuditLog、IConfigSource、IWriteLock、IGitHubTokenSource)
 │       ├── InstallPlanner.cs                # 算出每個單位的 FileChange
 │       ├── TransactionRunner.cs             # 套用、日誌、復原（R8）
 │       ├── InstallUseCase.cs、UpdateUseCase.cs、UninstallUseCase.cs
@@ -102,7 +102,8 @@ src/
 ├── SkillHub.Infrastructure/                 # 擴充
 │   └── Installer/
 │       ├── RegistryHttpClient.cs            # 逐次轉址檢查、重試（R5）
-│       ├── GitHubAssetResolver.cs、GitCredentialSource.cs   # 私人 Registry（R6）
+│       ├── GitHubAssetResolver.cs           # 私人 Registry（R6）；Token 經 IGitHubTokenSource 取得
+│       ├── EnvironmentTokenSource.cs        # GH_TOKEN → GITHUB_TOKEN（不啟動程序）
 │       ├── RepoLocator.cs                   # 找 repo 根目錄與 git-dir（含 worktree）
 │       ├── PhysicalProjectFileSystem.cs、FileWriteLock.cs
 │       ├── UserStore.cs（cache、audit）、ConfigFileSource.cs
@@ -111,7 +112,8 @@ src/
     ├── SkillHub.Cli.csproj                  # + PackAsTool、ToolCommandName=skillhub
     ├── CommandLineParser.cs                 # + 5 個指令
     ├── ExitCodes.cs                         # + 1–9
-    └── InstallerWriters.cs                  # 文字與 JSON 輸出
+    ├── InstallerWriters.cs                  # 文字與 JSON 輸出
+    └── Adapters/GitCredentialSource.cs      # `git credential fill`（R6）；整個方案中 skillhub 唯一啟動程序的檔案（QA F1）
 
 tests/
 ├── unit/SkillHub.UnitTests/                 # 擴充：Domain/Installer、Application/Installer、Infrastructure/Installer、Architecture
@@ -131,7 +133,7 @@ tests/
 | `SkillHub.Cli.csproj` 加 `PackAsTool` | FR-001 global tool | `dotnet pack` 後以 `dotnet tool install --tool-path` 安裝並執行 `skillhub --version`（quickstart §1 的 CI 步驟） |
 | `CommandLineParser` 加 5 個指令、`ExitCodes` 加 1–9 | FR-001、FR-018 | 001 `validate`、002 `convert` 的參數與輸出測試不改且必須通過 |
 | `ErrorCodes` 加 004 碼 | FR-018 | 既有單元測試「所有碼唯一」擴充到 004 |
-| 架構測試（`LayerDependencyTests`、`NoScriptExecutionTests`）擴充 | 依賴方向；只有 `GitCredentialSource` 能啟動程序且只能啟動 `git` | 既有斷言保留 |
+| 架構測試（`LayerDependencyTests`、`NoScriptExecutionTests`、`RegistryArchitectureTests`）擴充 | 依賴方向；`src/SkillHub.Cli` 中只有 `Adapters/GitCredentialSource.cs` 能啟動程序，且只能啟動 `git`（`FileName = "git"`、`UseShellExecute = false`）。比照 003 `skillhub-registry` 的 `Adapters/GitCli.cs`：Domain、Application、Infrastructure（`SkillHub.Web` 也參考它）仍完全不參考 `System.Diagnostics.Process`（QA F1） | 既有斷言全部保留、不放寬 |
 | `SkillHub.sln` 加入 `SkillHub.Installer.IntegrationTests` | CI 以 `dotnet test SkillHub.sln` 執行 | 003 `WorkflowContractTests` 檢查 sln 包含全部測試專案（需更新期望清單） |
 
 ## QA 非阻塞提醒的處理（`qa/1208-004-recheck.md`）
@@ -143,14 +145,29 @@ tests/
 | 3 | `uninstall` 指定未安裝的 Skill 或 CLI | SH-E012（結束碼 7），整個指令不改動任何檔案（[cli-installer.md](./contracts/cli-installer.md) uninstall 步驟 6） |
 | 4 | codex＋antigravity 同裝，新版只支援 antigravity | 同時更新兩者時沒有共同支援的版本 → SH-E009；只更新其中一個 → SH-E009（data-model §4 規則 15） |
 
+## QA analyze 修正（`qa/1209-004-analyze.md`，2026-12-09）
+
+| # | 問題 | 處理 |
+| --- | --- | --- |
+| F1 | `GitCredentialSource` 放在 Infrastructure 會打壞既有架構測試 | 移到 `src/SkillHub.Cli/Adapters/GitCredentialSource.cs`，實作 Application 的 `IGitHubTokenSource`；環境變數來源留在 Infrastructure（不啟動程序）。research R6、T019、T048 |
+| F2 | `VersionSelector` 對所有 CLI 取交集，與 FR-010 矛盾 | 以「選版單位」呼叫：獨立單位只看自己的 CLI；只有共用檔案的 codex（原生）＋antigravity 成對取交集，並與已安裝的另一半同版本。data-model §4、research R12、T014 |
+| F3 | lock 檔 schema 全層 `additionalProperties: false` 與 `1.x` 向前相容衝突 | schema 只描述 `1.0`（`lockVersion` 固定 `"1.0"`）；`1.x`（x > 0）以「寬鬆讀取」只讀：已知欄位照規則檢查、未知欄位忽略，寫入指令 SH-E015。lock-file.md、T013 |
+| F4 | quickstart §7 的 `log-redact` 不支援 codex | 改用 `gherkin-to-tests` 示範備援方式 |
+| F5 | `search` 被要求在 Git repo 內且讀 lock 檔 | `search` 不需要 Git repo、不讀 lock 檔；在 repo 內才讀專案設定。cli-installer.md §2 |
+| F6 | `--registry` 適用指令自相矛盾 | 只適用 `install`、`search`；其他指令 → SH-E190 |
+| F7 | 頂層錯誤、設定無效的行為、稽核 `repo` 可空 | error-codes.md §2、installer-result.schema.json、config-and-network.md §1／§6 補齊 |
+| F8 | JSON `mode` 與 001／002 不一致 | 改為 `normal`／`ci` |
+| F9 | `objects.githubusercontent.com` | 已決：保留（見待決事項 4） |
+| F10 | 4 處細節 | lock 檔範例資料夾、quickstart §1 pack 步驟、T007 `skillhub-allow-gemini` 標記、`install --force` 時 SH-E008 優先於 SH-E010 |
+
 ## 待決事項
 
 | # | 事項 | 建議 | 需要誰 |
 | --- | --- | --- | --- |
-| 1 | **估時**：roadmap F04＋F06 原估 5＋1＝6 人天 | tasks.md 估 **11 人天**（允許清單三層設定、逐次轉址、交易日誌與中斷復原、`AGENTS.md` 合併、共用檔案參照計數，都是 QA 第 1 輪後新增或明確化的需求） | PM 核准並更新 roadmap |
+| 1 | **估時**：roadmap F04＋F06 原估 5＋1＝6 人天 | **已決**：使用者 2026-12-09 核准 **11 人天**，roadmap 已更新（`1e2f282`） | — |
 | 2 | **003 Phase B 尚未實作** | 004 先完成全部單元與整合測試（不依賴 003 程式），SC-001 端到端與 SC-007 實機排在 003 Phase B 之後 | PM 排序 |
 | 3 | **私人 Registry 實機**（research R6） | 與 003 待決事項 3 相同，沒有真實私人 repo 前標示「未測」 | 使用者提供 |
-| 4 | **GitHub 下載主機變更** | 已實測鎖定 `release-assets.githubusercontent.com`，另保留 `objects.githubusercontent.com`（research R3）；若安全負責人要求只留實測主機，刪除第二個即可 | 安全負責人確認 |
+| 4 | **GitHub 下載主機變更**（QA F9） | **已決**：使用者 2026-12-09 決定官方允許清單**保留** `objects.githubusercontent.com`（與實測主機 `release-assets.githubusercontent.com` 並列，research R3、[config-and-network.md](./contracts/config-and-network.md) §2） | — |
 | 5 | **002 合回** | 004 實作需要 002 的程式；實作在 `developer` 進行（已含 002）；合回 `main` 的順序 002 → 003 Phase B → 004 | PM |
 
 ## Complexity Tracking

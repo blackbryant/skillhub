@@ -103,16 +103,22 @@ erDiagram
 
 ## 4. 版本選擇決策表（FR-004、FR-013，research R12）
 
-候選 `C` ＝ 該 Skill 中 `targets` 包含本次所有 CLI 的版本。`GA(v)`＝正式且未下架。
+**選版單位**（QA F2，FR-010）：每個單位各自執行一次本表，各自成功或失敗。
+
+- 獨立單位：`claude`；codex（`agents-md`）；codex（原生）或 antigravity 其中**只有一個**要處理。
+- 成對單位：同一次操作同時處理同一 Skill 的 codex（原生）**與** antigravity（共用 `.agents/skills/<name>/`，FR-005a）——兩者合成一個單位，一起成功或失敗。
+- 只處理 codex（原生）／antigravity 其中一個，而另一個已安裝：選出的版本必須等於已安裝的版本，否則 SH-E009（規則 15）。
+
+候選 `C` ＝ 該 Skill 中 `targets` 包含**這個單位的所有 CLI** 的版本（獨立單位只有一個 CLI；成對單位是兩者的交集）。`GA(v)`＝正式且未下架。
 
 | # | 指令 | 情況 | 結果 |
 | --- | --- | --- | --- |
 | 1 | install | 指定版本 `v`，`v` 不存在 | SH-E001 |
 | 2 | install／update | 指定版本 `v`，`v` 已下架 | SH-E007（附原因） |
-| 3 | install／update | 指定版本 `v`，`v` 不支援某個 CLI | SH-E002（列出 `v` 支援的 CLI） |
+| 3 | install／update | 指定版本 `v`，`v` 不支援這個單位的 CLI | 這個單位 SH-E002（列出 `v` 支援的 CLI）；其他單位不受影響 |
 | 4 | install／update | 指定版本 `v` 可用（含預發布、降版） | 選 `v` |
 | 5 | install | 未指定；`C` 中有 `GA` | 最高的 `GA` |
-| 6 | install | 未指定；Skill 沒有任何版本支援某個 CLI | SH-E002 |
+| 6 | install | 未指定；Skill 沒有任何版本支援這個單位的 CLI | 這個單位 SH-E002；其他單位不受影響 |
 | 7 | install | 未指定；`C` 只有預發布或已下架 | SH-E001（「沒有可安裝的正式版本」，提示可指定的預發布版本） |
 | 8 | update | 目前 `cur` 未下架；同 major 有 `GA` > `cur` | 最高者 |
 | 9 | update | 目前 `cur` 未下架；同 major 沒有 `GA` > `cur` | `UpToDate`（含 `cur` 是預發布：不降版、不換到別的預發布） |
@@ -121,7 +127,7 @@ erDiagram
 | 12 | update | 有更高 major 的 `GA`、沒有 `--major` | 依 8–11，另加 SH-W002（新 major） |
 | 13 | update | `--major` | 所有 major 中最高的 `GA` > `cur`；沒有 → 同 9／11 |
 | 14 | update | 某些更高版本不支援要更新的 CLI | 從 `C` 排除，SH-W008 列出被略過的版本 |
-| 15 | update | 同時更新 codex（原生）與 antigravity，沒有兩者都支援的候選 | SH-E009（QA recheck 提醒 4） |
+| 15 | install／update | 成對單位沒有兩者都支援的候選；或只處理其中一個，選出的版本不等於另一個已安裝的版本 | SH-E009（QA recheck 提醒 4） |
 
 ## 5. 安裝單位的狀態（list、install、update、uninstall 共用）
 

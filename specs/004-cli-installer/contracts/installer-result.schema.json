@@ -14,12 +14,12 @@
       "required": ["name", "version"],
       "properties": { "name": { "const": "skillhub" }, "version": { "type": "string" } }
     },
-    "mode": { "enum": ["json", "ci"] },
+    "mode": { "description": "Same values as 001 validate and 002 convert: normal (--format json) or ci (--ci).", "enum": ["normal", "ci"] },
     "command": { "enum": ["install", "update", "uninstall", "list", "search"] },
     "exitCode": { "enum": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 70] },
     "registry": { "$ref": "#/$defs/registry" },
     "errors": {
-      "description": "Errors that stop the whole command (SH-E004 selection, SH-E006 search, SH-E014, SH-E015, SH-E018, SH-E199).",
+      "description": "Top-level errors (error-codes.md section 2): SH-E004 registry selection or invalid config; SH-E001 skill not found (install); SH-E006 and SH-E017 index unavailable or invalid (install, search); SH-E012 skill or cli not installed (update, uninstall); SH-E014, SH-E015, SH-E018, SH-E199. When present for install/update/uninstall, results is an empty array.",
       "type": "array",
       "items": { "$ref": "#/$defs/issue" }
     },
