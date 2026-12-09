@@ -60,15 +60,19 @@ public static class RegistryCliApp
                     return await GateAsync(options, stdout, stderr, logger, dependencies, cancellationToken).ConfigureAwait(false);
                 case RegistryCommand.Coverage:
                     return await CoverageAsync(options, stdout, stderr, cancellationToken).ConfigureAwait(false);
+                case RegistryCommand.Publish:
+                    return await PublishAsync(options, stdout, stderr, logger, dependencies, cancellationToken).ConfigureAwait(false);
+                case RegistryCommand.Index:
+                    return await IndexAsync(options, stdout, stderr, dependencies, cancellationToken).ConfigureAwait(false);
                 default:
-                    // publish／index（Phase B）在後續任務接上
                     await stderr.WriteLineAsync($"{ErrorCodes.RegistryInternalError} 指令「{options.Command.ToString().ToLowerInvariant()}」尚未提供").ConfigureAwait(false);
                     return RegistryExitCodes.InternalError;
             }
         }
         catch (GitCommandException ex) when (ex.Command == "rev-parse")
         {
-            await stderr.WriteLineAsync($"{ErrorCodes.RegistryUsageError} 找不到指定的 git ref（--base 或 --head）").ConfigureAwait(false);
+            var which = options.Command == RegistryCommand.Publish ? "--tag" : "--base 或 --head";
+            await stderr.WriteLineAsync($"{ErrorCodes.RegistryUsageError} 找不到指定的 git ref（{which}）").ConfigureAwait(false);
             return RegistryExitCodes.UsageError;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -138,6 +142,127 @@ public static class RegistryCliApp
             : GateVerdict.OnlyExternalServiceFailures(report) ? RegistryExitCodes.ExternalUnavailable
             : RegistryExitCodes.GateFailed;
     }
+
+    /// <summary>contracts/registry-cli.md publish：結束碼 0（成功或略過）／31／32／75。發佈紀錄寫 stdout 與 <c>$GITHUB_STEP_SUMMARY</c>。</summary>
+    private static async Task<int> PublishAsync(RegistryOptions options, TextWriter stdout, TextWriter stderr, ILogger logger, RegistryDependencies dependencies, CancellationToken cancellationToken)
+    {
+        if (!IsRepositorySlug(options.GitHub))
+        {
+            await stderr.WriteLineAsync($"{ErrorCodes.RegistryUsageError} --github 必須是 owner/repo 格式").ConfigureAwait(false);
+            return RegistryExitCodes.UsageError;
+        }
+
+        if (options.SkipSecrets && !options.DryRun)
+        {
+            await stderr.WriteLineAsync($"{ErrorCodes.RegistryUsageError} publish 只有本機演練（--dry-run --store）可以使用 --skip-secrets").ConfigureAwait(false);
+            return RegistryExitCodes.UsageError;
+        }
+
+        using var http = new HttpClient(dependencies.CreateHandler()) { Timeout = TimeSpan.FromMinutes(2) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd($"skillhub-registry/{ToolVersion}");
+        var stores = await CreateStoresAsync(options, http, stderr, dependencies).ConfigureAwait(false);
+        if (stores is null)
+        {
+            return RegistryExitCodes.UsageError;
+        }
+
+        var secrets = options.SkipSecrets
+            ? SecretsInput.Skip
+            : await GitleaksReportReader.ReadAsync(options.SecretsReports, cancellationToken).ConfigureAwait(false);
+        foreach (var error in secrets.Errors)
+        {
+            logger.Warning("{Code} {Reason}", ErrorCodes.CheckIncomplete, error);
+        }
+
+        var git = new GitCli(Path.GetFullPath(options.Repo!));
+        var gate = new GateUseCase(git, new FileSkillDocumentReader(), new ExceptionListReader(), PackageRegistryClient.Create(http, dependencies.Time));
+        var actor = dependencies.Environment("GITHUB_ACTOR") is { Length: > 0 } ci ? ci : "local";
+        var useCase = new PublishUseCase(git, gate, new ConverterAdapter(git), stores.Value.Releases, stores.Value.Index, dependencies.Time, ToolVersion);
+        var result = await useCase.RunAsync(new PublishRequest(options.Tag!, secrets, actor, options.IndexLockTimeout), cancellationToken).ConfigureAwait(false);
+
+        await stdout.WriteAsync(options.Format == RegistryOutputFormat.Json ? PublishWriter.Json(result, actor) : PublishWriter.Text(result, actor)).ConfigureAwait(false);
+        await stdout.FlushAsync(cancellationToken).ConfigureAwait(false);
+        if (dependencies.Environment("GITHUB_STEP_SUMMARY") is { Length: > 0 } summary)
+        {
+            await File.AppendAllTextAsync(summary, PublishWriter.Markdown(result, actor), Utf8, cancellationToken).ConfigureAwait(false);
+        }
+
+        return result.Failure switch
+        {
+            PublishFailure.None => RegistryExitCodes.Success,
+            PublishFailure.IndexConflict => RegistryExitCodes.IndexConflict,
+            PublishFailure.ExternalUnavailable => RegistryExitCodes.ExternalUnavailable,
+            _ => RegistryExitCodes.PublishFailed,
+        };
+    }
+
+    /// <summary>contracts/registry-cli.md index：結束碼 0（已更新或沒有變更）／32（衝突、排隊逾時、讀寫失敗）／31（SH-E328）。</summary>
+    private static async Task<int> IndexAsync(RegistryOptions options, TextWriter stdout, TextWriter stderr, RegistryDependencies dependencies, CancellationToken cancellationToken)
+    {
+        if (options.GitHub is not null && !IsRepositorySlug(options.GitHub))
+        {
+            await stderr.WriteLineAsync($"{ErrorCodes.RegistryUsageError} --github 必須是 owner/repo 格式").ConfigureAwait(false);
+            return RegistryExitCodes.UsageError;
+        }
+
+        using var http = new HttpClient(dependencies.CreateHandler()) { Timeout = TimeSpan.FromMinutes(2) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd($"skillhub-registry/{ToolVersion}");
+        var stores = await CreateStoresAsync(options, http, stderr, dependencies).ConfigureAwait(false);
+        if (stores is null)
+        {
+            return RegistryExitCodes.UsageError;
+        }
+
+        var git = new GitCli(Path.GetFullPath(options.Repo!));
+        var update = new IndexUpdateUseCase(stores.Value.Releases, stores.Value.Index, ct => ReadDeprecationsOnMainAsync(git, ct), dependencies.Time);
+        var result = await update.RunAsync(options.AsOf, options.IndexLockTimeout, cancellationToken).ConfigureAwait(false);
+        switch (result.Status)
+        {
+            case IndexUpdateStatus.Written:
+                await stdout.WriteLineAsync($"index.json 已更新：{result.Index!.Skills.Count} 個 Skill（asOf {result.Index.AsOf:yyyy-MM-dd}）").ConfigureAwait(false);
+                return RegistryExitCodes.Success;
+            case IndexUpdateStatus.Unchanged:
+                await stdout.WriteLineAsync("index.json 沒有變更").ConfigureAwait(false);
+                return RegistryExitCodes.Success;
+            default:
+                foreach (var error in result.Errors)
+                {
+                    await stdout.WriteLineAsync($"{error.Code} {error.Message}").ConfigureAwait(false);
+                    await stdout.WriteLineAsync($"  建議：{error.Suggestion}").ConfigureAwait(false);
+                }
+
+                return result.Errors.Any(e => e.Code == ErrorCodes.IndexWriteConflict) ? RegistryExitCodes.IndexConflict : RegistryExitCodes.PublishFailed;
+        }
+    }
+
+    /// <summary>main 上的 <c>registry/deprecations.json</c>；沒有 main 時讀 HEAD（index workflow 的 checkout 即 main）。</summary>
+    private static async Task<byte[]?> ReadDeprecationsOnMainAsync(GitCli git, CancellationToken cancellationToken)
+    {
+        var commit = await MainBranch.ResolveAsync(git, [.. MainBranch.DefaultRefs, "HEAD"], cancellationToken).ConfigureAwait(false);
+        return commit is null ? null : await git.ReadFileAtAsync(commit, Domain.Registry.DeprecationLedger.FilePath, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary><c>--store</c>：本機資料夾；否則 GitHub（需要 <c>GITHUB_TOKEN</c>，缺少 → SH-E390）。</summary>
+    private static async Task<(IReleaseStore Releases, IIndexStore Index)?> CreateStoresAsync(RegistryOptions options, HttpClient http, TextWriter stderr, RegistryDependencies dependencies)
+    {
+        if (options.Store is not null)
+        {
+            // 本機演練：publish 與 index 用同一個固定網址前綴，store 內的 index.json 才會一致（index 不接受 --store 與 --github 併用）
+            return (new FileReleaseStore(options.Store), new FileIndexStore(options.Store));
+        }
+
+        if (dependencies.Environment(GitHubApiClient.TokenVariable) is not { Length: > 0 } token)
+        {
+            await stderr.WriteLineAsync($"{ErrorCodes.RegistryUsageError} 缺少環境變數 {GitHubApiClient.TokenVariable}").ConfigureAwait(false);
+            return null;
+        }
+
+        var api = new GitHubApiClient(http, options.GitHub!, token, dependencies.Time);
+        return (new GitHubReleaseStore(api), new GitHubIndexStore(api));
+    }
+
+    private static bool IsRepositorySlug(string? value) =>
+        value is not null && System.Text.RegularExpressions.Regex.IsMatch(value, "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", System.Text.RegularExpressions.RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     /// <summary>contracts/registry-cli.md coverage：達標 0、未達或略過超過上限 33；輸入檔讀不到或格式錯誤 64。</summary>
     private static async Task<int> CoverageAsync(RegistryOptions options, TextWriter stdout, TextWriter stderr, CancellationToken cancellationToken)

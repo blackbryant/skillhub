@@ -1,0 +1,75 @@
+# Skill tag 發佈（003 US2，contracts/ci-workflows.md §3）。修改需安全負責人核准（FR-005a）。
+# 第三方 action 一律以 commit SHA 釘選；tag 名稱只經 env 傳入，不放進 run 的 ${{ }}。
+# concurrency queue: max 已以官方文件確認（docs.github.com workflow-syntax：queue 可為 single／max，max 最多 100 個排隊，
+# 不可與 cancel-in-progress: true 併用）——publish 與 index 共用同一個 group，index.json 的寫入依序執行（research R6）。
+name: registry-publish
+
+on:
+  push:
+    tags: ['*@*']
+
+permissions: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: skillhub-registry-index
+      cancel-in-progress: false
+      queue: max
+    timeout-minutes: 30
+    env:
+      TAG: ${{ github.ref_name }}
+      GITLEAKS_VERSION: 8.30.1
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install gitleaks (checksum verified)
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          cd "$RUNNER_TEMP/gitleaks"
+          curl -fsSL --retry 3 -o "$archive" "$base/$archive"
+          curl -fsSL --retry 3 -o checksums.txt "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          sha256sum --check --ignore-missing --strict checksums.txt
+          tar -xzf "$archive" gitleaks
+          echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
+
+      - name: Scan skills with gitleaks
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -d skills ]; then
+            gitleaks dir skills --config .gitleaks.toml --redact=100 --report-format json --report-path gitleaks-skills.json --exit-code 0
+          else
+            echo '[]' > gitleaks-skills.json
+          fi
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Build skillhub-registry
+        run: dotnet build src/SkillHub.Registry.Cli -c Release
+
+      - name: Publish
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          dotnet src/SkillHub.Registry.Cli/bin/Release/net8.0/skillhub-registry.dll publish \
+            --repo . --tag "$TAG" --github "$GITHUB_REPOSITORY" \
+            --secrets-report gitleaks-skills.json

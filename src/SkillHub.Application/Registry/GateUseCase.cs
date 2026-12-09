@@ -32,7 +32,8 @@ public sealed class GateUseCase(IGitRepository git, ISkillDocumentReader reader,
         var resolved = ChangedSkillResolver.Resolve(changes, headSkillFiles, baseSkillFiles);
 
         var policy = await RegistryPolicyLoader.LoadAsync(headFiles, cancellationToken).ConfigureAwait(false);
-        var published = await ReadPublishedAsync(request.Published, resolved.Skills.Count > 0, cancellationToken).ConfigureAwait(false);
+        var deprecationsChanged = resolved.ChangedPaths.Contains(DeprecationLedger.FilePath);
+        var published = await ReadPublishedAsync(request.Published, resolved.Skills.Count > 0 || deprecationsChanged, cancellationToken).ConfigureAwait(false);
         var fileSystem = new SnapshotFileSystem(allHeadFiles);
         var headSkillSet = new HashSet<string>(headSkillFiles, StringComparer.Ordinal);
         var allNames = await ReadAllNamesAsync(headFiles, headSkillFiles, cancellationToken).ConfigureAwait(false);
@@ -67,7 +68,64 @@ public sealed class GateUseCase(IGitRepository git, ISkillDocumentReader reader,
                 "請安全負責人審查並核准這個 PR"))));
         }
 
+        if (deprecationsChanged)
+        {
+            repository.Add(await DeprecationsCheck.RunAsync(git, mergeBase, head, published, cancellationToken).ConfigureAwait(false));
+        }
+
         return new GateReport(GateMode.Pr, baseCommit, head, results, repository);
+    }
+
+    /// <summary>
+    /// publish 步驟 5（FR-012）：對 <paramref name="commit"/> 中整個 Skill 資料夾重跑檢查 1–7（含 FR-007a 核准團隊）。
+    /// 政策檔、名稱唯一性都以同一個 commit 為準；機密報告只採用這個 Skill 資料夾內的命中。
+    /// </summary>
+    public async Task<(SkillGateResult Result, SkillSnapshot Snapshot)> RunFullAsync(string commit, string skillDirectory, SecretsInput secrets, CancellationToken cancellationToken)
+    {
+        var files = new GitCommitRepoFilesAdapter(git, commit);
+        var allFiles = await git.ListFilesAtAsync(commit, "", cancellationToken).ConfigureAwait(false);
+        var skillFiles = allFiles.Where(f => f.StartsWith(ChangedSkillResolver.SkillsRoot + "/", StringComparison.Ordinal)).ToList();
+        var policy = await RegistryPolicyLoader.LoadAsync(files, cancellationToken).ConfigureAwait(false);
+        var allNames = await ReadAllNamesAsync(files, skillFiles, cancellationToken).ConfigureAwait(false);
+        var content = await ReadSkillFilesAsync(files, skillDirectory, skillFiles, new HashSet<string>(skillFiles, StringComparer.Ordinal), cancellationToken).ConfigureAwait(false);
+        var skill = SkillSnapshot.Create(skillDirectory, content, reader, new SnapshotFileSystem(allFiles));
+        var findings = Deduplicate(secrets.Findings);
+        var (dangerous, used) = DangerousCommandCheck.Run(skill, policy, exceptionReader);
+        var checks = new List<CheckResult>
+        {
+            EncodingCheck.Run(skill),
+            FormatCheck.Run(skill),
+            OwnerTeamCheck.Run(skill, policy),
+            UniqueNameCheck.Run(skill, allNames),
+            dangerous,
+            await new LicenseCheck(packageRegistry).RunAsync(skill, policy, cancellationToken).ConfigureAwait(false),
+            SecretsCheck.Run(skill.SkillDirectory, secrets, findings, skill.SkillFile),
+        };
+
+        return (new SkillGateResult(skill.SkillFile, skill.Name?.Value, SkillChange.Full, checks, used), skill);
+    }
+
+    /// <summary>某個 commit 中 Skill 的 <c>version</c> 值（publish 步驟 2）；讀不到時為 null。</summary>
+    public async Task<string?> ReadSkillVersionAsync(string commit, string skillDirectory, CancellationToken cancellationToken)
+    {
+        var content = await git.ReadFileAtAsync(commit, skillDirectory + "/" + ChangedSkill.SkillFileName, cancellationToken).ConfigureAwait(false);
+        return content is not null
+            && reader.Read(content).Document?.Root is { Kind: FieldKind.Mapping } root
+            && root.Entries.FirstOrDefault(e => e.Key == "version")?.Value is { Kind: FieldKind.Scalar, Scalar: { } version }
+            ? version
+            : null;
+    }
+
+    /// <summary>某個 commit 中 <c>name</c> 等於 <paramref name="name"/> 的 Skill 資料夾（以 SKILL.md 的 name 比對，不以資料夾名稱，FR-011）。</summary>
+    public async Task<IReadOnlyList<string>> FindSkillDirectoriesAsync(string commit, string name, CancellationToken cancellationToken)
+    {
+        var files = new GitCommitRepoFilesAdapter(git, commit);
+        var skillFiles = await git.ListFilesAtAsync(commit, ChangedSkillResolver.SkillsRoot, cancellationToken).ConfigureAwait(false);
+        var named = await ReadAllNamesAsync(files, skillFiles, cancellationToken).ConfigureAwait(false);
+        return named
+            .Where(n => string.Equals(n.Name, name, StringComparison.Ordinal))
+            .Select(n => n.SkillFile[..^(ChangedSkill.SkillFileName.Length + 1)])
+            .ToList();
     }
 
     private async Task<SkillGateResult> CheckSkillAsync(

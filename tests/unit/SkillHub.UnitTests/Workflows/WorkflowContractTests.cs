@@ -255,3 +255,140 @@ public class CiWorkflowContractTests
         Assert.Equal(["build-test (ubuntu-latest)", "build-test (windows-latest)", "gate", "secrets"], contexts);
     }
 }
+
+// T073、T087：registry-index.yml（§4）、registry-publish.yml（§3）、skill-tags 規則集（§5）
+public class RegistryPublishIndexWorkflowTests
+{
+    private static readonly YamlMappingNode Publish = WorkflowYaml.Load("registry-publish.yml");
+    private static readonly YamlMappingNode Index = WorkflowYaml.Load("registry-index.yml");
+
+    private static YamlMappingNode PublishJob => Publish.Map("jobs").Map("publish");
+
+    private static YamlMappingNode IndexJob => Index.Map("jobs").Map("index");
+
+    private static IEnumerable<string> Seq(YamlNode? node) => ((YamlSequenceNode)node!).Children.Select(c => ((YamlScalarNode)c).Value!);
+
+    private static void AssertSharedConcurrency(YamlMappingNode job)
+    {
+        var concurrency = job.Map("concurrency");
+        Assert.Equal("skillhub-registry-index", concurrency.Scalar("group"));
+        Assert.Equal("false", concurrency.Scalar("cancel-in-progress"));
+        Assert.Equal("max", concurrency.Scalar("queue"));
+    }
+
+    [Fact]
+    public void Publish_triggers_only_on_skill_tags()
+    {
+        var on = Publish.Map("on");
+        Assert.Equal(["push"], on.Keys());
+        Assert.Equal(["tags"], on.Map("push").Keys());
+        Assert.Equal(["*@*"], Seq(on.Map("push").Get("tags")));
+    }
+
+    [Fact]
+    public void Publish_write_permission_is_only_on_publish_job()
+    {
+        Assert.Empty((YamlMappingNode)Publish.Get("permissions")!);
+        Assert.Equal(["publish"], Publish.Map("jobs").Keys());
+        Assert.Equal("write", PublishJob.Map("permissions").Scalar("contents"));
+        Assert.Equal("30", PublishJob.Scalar("timeout-minutes"));
+    }
+
+    [Fact]
+    public void Publish_and_index_share_the_same_concurrency_group()
+    {
+        AssertSharedConcurrency(PublishJob);
+        AssertSharedConcurrency(IndexJob);
+    }
+
+    [Fact]
+    public void Publish_passes_tag_through_env_only()
+    {
+        Assert.Equal("${{ github.ref_name }}", PublishJob.Map("env").Scalar("TAG"));
+        Assert.All(PublishJob.Runs(), r => Assert.DoesNotContain("${{", r));
+        Assert.All(IndexJob.Runs(), r => Assert.DoesNotContain("${{", r));
+    }
+
+    [Fact]
+    public void Publish_checks_out_full_history()
+    {
+        var checkout = PublishJob.Steps().Single(s => (s.Get("uses") as YamlScalarNode)?.Value?.StartsWith("actions/checkout@", StringComparison.Ordinal) == true);
+        Assert.Equal("0", checkout.Map("with").Scalar("fetch-depth"));
+    }
+
+    [Fact]
+    public void Publish_scans_skills_with_verified_gitleaks_and_passes_report()
+    {
+        var runs = string.Join("\n", PublishJob.Runs());
+        Assert.Contains("sha256sum --check", runs, StringComparison.Ordinal);
+        var scans = Regex.Matches(runs, @"gitleaks dir skills [^\n]*");
+        var scan = Assert.Single(scans).Value;
+        Assert.Contains("--redact=100", scan, StringComparison.Ordinal);
+        Assert.Contains("--report-path gitleaks-skills.json", scan, StringComparison.Ordinal);
+        Assert.DoesNotContain("gitleaks dir skills/", runs, StringComparison.Ordinal);
+        Assert.Contains("skillhub-registry.dll publish", runs, StringComparison.Ordinal);
+        Assert.Contains("--repo . --tag \"$TAG\" --github \"$GITHUB_REPOSITORY\"", runs, StringComparison.Ordinal);
+        Assert.Contains("--secrets-report gitleaks-skills.json", runs, StringComparison.Ordinal);
+        Assert.DoesNotContain("--skip-secrets", runs, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Index_triggers_schedule_deprecations_push_and_dispatch()
+    {
+        var on = Index.Map("on");
+        Assert.Equal(["schedule", "push", "workflow_dispatch"], on.Keys());
+        Assert.Equal("30 0 * * *", ((YamlMappingNode)((YamlSequenceNode)on.Get("schedule")!).Children[0]).Scalar("cron"));
+        Assert.Equal(["main"], Seq(on.Map("push").Get("branches")));
+        Assert.Equal(["registry/deprecations.json"], Seq(on.Map("push").Get("paths")));
+    }
+
+    [Fact]
+    public void Index_job_writes_contents_and_runs_index_command()
+    {
+        Assert.Empty((YamlMappingNode)Index.Get("permissions")!);
+        Assert.Equal("write", IndexJob.Map("permissions").Scalar("contents"));
+        var runs = string.Join("\n", IndexJob.Runs());
+        Assert.Contains("index", runs, StringComparison.Ordinal);
+        Assert.Contains("--github \"$GITHUB_REPOSITORY\"", runs, StringComparison.Ordinal);
+        Assert.DoesNotContain("--as-of", runs, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Token_comes_only_from_github_token_secret()
+    {
+        foreach (var job in new[] { PublishJob, IndexJob })
+        {
+            var step = job.Steps().Single(s => s.Get("env") is YamlMappingNode env && env.Get("GITHUB_TOKEN") is not null);
+            Assert.Equal("${{ secrets.GITHUB_TOKEN }}", step.Map("env").Scalar("GITHUB_TOKEN"));
+        }
+    }
+
+    [Fact]
+    public void Actions_are_pinned_and_no_pull_request_target()
+    {
+        Assert.All(Publish.Uses().Concat(Index.Uses()), u => Assert.Matches(@"^[\w.-]+/[\w.-]+@[0-9a-f]{40}$", u));
+        Assert.DoesNotContain("pull_request_target", File.ReadAllText(RepoPaths.Combine(".github", "workflows", "registry-publish.yml")), StringComparison.Ordinal);
+        Assert.DoesNotContain("pull_request_target", File.ReadAllText(RepoPaths.Combine(".github", "workflows", "registry-index.yml")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Job_names_do_not_collide_with_required_checks()
+    {
+        var names = new[] { "ci.yml", "registry-gate.yml", "registry-publish.yml", "registry-index.yml" }
+            .SelectMany(w => WorkflowYaml.Load(w).Map("jobs").Keys()).ToList();
+        Assert.Equal(names.Count, names.Distinct(StringComparer.Ordinal).Count());
+    }
+
+    [Fact]
+    public void Skill_tag_ruleset_blocks_update_and_deletion()
+    {
+        using var ruleset = System.Text.Json.JsonDocument.Parse(File.ReadAllText(RepoPaths.Combine(".github", "rulesets", "skill-tags.json")));
+        var root = ruleset.RootElement;
+        Assert.Equal("tag", root.GetProperty("target").GetString());
+        Assert.Equal(["refs/tags/*@*"], root.GetProperty("conditions").GetProperty("ref_name").GetProperty("include").EnumerateArray().Select(e => e.GetString()));
+        var rules = root.GetProperty("rules").EnumerateArray().Select(r => r.GetProperty("type").GetString()).ToHashSet();
+        Assert.Contains("update", rules);
+        Assert.Contains("deletion", rules);
+        Assert.Equal(0, root.GetProperty("bypass_actors").GetArrayLength());
+    }
+}
