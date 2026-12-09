@@ -17,7 +17,7 @@ RICE 計分：Reach（1 個 Sprint 內影響人數）× Impact（0.5–3）× Co
 | F01 | 統一 Skill 格式（SKILL.md + frontmatter）與 JSON Schema 驗證 | Must | 15 | 3 | 90% | 2 | 20.3 | MVP |
 | F02 | 格式轉換器（→ Claude / Codex / Gemini） | Must | 15 | 3 | 70% | 3 | 10.5 | MVP |
 | F03 | Skill Registry（內部 Git repo + semver tag + index.json） | Must | 15 | 2 | 90% | 6 | 4.5 | MVP（2026-12-04 依 003 plan 重估：原 1 人天 → 6，Phase B 發佈＋index.json） |
-| F04 | CLI 安裝器：install / update / uninstall / list / search | Must | 15 | 3 | 80% | 5 | 7.2 | MVP |
+| F04 | CLI 安裝器：install / update / uninstall / list / search | Must | 15 | 3 | 80% | 10 | 3.6 | MVP（2026-12-09 使用者核准 004 tasks 估時：F04＋F06 原 6 人天 → 11，增加來自 QA 第 1 輪後明確化的三層允許清單、逐次轉址檢查、交易日誌與中斷復原、AGENTS.md 區塊合併、共用檔參照計數、離線快取；F06 維持 1） |
 | F05 | CI 品質閘門：Schema、gitleaks、危險指令、套件授權檢查 | Must | 15 | 3 | 80% | 7 | 5.1 | MVP（2026-12-04 依 003 plan 重估：原 3 人天 → 7，含 PR 閘門與雙 OS 程式碼 CI；增加來自 QA 補上的 lock 檔授權、逐行例外、可重現套件、並發寫入、覆蓋率合併） |
 | F06 | 安裝時 SHA-256 完整性驗證、僅允許內部來源 | Must | 15 | 2 | 90% | 1 | 27.0 | MVP |
 | F07 | 3 個種子 Skill（PR 自檢、Gherkin 轉測試、Log 去識別化） | Must | 15 | 2 | 80% | 3 | 8.0 | MVP |
