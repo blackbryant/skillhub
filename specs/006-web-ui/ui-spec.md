@@ -165,7 +165,7 @@ flowchart TD
 
 ```text
 +------------------------------------------------------------------------------+
-| 今天想做什麼？                  同一份 SKILL.md，跨 Claude、Codex、Gemini 共用 |
+| 今天想做什麼？                  同一份 SKILL.md，跨 Claude、Codex、Antigravity 共用 |
 | +----------------------+  +----------------------+  +----------------------+ |
 | | (1) 找 Skill         |  | (2) 照範本寫          |  | (3) 檢查檔案          | |
 | | 瀏覽團隊目錄，確認說  |  | 前往線上驗證頁挑選範  |  | 上傳 .md 檔或貼上內容 | |
@@ -177,7 +177,7 @@ flowchart TD
 Skill 目錄                                                          共 4 個 Skill
 +------------------------------------------------------------------------------+
 | [ 搜尋名稱、說明或路徑                                     ]    [ 清除條件 ] |
-| 支援的 CLI：[全部*] [Claude] [Codex] [Gemini]   驗證狀態：[全部*] [通過] [失敗]|
+| 支援的 CLI：[全部*] [Claude] [Codex] [Antigravity]   驗證狀態：[全部*] [通過] [失敗]|
 +------------------------------------------------------------------------------+
 
 +------------------------------------+  +------------------------------------+
@@ -185,7 +185,7 @@ Skill 目錄                                                          共 4 個 
 | 檢查部署設定與回滾清單（驗證失敗範例）|  | 把 Gherkin 驗收情境轉成 xUnit 骨架  |
 | 版本 v1.2 · 負責人：@alice [1 個警告]|  | 版本 1.0.0 · 負責人：@example-org/qa|
 | ---------------------------------- |  | ---------------------------------- |
-| (Claude) (Gemini)    [查看詳細 →]  |  | (Claude)(Codex)(Gemini)[查看詳細 →] |
+| (Claude) (Antigravity)    [查看詳細 →]  |  | (Claude)(Codex)(Antigravity)[查看詳細 →] |
 +------------------------------------+  +------------------------------------+
 ```
 
@@ -222,7 +222,7 @@ Skill 目錄                                                          共 4 個 
   3. `檢查檔案`：導向 `/validate`，掛載後焦點置於「上傳 .md 檔」按鈕（US4 情境 3）。
 - **搜尋框**：`type="search"`、`aria-label="搜尋"`、`placeholder="搜尋名稱、說明或路徑"`；即時篩選 `display.name`、`display.description`、`path`（不分大小寫）。
 - **單選可點篩選（FR-015）**：
-  - 群組 1：`role="group" aria-label="支援的 CLI"`，按鈕 `全部`、`Claude`、`Codex`、`Gemini`，每次僅一項為 `aria-pressed="true"`。
+  - 群組 1：`role="group" aria-label="支援的 CLI"`，按鈕 `全部`、`Claude`、`Codex`、`Antigravity`，每次僅一項為 `aria-pressed="true"`。
   - 群組 2：`role="group" aria-label="驗證狀態"`，按鈕 `全部`、`通過`、`失敗`，每次僅一項為 `aria-pressed="true"`。
   - 搜尋與兩組篩選取交集（FR-003）；任一條件非預設時，於工具列右側顯示「清除條件」按鈕。
 - **目錄卡片清單**：
@@ -246,8 +246,8 @@ Skill 目錄                                                          共 4 個 
 | +--------------------+ +--------------------+ +----------------------------+ |
 | | 版本與負責人        | | 支援的 CLI（最低版）| | 附帶腳本（僅檔名與路徑）    | |
 | | 1.0.0              | | Claude、Codex、    | | check.ps1                  | |
-| | @example-org/dev-a | | Gemini (2.0/0.40/  | | (scripts/check.ps1)        | |
-| |                    | | 0.10)              | |                            | |
+| | @example-org/dev-a | | Antigravity        | | (scripts/check.ps1)        | |
+| |                    | | (2.0/0.40/1.2)     | |                            | |
 | +--------------------+ +--------------------+ +----------------------------+ |
 |                                                                              |
 | （若驗證失敗：錯誤區塊）                                                       |
@@ -405,7 +405,7 @@ Skill 目錄                                                          共 4 個 
 | 導覽列 | 導覽連結 | `Skill 目錄`、`線上驗證`、`格式說明` | 固定契約字串 |
 | 首頁任務入口 | 卡片標題 | `找 Skill`、`照範本寫`、`檢查檔案` | US4、FR-014 固定名稱 |
 | 目錄工具列 | 搜尋框 | `aria-label="搜尋"`、`placeholder="搜尋名稱、說明或路徑"` | 固定契約字串 |
-| 目錄工具列 | CLI 單選組 | 標籤 `支援的 CLI`；選項 `全部`、`Claude`、`Codex`、`Gemini` | FR-015（原下拉改單選按鈕） |
+| 目錄工具列 | CLI 單選組 | 標籤 `支援的 CLI`；選項 `全部`、`Claude`、`Codex`、`Antigravity` | FR-015（原下拉改單選按鈕） |
 | 目錄工具列 | 狀態單選組 | 標籤 `驗證狀態`；選項 `全部`、`通過`、`失敗` | FR-015（原下拉改單選按鈕） |
 | 目錄工具列 | 計數 | `共 N 個 Skill` / `顯示 M / N 個 Skill` | 固定契約字串 |
 | 目錄 | 清除鈕 | `清除條件` | 固定契約字串 |
@@ -453,7 +453,7 @@ name: my-first-skill
 version: 1.0.0
 description: 用一行文字說明這個 Skill 幫團隊完成什麼工作
 owner: "@example-org/dev-team-a"
-targets: [claude, gemini]
+targets: [claude, antigravity]
 ---
 # 我的第一個 Skill
 
@@ -472,8 +472,8 @@ name: pr-check
 version: 1.0.0
 description: 提交 PR 前執行編譯、xUnit 與 OWASP 檢查清單
 owner: "@example-org/dev-team-a"
-targets: [claude, codex, gemini]
-min_cli: { claude: "2.0", codex: "0.40", gemini: "0.10" }
+targets: [claude, codex, antigravity]
+min_cli: { claude: "2.0", codex: "0.40", antigravity: "1.2" }
 scripts: [scripts/check.ps1]
 ---
 # PR 自檢
@@ -501,7 +501,7 @@ name: deploy-helper
 version: v1.2
 description: 檢查部署設定與回滾清單（出錯練習題）
 owner: "@alice"
-targets: [claude, gemini]
+targets: [claude, antigravity]
 scripts: [../shared/deploy.ps1]
 tags: [ops, release]
 ---
