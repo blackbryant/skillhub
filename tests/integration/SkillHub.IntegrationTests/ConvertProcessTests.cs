@@ -89,9 +89,22 @@ public sealed class ConvertProcessTests : IDisposable
         Assert.Equal(0, run.ExitCode);
         Assert.Contains("WARN SH-W210", run.Stdout);
         Assert.Contains("WARN SH-W211 allowed-tools", run.Stdout);
+        // BUG-002-01：來源檔可能因 core.autocrlf=true 檢出為 CRLF；FR-007 規定輸出為 UTF-8 無 BOM＋LF，
+        // 所以預期值是「來源去 BOM、換行轉 LF」，以測試自己的轉換計算（不呼叫產品的 TextNormalizer）。
         Assert.Equal(
-            File.ReadAllBytes(CliRunner.Fixture("convert/claude-placeholders/SKILL.md")),
+            ExpectedNormalized(File.ReadAllBytes(CliRunner.Fixture("convert/claude-placeholders/SKILL.md"))),
             File.ReadAllBytes(Path.Combine(Out("placeholders"), ".claude", "skills", "claude-placeholders", "SKILL.md")));
+    }
+
+    private static byte[] ExpectedNormalized(byte[] source)
+    {
+        var text = new System.Text.UTF8Encoding(false, true).GetString(source);
+        if (text.StartsWith('﻿'))
+        {
+            text = text[1..];
+        }
+
+        return new System.Text.UTF8Encoding(false).GetBytes(text.Replace("\r\n", "\n").Replace('\r', '\n'));
     }
 
     [Fact]
