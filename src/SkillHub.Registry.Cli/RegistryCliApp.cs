@@ -79,7 +79,8 @@ public static class RegistryCliApp
         {
             if (options.Verbose)
             {
-                logger.Error(ex, "{Code} 非預期錯誤", ErrorCodes.RegistryInternalError);
+                // 堆疊只在 --verbose 輸出；先遮蔽 Token（例外訊息可能來自 HttpClient 或處理器，不保證不含授權資訊）
+                logger.Error("{Code} 非預期錯誤：{Detail}", ErrorCodes.RegistryInternalError, Redact(ex.ToString(), dependencies.Environment(GitHubApiClient.TokenVariable)));
             }
 
             await stderr.WriteLineAsync($"{ErrorCodes.RegistryInternalError} 非預期的內部錯誤：{ex.GetType().Name}").ConfigureAwait(false);
@@ -296,6 +297,10 @@ public static class RegistryCliApp
         await stdout.FlushAsync(cancellationToken).ConfigureAwait(false);
         return verdict.Passed ? RegistryExitCodes.Success : RegistryExitCodes.CoverageFailed;
     }
+
+    /// <summary>把 <paramref name="secret"/> 從文字中遮蔽（SH-E399 不得包含 Token）。</summary>
+    internal static string Redact(string text, string? secret) =>
+        string.IsNullOrEmpty(secret) ? text : text.Replace(secret, "***", StringComparison.Ordinal);
 
     /// <summary>Serilog 只輸出到 stderr；預設 Warning，--verbose 為 Debug。</summary>
     public static ILogger CreateLogger(bool verbose, TextWriter stderr)

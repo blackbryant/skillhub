@@ -236,3 +236,22 @@ implement 時確定、計畫文件沒有寫明的細節：
 - **GitHub 資產下載**：用資產 API（`Accept: application/octet-stream`），draft 的資產沒有公開網址；轉址到簽章網址時另發不帶 `Authorization` 的請求，Token 不會送到 GitHub API 以外的主機。GET 依 R9 重試，寫入不重試。
 - **執行者**：`GITHUB_ACTOR`；本機為 `local`。發佈紀錄另寫 `$GITHUB_STEP_SUMMARY`（環境變數存在時）。
 
+
+## R23. Polish 實際採用的版本與偏差（2026-12-09，T099）
+
+- **實際使用的版本**（全部 workflow 一致；`WorkflowContractTests` 檢查以 SHA 釘選）：
+
+  | 項目 | 版本 | 釘選 |
+  | --- | --- | --- |
+  | gitleaks | 8.30.1 | 官方 `gitleaks_8.30.1_checksums.txt` 以 `sha256sum --check` 驗證後才執行；一律 `--redact=100` |
+  | actions/checkout | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+  | actions/setup-dotnet | v6.1.0 | `0f4a354dd5547a28c70b7853dbd95d5b67886e73` |
+  | actions/upload-artifact | v7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
+
+- **concurrency `queue: max`**：已確認（R22），`registry-publish` 與 `registry-index` 共用 group `skillhub-registry-index`、`cancel-in-progress: false`。
+- **與 plan 的偏差**：
+  - zip 自行寫出，不用 `ZipArchive`（R22，SC-004 的跨 OS 位元組一致）。
+  - `publish --skip-secrets` 只能搭配 `--dry-run`（R22，PM 2026-12-09 核准）。
+  - `--verbose` 的非預期錯誤（SH-E399）日誌原本輸出例外物件；改為輸出 `ToString()` 並先遮蔽 `GITHUB_TOKEN` 的值——例外訊息可能來自 `HttpClient` 或處理器，不保證不含授權資訊（T097 `LoggingSafetyTests` 發現）。
+  - 效能測試（T096）放在不並行的 xUnit collection：與其他測試類別並行並收集覆蓋率時量到 7.8 秒（機器負載），單獨執行為 3.0 秒（門檻 5 秒）。
+  - SH-E320 的修正建議原為「刪除這個 tag」，與「已推送的 Skill tag 不能刪除或移動」（規則集）矛盾；改為「以新的版本號打 tag」。
