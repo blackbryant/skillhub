@@ -787,7 +787,7 @@
       <div class="hero-box">
         <div class="hero-head">
           <h1 id="welcome-heading">今天想做什麼？</h1>
-          <p class="hero-lead">同一份 <code class="mono">SKILL.md</code>，跨 Claude、Codex、Gemini 共用。</p>
+          <p class="hero-lead">同一份 <code class="mono">SKILL.md</code>，跨 Claude、Codex、Antigravity 共用。</p>
         </div>
 
         <div class="task-grid" aria-label="任務入口">
@@ -843,7 +843,7 @@
               <button type="button" class="chip" data-cli="all" aria-pressed="true">全部</button>
               <button type="button" class="chip" data-cli="claude" aria-pressed="false">Claude</button>
               <button type="button" class="chip" data-cli="codex" aria-pressed="false">Codex</button>
-              <button type="button" class="chip" data-cli="gemini" aria-pressed="false">Gemini</button>
+              <button type="button" class="chip" data-cli="antigravity" aria-pressed="false">Antigravity</button>
             </div>
             <div class="chip-group" role="group" aria-label="驗證狀態">
               <span class="chip-label">驗證狀態：</span>
@@ -989,7 +989,7 @@
               <tr><td class="mono">version</td><td>必填</td><td>SemVer 2.0.0（不加 v、無前導零）</td><td class="mono">1.0.0</td></tr>
               <tr><td class="mono">description</td><td>必填</td><td>單行文字，1–200 字</td><td>提交 PR 前執行編譯與檢查</td></tr>
               <tr><td class="mono">owner</td><td>必填</td><td>GitHub 團隊 <code class="mono">@組織/團隊</code></td><td class="mono">"@example-org/dev-team-a"</td></tr>
-              <tr><td class="mono">targets</td><td>必填</td><td>至少一個：claude、codex、gemini</td><td class="mono">[claude, codex, gemini]</td></tr>
+              <tr><td class="mono">targets</td><td>必填</td><td>至少一個：claude、codex、antigravity</td><td class="mono">[claude, codex, antigravity]</td></tr>
               <tr><td class="mono">min_cli</td><td>選填</td><td>各 CLI 最低版本（鍵須在 targets 內）</td><td class="mono">{ claude: "2.0" }</td></tr>
               <tr><td class="mono">scripts</td><td>選填</td><td>Skill 資料夾內相對路徑（不自動執行）</td><td class="mono">[scripts/check.ps1]</td></tr>
             </tbody>
@@ -1012,8 +1012,8 @@ name: pr-check
 version: 1.2.0
 description: 提交 PR 前執行編譯、xUnit 與 OWASP 檢查清單
 owner: "@example-org/dev-team-a"
-targets: [claude, codex, gemini]
-min_cli: { claude: "2.0", codex: "0.40", gemini: "0.10" }
+targets: [claude, codex, antigravity]
+min_cli: { claude: "2.0", codex: "0.40", antigravity: "1.2" }
 scripts: [scripts/check.ps1]
 ---
 # PR 自檢
@@ -1050,7 +1050,7 @@ scripts: [scripts/check.ps1]
       "use strict";
 
       var MAX_BYTES = 1048576;
-      var CLI_LABELS = { claude: "Claude", codex: "Codex", gemini: "Gemini" };
+      var CLI_LABELS = { claude: "Claude", codex: "Codex", antigravity: "Antigravity" };
       var REQ_FIELDS = ["name", "version", "description", "owner", "targets"];
       var BLOCKING_CODES = ["SH-E101", "SH-E102", "SH-E103", "SH-E104"];
 
@@ -1062,7 +1062,7 @@ scripts: [scripts/check.ps1]
           version: "v1.2",
           description: "檢查部署設定與回滾清單（驗證失敗範例）",
           owner: "@alice",
-          targets: ["claude", "gemini"],
+          targets: ["claude", "antigravity"],
           minCli: null,
           scripts: null,
           passed: false,
@@ -1082,7 +1082,7 @@ scripts: [scripts/check.ps1]
             "version: v1.2",
             "description: 檢查部署設定與回滾清單（驗證失敗範例）",
             "owner: \"@alice\"",
-            "targets: [claude, gemini]",
+            "targets: [claude, antigravity]",
             "scripts: [../shared/deploy.ps1]",
             "tags: [ops, release]",
             "---",
@@ -1097,7 +1097,7 @@ scripts: [scripts/check.ps1]
           version: "1.0.0",
           description: "把 Gherkin 驗收情境轉成 xUnit 測試骨架（格式測試樣本）",
           owner: "@example-org/qa-team",
-          targets: ["claude", "codex", "gemini"],
+          targets: ["claude", "codex", "antigravity"],
           minCli: null,
           scripts: [],
           passed: true,
@@ -1111,7 +1111,7 @@ scripts: [scripts/check.ps1]
             "version: 1.0.0",
             "description: 把 Gherkin 驗收情境轉成 xUnit 測試骨架（格式測試樣本）",
             "owner: \"@example-org/qa-team\"",
-            "targets: [claude, codex, gemini]",
+            "targets: [claude, codex, antigravity]",
             "---",
             "# Gherkin 轉測試（格式測試樣本）",
             "",
@@ -1124,7 +1124,7 @@ scripts: [scripts/check.ps1]
           version: "1.0.0",
           description: "貼入 AI 前把 Log 中的個資與機密去識別化（格式測試樣本）",
           owner: "@example-org/dev-team-b",
-          targets: ["claude", "gemini"],
+          targets: ["claude", "antigravity"],
           minCli: null,
           scripts: [],
           passed: true,
@@ -1140,7 +1140,7 @@ scripts: [scripts/check.ps1]
             "owner: \"@example-org/dev-team-b\"",
             "targets:",
             "  - claude",
-            "  - gemini",
+            "  - antigravity",
             "---",
             "# Log 去識別化（格式測試樣本）",
             "",
@@ -1153,8 +1153,8 @@ scripts: [scripts/check.ps1]
           version: "1.0.0",
           description: "提交 PR 前執行編譯、xUnit 與 OWASP 檢查清單（格式測試樣本）",
           owner: "@example-org/dev-team-a",
-          targets: ["claude", "codex", "gemini"],
-          minCli: { claude: "2.0", codex: "0.40", gemini: "0.10" },
+          targets: ["claude", "codex", "antigravity"],
+          minCli: { claude: "2.0", codex: "0.40", antigravity: "1.2" },
           scripts: [{ name: "check.ps1", path: "scripts/check.ps1" }],
           passed: true,
           errors: [],
@@ -1167,8 +1167,8 @@ scripts: [scripts/check.ps1]
             "version: 1.0.0",
             "description: 提交 PR 前執行編譯、xUnit 與 OWASP 檢查清單（格式測試樣本）",
             "owner: \"@example-org/dev-team-a\"",
-            "targets: [claude, codex, gemini]",
-            "min_cli: { claude: \"2.0\", codex: \"0.40\", gemini: \"0.10\" }",
+            "targets: [claude, codex, antigravity]",
+            "min_cli: { claude: \"2.0\", codex: \"0.40\", antigravity: \"1.2\" }",
             "scripts: [scripts/check.ps1]",
             "---",
             "# PR 自檢（格式測試樣本）",
@@ -1188,7 +1188,7 @@ scripts: [scripts/check.ps1]
             "version: 1.0.0",
             "description: 用一行文字說明這個 Skill 幫團隊完成什麼工作",
             "owner: \"@example-org/dev-team-a\"",
-            "targets: [claude, gemini]",
+            "targets: [claude, antigravity]",
             "---",
             "# 我的第一個 Skill",
             "",
@@ -1205,8 +1205,8 @@ scripts: [scripts/check.ps1]
             "version: 1.0.0",
             "description: 提交 PR 前執行編譯、xUnit 與 OWASP 檢查清單",
             "owner: \"@example-org/dev-team-a\"",
-            "targets: [claude, codex, gemini]",
-            "min_cli: { claude: \"2.0\", codex: \"0.40\", gemini: \"0.10\" }",
+            "targets: [claude, codex, antigravity]",
+            "min_cli: { claude: \"2.0\", codex: \"0.40\", antigravity: \"1.2\" }",
             "scripts: [scripts/check.ps1]",
             "---",
             "# PR 自檢",
@@ -1225,7 +1225,7 @@ scripts: [scripts/check.ps1]
             "version: v1.2",
             "description: 檢查部署設定與回滾清單（出錯練習題）",
             "owner: \"@alice\"",
-            "targets: [claude, gemini]",
+            "targets: [claude, antigravity]",
             "scripts: [../shared/deploy.ps1]",
             "tags: [ops, release]",
             "---",
@@ -1598,8 +1598,8 @@ scripts: [scripts/check.ps1]
         }
         if (Array.isArray(fields.targets)) {
           fields.targets.forEach(function (t, idx) {
-            if (["claude", "codex", "gemini"].indexOf(t) === -1) {
-              errors.push({ code: "SH-E115", field: "targets[" + idx + "]", line: fieldLines.targets, reason: t + " 不在支援清單內", suggestion: "可以用的值：claude、codex、gemini" });
+            if (["claude", "codex", "antigravity"].indexOf(t) === -1) {
+              errors.push({ code: "SH-E115", field: "targets[" + idx + "]", line: fieldLines.targets, reason: t + " 不在支援清單內", suggestion: "可以用的值：claude、codex、antigravity" });
             }
           });
         }

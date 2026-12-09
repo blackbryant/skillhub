@@ -46,7 +46,7 @@
 1. **Given** Skill 資料夾裡有 3 份格式正確的 Skill，**When** 使用者打開首頁，**Then** 畫面列出 3 筆 Skill，每筆顯示名稱、版本、說明、負責人、支援的 CLI，以及「通過」標示。
 2. **Given** 其中一份 Skill 格式錯誤，**When** 使用者打開首頁，**Then** 那筆顯示「失敗」標示和錯誤數量，其他筆照常顯示。
 3. **Given** 使用者在搜尋框輸入「gherkin」，**When** 輸入完成，**Then** 只剩名稱或說明含有「gherkin」的 Skill，不分大小寫。
-4. **Given** 使用者篩選「支援 Gemini」，**When** 套用篩選，**Then** 只剩支援清單含 gemini 的 Skill。
+4. **Given** 使用者篩選「支援 Antigravity」，**When** 套用篩選，**Then** 只剩支援清單含 antigravity 的 Skill。
 5. **Given** 使用者篩選「驗證狀態：失敗」，**When** 套用篩選，**Then** 只剩驗證失敗的 Skill，包含讀不到名稱的 Skill。
 6. **Given** 搜尋和篩選條件組合起來是 0 筆，**When** 套用，**Then** 顯示「找不到符合條件的 Skill」，並提供「清除條件」按鈕。
 7. **Given** Skill 資料夾是空的，**When** 打開首頁，**Then** 顯示「目前沒有 Skill」的說明，以及格式說明文件的連結，不會出現空白頁或錯誤頁。
@@ -136,7 +136,7 @@
 - **FR-001**: 系統 MUST 提供一個在瀏覽器中開啟的網頁介面。介面有三頁：Skill 目錄、Skill 詳細、線上驗證。
 - **FR-002**: 目錄 MUST 列出指定 Skill 資料夾中的所有 Skill。每筆顯示名稱、版本、說明、負責人、支援的 CLI，以及驗證狀態（通過或失敗，失敗時附錯誤數量）。每筆以相對路徑做唯一識別，預設依相對路徑排序。讀不到的欄位依 Edge Cases 的規定顯示。
 - **FR-003**: 目錄 MUST 支援用關鍵字搜尋名稱、說明和相對路徑（不分大小寫）。目錄 MUST 支援兩種篩選：
-  - 支援的 CLI：單選，選項為全部、Claude、Codex、Gemini。
+  - 支援的 CLI：單選，選項為全部、Claude、Codex、Antigravity。
   - 驗證狀態：選項為全部、通過、失敗。
 
   關鍵字和各種篩選條件 MUST 同時成立，也就是取交集。
