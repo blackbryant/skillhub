@@ -61,7 +61,8 @@ public sealed class RegistryAccess(IRegistryClient client, IIndexCache indexCach
     /// <param name="fileName">顯示用的套件檔名（<c>&lt;name&gt;-&lt;version&gt;-&lt;cli&gt;.zip</c>）。</param>
     public async Task<PackageFetchResult> GetPackageAsync(RegistrySource source, CatalogPackage package, string fileName, CancellationToken cancellationToken)
     {
-        if (!package.Url.StartsWith(source.PackageUrlPrefix, StringComparison.Ordinal) || !Uri.TryCreate(package.Url, UriKind.Absolute, out var url))
+        var url = UnderPrefix(package.Url, source.PackageUrlPrefix);
+        if (url is null)
         {
             var host = Uri.TryCreate(package.Url, UriKind.Absolute, out var u) ? u.Host : "（無法解析）";
             return new PackageFetchResult(null, new InstallerIssue(ErrorCodes.InstallSourceNotAllowed, $"來源不被允許：{fileName} 的下載位置（{host}）不在 Registry「{source.Name}」的套件位置之下"), []);
@@ -121,6 +122,26 @@ public sealed class RegistryAccess(IRegistryClient client, IIndexCache indexCach
 
         await packageCache.SaveAsync(source, package.Sha256, content, cancellationToken).ConfigureAwait(false);
         return new PackageFetchResult(content, null, warnings);
+    }
+
+    /// <summary>
+    /// FR-007a（QA R1）：先正規化再比對前綴——<c>..</c>、<c>%2e%2e</c> 等點段在字串上看起來位於前綴之下，正規化後卻可能是同一主機的其他路徑。
+    /// 不接受使用者資訊與片段；解碼後任一路徑段為 <c>.</c> 或 <c>..</c>（含 <c>%2f</c> 編碼的斜線）也拒絕。回傳實際要請求的網址。
+    /// </summary>
+    internal static Uri? UnderPrefix(string packageUrl, string prefix)
+    {
+        if (!Uri.TryCreate(packageUrl, UriKind.Absolute, out var url) || url.UserInfo.Length > 0 || url.Fragment.Length > 0)
+        {
+            return null;
+        }
+
+        if (!url.AbsoluteUri.StartsWith(prefix, StringComparison.Ordinal) || url.AbsoluteUri.Length == prefix.Length)
+        {
+            return null;
+        }
+
+        var segments = Uri.UnescapeDataString(url.AbsolutePath).Split('/', '\\');
+        return segments.Any(s => s is "." or "..") ? null : url;
     }
 
     private static bool Matches(byte[] content, CatalogPackage package) =>

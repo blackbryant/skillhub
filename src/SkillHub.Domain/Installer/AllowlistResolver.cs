@@ -197,9 +197,9 @@ public static class AllowlistResolver
         }
 
         var indexText = Str("indexUrl");
-        if (indexText is null || !Uri.TryCreate(indexText, UriKind.Absolute, out var indexUrl) || !IsSafeHttps(indexUrl) || indexUrl.Query.Length > 0)
+        if (indexText is null || !Uri.TryCreate(indexText, UriKind.Absolute, out var indexUrl) || !IsSafeHttps(indexUrl) || indexUrl.Query.Length > 0 || indexUrl.Fragment.Length > 0)
         {
-            return (null, $"{at}.indexUrl 不是 https（或含連接埠、使用者資訊、查詢字串）");
+            return (null, $"{at}.indexUrl 不是 https（或含連接埠、使用者資訊、查詢字串、片段）");
         }
 
         string prefix;
@@ -207,12 +207,14 @@ public static class AllowlistResolver
         {
             var p = Str("packageUrlPrefix");
             if (p is null || !p.StartsWith("https://", StringComparison.Ordinal) || !p.EndsWith('/')
-                || !Uri.TryCreate(p, UriKind.Absolute, out var prefixUri) || !IsSafeHttps(prefixUri))
+                || !Uri.TryCreate(p, UriKind.Absolute, out var prefixUri) || !IsSafeHttps(prefixUri)
+                || prefixUri.Query.Length > 0 || prefixUri.Fragment.Length > 0)
             {
-                return (null, $"{at}.packageUrlPrefix 必須以 https:// 開頭、以 / 結尾");
+                return (null, $"{at}.packageUrlPrefix 必須以 https:// 開頭、以 / 結尾，且不含查詢字串或片段");
             }
 
-            prefix = p;
+            // 存正規化後的形式：套件網址也以正規化後的形式比對（QA R1）
+            prefix = prefixUri.AbsoluteUri;
         }
         else
         {

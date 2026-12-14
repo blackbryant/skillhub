@@ -81,7 +81,17 @@ public static class CliApp
                 logger.Error(ex, "{Code} 非預期錯誤", ErrorCodes.InternalError);
             }
 
-            await stderr.WriteLineAsync($"{ErrorCodes.InternalError} 非預期的內部錯誤：{ex.GetType().Name}").ConfigureAwait(false);
+            var message = $"非預期的內部錯誤：{ex.GetType().Name}";
+            await stderr.WriteLineAsync($"{ErrorCodes.InternalError} {message}").ConfigureAwait(false);
+            if (options.Command == CliCommand.Install && options.Format == OutputFormat.Json)
+            {
+                // QA R3：contracts/error-codes.md §2 把 SH-E199 列為頂層錯誤；機器可讀輸出仍是一份符合 schema 的 JSON（results 為空）。
+                // 不寫例外訊息與堆疊（可能含路徑），只寫型別名稱
+                var report = new InstallerReport("install", null, [new InstallerIssue(ErrorCodes.InternalError, message, "以 --verbose 重新執行並回報問題")], [], []);
+                InstallerJsonWriter.Write(report, stdout, options.Ci ? "ci" : "normal", ExitCodes.InternalError, ToolVersion);
+                await stdout.FlushAsync(cancellationToken).ConfigureAwait(false);
+            }
+
             return ExitCodes.InternalError;
         }
     }
