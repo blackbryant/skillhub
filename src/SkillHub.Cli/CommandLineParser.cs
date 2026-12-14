@@ -3,13 +3,14 @@ using SkillHub.Domain.Model;
 
 namespace SkillHub.Cli;
 
-public enum CliCommand { Validate, Convert, Help, Version }
+public enum CliCommand { Validate, Convert, Help, Version, Install, Update, Uninstall, List, Search }
 
 public enum OutputFormat { Text, Json }
 
 /// <param name="Out">convert 的輸出資料夾。</param>
 /// <param name="Targets">convert 的 --target；null＝每份 Skill 宣告的全部 CLI。已去除重複並依 claude、codex、antigravity 排序。</param>
-public sealed record CliOptions(CliCommand Command, string? Path, OutputFormat Format, bool Ci, bool Verbose, string? Out = null, IReadOnlyList<CliTarget>? Targets = null);
+/// <param name="Installer">004 install／update／uninstall／list／search 的參數。</param>
+public sealed record CliOptions(CliCommand Command, string? Path, OutputFormat Format, bool Ci, bool Verbose, string? Out = null, IReadOnlyList<CliTarget>? Targets = null, InstallerOptions? Installer = null);
 
 /// <summary>解析結果：成功時有 <see cref="Options"/>；失敗時 <see cref="Error"/> 以 SH-E190 開頭。</summary>
 public sealed record ParseResult(CliOptions? Options, string? Error);
@@ -20,6 +21,12 @@ public static class CommandLineParser
     public const string Usage =
         "用法：skillhub validate <path> [--format text|json] [--ci] [--verbose]\n" +
         "      skillhub convert <path> --out <dir> [--target <cli>]… [--format text|json] [--ci] [--verbose]\n" +
+        "      skillhub install <name>[@<version>] --target <cli>… [--codex-mode native|agents-md] [--force] [--registry <name>]\n" +
+        "      skillhub update [<name>[@<version>]] [--target <cli>…] [--major] [--force]\n" +
+        "      skillhub uninstall <name> [--target <cli>…] [--force]\n" +
+        "      skillhub list\n" +
+        "      skillhub search [<keyword>] [--registry <name>]\n" +
+        "      （install、update、uninstall、list、search 共通：[--format text|json] [--ci] [--verbose]）\n" +
         "      skillhub --help | --version";
 
     private static string AllowedTargets => string.Join("、", CliTargets.AllowedValues);
@@ -46,6 +53,12 @@ public static class CommandLineParser
         {
             case "validate": command = CliCommand.Validate; break;
             case "convert": command = CliCommand.Convert; break;
+            case "install":
+            case "update":
+            case "uninstall":
+            case "list":
+            case "search":
+                return InstallerCommandLine.Parse(args);
             default: return Fail($"不認識的指令「{args[0]}」");
         }
 
@@ -146,6 +159,6 @@ public static class CommandLineParser
     private static ParseResult Ok(CliCommand command) =>
         new(new CliOptions(command, null, OutputFormat.Text, false, false), null);
 
-    private static ParseResult Fail(string message) =>
+    internal static ParseResult Fail(string message) =>
         new(null, $"{ErrorCodes.UsageError} {message}");
 }

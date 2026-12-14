@@ -84,6 +84,41 @@ public static class ErrorCodes
     public const string RegistryUsageError = "SH-E390";
     public const string RegistryInternalError = "SH-E399";
 
+    // 004-cli-installer（specs/004-cli-installer/contracts/error-codes.md）；SH-E020–E099、SH-W015–W099 保留給 004
+    public const string InstallSkillOrVersionNotFound = "SH-E001";
+    public const string InstallCliUnsupported = "SH-E002";
+    public const string InstallIntegrityFailed = "SH-E003";
+    public const string InstallSourceNotAllowed = "SH-E004";
+    public const string InstallFileConflict = "SH-E005";
+    public const string InstallNetworkFailed = "SH-E006";
+    public const string InstallVersionDeprecated = "SH-E007";
+    public const string InstallOtherVersionInstalled = "SH-E008";
+    public const string InstallSharedVersionMismatch = "SH-E009";
+    public const string InstallCodexModeConflict = "SH-E010";
+    public const string InstallFilesModified = "SH-E011";
+    public const string InstallNotInstalled = "SH-E012";
+    public const string InstallNoUpgradeForDeprecated = "SH-E013";
+    public const string InstallNotGitRepo = "SH-E014";
+    public const string InstallLockFileInvalid = "SH-E015";
+    public const string InstallAgentsMdInvalid = "SH-E016";
+    public const string InstallIndexInvalid = "SH-E017";
+    public const string InstallWriteLockTimeout = "SH-E018";
+    public const string InstallWriteFailed = "SH-E019";
+    public const string InstallAgentsMdOmitsScripts = "SH-W001";
+    public const string InstallNewMajorAvailable = "SH-W002";
+    public const string InstallInstalledVersionDeprecated = "SH-W003";
+    public const string InstallUsingCachedIndex = "SH-W004";
+    public const string InstallUpdatesUnavailable = "SH-W005";
+    public const string InstallAuditWriteFailed = "SH-W006";
+    public const string InstallProjectConfigIgnored = "SH-W007";
+    public const string InstallVersionSkippedUnsupported = "SH-W008";
+    public const string InstallCachedPackageCorrupt = "SH-W009";
+    public const string InstallForced = "SH-W010";
+    public const string InstallMinCli = "SH-W011";
+    public const string InstallRecoveredInterrupted = "SH-W012";
+    public const string InstallSourceNoLongerAllowed = "SH-W013";
+    public const string InstallConfigInvalid = "SH-W014";
+
     /// <summary>檔案層級欄位標示（spec Edge Cases，全形括號）。</summary>
     public const string FileField = "（檔案）";
     public const string FrontmatterField = "（描述資訊）";

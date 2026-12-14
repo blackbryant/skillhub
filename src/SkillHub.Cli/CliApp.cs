@@ -2,12 +2,27 @@ using System.Reflection;
 using Serilog;
 using SkillHub.Application;
 using SkillHub.Application.Conversion;
+using SkillHub.Application.Installer;
+using SkillHub.Application.Installer.Ports;
 using SkillHub.Domain;
+using SkillHub.Domain.Installer;
+using SkillHub.Domain.Model;
 using SkillHub.Infrastructure;
 using SkillHub.Infrastructure.Conversion;
+using SkillHub.Infrastructure.Installer;
 using SkillHub.Infrastructure.Logging;
 
 namespace SkillHub.Cli;
+
+/// <summary>
+/// 安裝器的執行環境。正式程式全部用預設值；整合測試以假的 <see cref="Handler"/> 扮演 Registry、指定工作目錄與環境變數
+/// （research R15：不在產品中留「略過 TLS」或「改用 http」的後門，只替換 handler）。
+/// </summary>
+public sealed record InstallerHostOptions(
+    HttpMessageHandler? Handler = null,
+    TimeProvider? Time = null,
+    string? WorkingDirectory = null,
+    Func<string, string?>? GetEnvironmentVariable = null);
 
 /// <summary>CLI 進入點邏輯。stdout 只放結果；日誌與 SH-E190／SH-E199 走 stderr。</summary>
 public static class CliApp
@@ -17,7 +32,7 @@ public static class CliApp
         ?? typeof(CliApp).Assembly.GetName().Version?.ToString(3)
         ?? "0.0.0";
 
-    public static async Task<int> RunAsync(string[] args, TextWriter stdout, TextWriter stderr, ILogger? logger = null, bool stdoutIsTerminal = false, CancellationToken cancellationToken = default)
+    public static async Task<int> RunAsync(string[] args, TextWriter stdout, TextWriter stderr, ILogger? logger = null, bool stdoutIsTerminal = false, CancellationToken cancellationToken = default, InstallerHostOptions? installerHost = null)
     {
         var parsed = CommandLineParser.Parse(args);
         if (parsed.Options is null)
@@ -42,6 +57,15 @@ public static class CliApp
                     return ExitCodes.Passed;
                 case CliCommand.Convert:
                     return await ConvertAsync(options, stdout, logger, stdoutIsTerminal, cancellationToken).ConfigureAwait(false);
+                case CliCommand.Install:
+                    return await InstallAsync(options, stdout, logger, stdoutIsTerminal, installerHost ?? new InstallerHostOptions(), cancellationToken).ConfigureAwait(false);
+                case CliCommand.Update:
+                case CliCommand.Uninstall:
+                case CliCommand.List:
+                case CliCommand.Search:
+                    // 004 US3／US4 尚未提供；在連線與讀檔之前停止，沒有任何副作用
+                    await stderr.WriteLineAsync($"{ErrorCodes.UsageError} {args[0]} 尚未提供（004 後續版本）").ConfigureAwait(false);
+                    return ExitCodes.UsageError;
                 default:
                     return await ValidateAsync(options, stdout, logger, stdoutIsTerminal, cancellationToken).ConfigureAwait(false);
             }
@@ -123,6 +147,64 @@ public static class CliApp
         await stdout.FlushAsync(cancellationToken).ConfigureAwait(false);
         logger.Debug("轉換完成，{Count} 份，耗時 {ElapsedMs} ms", report.Results.Count, stopwatch.ElapsedMilliseconds);
         return report.Passed ? ExitCodes.Passed : ExitCodes.ConversionFailed;
+    }
+
+    /// <summary>004 contracts/cli-installer.md install。日誌只記錄 Skill、CLI、碼與耗時，不記錄網址查詢字串與 Token。</summary>
+    private static async Task<int> InstallAsync(CliOptions options, TextWriter stdout, ILogger logger, bool stdoutIsTerminal, InstallerHostOptions host, CancellationToken cancellationToken)
+    {
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        var installer = options.Installer!;
+        using var registry = new RegistryHttpClient(host.Handler ?? SharedHandler.Value, host.Time ?? TimeProvider.System, ToolVersion);
+        var deps = CreateInstallerDependencies(host, registry);
+        var request = new InstallRequest(installer.SkillName!, installer.Version, installer.Targets, installer.CodexMode ?? InstallMode.Native, installer.Force, installer.RegistryName);
+
+        logger.Debug("開始安裝 {Skill} → {Targets}", request.Skill, request.Targets.Select(t => t.ToValue()).ToArray());
+        var report = await new InstallUseCase(deps).ExecuteAsync(request, host.WorkingDirectory ?? Directory.GetCurrentDirectory(), cancellationToken).ConfigureAwait(false);
+        var exitCode = ExitCodes.SelectForCodes(report.ErrorCodes);
+        foreach (var result in report.Results)
+        {
+            logger.Debug("{Skill} {Cli} {Action} {Codes}", result.Skill, result.Cli.ToValue(), result.Action.ToValue(), result.Errors.Select(e => e.Code).ToArray());
+        }
+
+        WriteInstallerReport(report, options, stdout, stdoutIsTerminal, exitCode);
+        await stdout.FlushAsync(cancellationToken).ConfigureAwait(false);
+        logger.Debug("安裝完成，結束碼 {ExitCode}，耗時 {ElapsedMs} ms", exitCode, stopwatch.ElapsedMilliseconds);
+        return exitCode;
+    }
+
+    private static readonly Lazy<HttpMessageHandler> SharedHandler = new(RegistryHttpClient.CreateHandler);
+
+    private static InstallerDependencies CreateInstallerDependencies(InstallerHostOptions host, IRegistryClient registry)
+    {
+        var env = host.GetEnvironmentVariable ?? Environment.GetEnvironmentVariable;
+        var time = host.Time ?? TimeProvider.System;
+        var home = ConfigFileSource.DefaultUserHome(env);
+        var store = new UserStore(home);
+        return new InstallerDependencies(
+            new RepoLocator(),
+            new PhysicalProjectFileSystem(),
+            ConfigFileSource.FromEnvironment(env),
+            new FileWriteLock(time),
+            registry,
+            store,
+            store,
+            new ZipPackageReader(),
+            store,
+            time,
+            ToolVersion);
+    }
+
+    private static void WriteInstallerReport(InstallerReport report, CliOptions options, TextWriter stdout, bool stdoutIsTerminal, int exitCode)
+    {
+        if (options.Format == OutputFormat.Json)
+        {
+            InstallerJsonWriter.Write(report, stdout, options.Ci ? "ci" : "normal", exitCode, ToolVersion);
+        }
+        else
+        {
+            var color = stdoutIsTerminal && !options.Ci && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("NO_COLOR"));
+            InstallerTextWriter.Write(report, stdout, color);
+        }
     }
 
     /// <summary>Serilog 只輸出到 stderr；預設 Warning，--verbose 為 Debug（research R11）。</summary>
