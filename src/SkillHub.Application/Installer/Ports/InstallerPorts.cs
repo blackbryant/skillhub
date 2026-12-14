@@ -78,6 +78,15 @@ public interface IRegistryClient
     Task<RegistryFetch> GetPackageAsync(RegistrySource source, Uri url, long expectedSize, CancellationToken cancellationToken);
 }
 
+/// <summary>
+/// <c>auth: github</c> 的 Token 來源（research R6）。Token 只存在記憶體，不寫入日誌、錯誤訊息、稽核或快取。
+/// 沒有 Token 時回傳 null（公開 Registry 照常可用）。
+/// </summary>
+public interface IGitHubTokenSource
+{
+    Task<string?> GetTokenAsync(CancellationToken cancellationToken);
+}
+
 public sealed record CachedIndex(byte[] Content, DateTimeOffset FetchedAt);
 
 /// <summary>index 快取（contracts/config-and-network.md §5）。</summary>

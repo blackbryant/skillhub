@@ -107,17 +107,17 @@ description: "004-cli-installer 任務清單"
 
 ### 測試（先寫）
 
-- [ ] T042 [P] [US2] `IIT/RejectionScenarioTests.cs`：US2-AS1～AS8（sha256 不符、非允許來源、不支援 CLI、已下架、非 SkillHub 檔案衝突 SH-E005 與 `--force` 覆蓋 SH-W010、寫入中途失敗、專案設定擴增允許清單、套件越界／符號連結／大小不符），每個都以 `RepoSnapshot` 比對前後
-- [ ] T043 [P] [US2] `IIT/RejectionScenarioTests.cs`（SC-002 其餘）：Skill 不存在、網路逾時（重試 3 次後 SH-E006）、非 Git repo、寫入鎖逾時（另一個 `FileWriteLock` 持有中）、lock 檔損毀、index 損毀或 `schemaVersion: "2.0"`（快取不被覆寫）、`AGENTS.md` 區塊損毀；多種錯誤同時發生時結束碼依優先順序
-- [ ] T044 [P] [US2] `IIT/RedirectAndSecretTests.cs`：轉址到 `release-assets.githubusercontent.com` 成功且無 `Authorization`；轉址到不允許的主機、`http` → SH-E004；`auth: github` 時 Token 只送到 `api.github.com`；`GH_TOKEN` 假值不出現在專案、快取、稽核、stdout、stderr（`--verbose`）（SC-009）
-- [ ] T045 [P] [US2] `IIT/WriteTargetLinkTests.cs`：`.claude/skills` 是指向 repo 外的符號連結（Windows 未開開發人員模式時略過並標示）→ SH-E003，repo 外沒有新檔案
+- [X] T042 [P] [US2] `IIT/RejectionScenarioTests.cs`：US2-AS1～AS8（sha256 不符、非允許來源、不支援 CLI、已下架、非 SkillHub 檔案衝突 SH-E005 與 `--force` 覆蓋 SH-W010、寫入中途失敗、專案設定擴增允許清單、套件越界／符號連結／大小不符），每個都以 `RepoSnapshot` 比對前後
+- [X] T043 [P] [US2] `IIT/RejectionScenarioTests.cs`（SC-002 其餘）：Skill 不存在、網路逾時（重試 3 次後 SH-E006）、非 Git repo、寫入鎖逾時（另一個 `FileWriteLock` 持有中）、lock 檔損毀、index 損毀或 `schemaVersion: "2.0"`（快取不被覆寫）、`AGENTS.md` 區塊損毀；多種錯誤同時發生時結束碼依優先順序
+- [X] T044 [P] [US2] `IIT/RedirectAndSecretTests.cs`：轉址到 `release-assets.githubusercontent.com` 成功且無 `Authorization`；轉址到不允許的主機、`http` → SH-E004；`auth: github` 時 Token 只送到 `api.github.com`；`GH_TOKEN` 假值不出現在專案、快取、稽核、stdout、stderr（`--verbose`）（SC-009）
+- [X] T045 [P] [US2] `IIT/WriteTargetLinkTests.cs`：`.claude/skills` 是指向 repo 外的符號連結（Windows 未開開發人員模式時略過並標示）→ SH-E003，repo 外沒有新檔案
 
 ### 實作
 
-- [ ] T046 [US2] `InstallPlanner` 加入衝突檢查（lock 檔沒有記錄的既有檔案 → SH-E005，列出全部；`--force` 時覆蓋並列出 SH-W010）
-- [ ] T047 [US2] `A/RegistryAccess.cs` 補齊：套件 `url` 必須以該 Registry 的 `packageUrlPrefix` 開頭（FR-007a）；錯誤訊息只顯示主機名稱，不顯示含簽章的網址
-- [ ] T048 [US2] `A/Ports/IGitHubTokenSource.cs`、`I/GitHubAssetResolver.cs`、`I/EnvironmentTokenSource.cs`、`src/SkillHub.Cli/Adapters/GitCredentialSource.cs`（research R6：`GH_TOKEN` → `GITHUB_TOKEN` → `git credential fill`；只送給 `api.github.com`；`git` 只在組合根啟動，QA F1）
-- [ ] T049 [US2] 依 T042–T045 的失敗修正 Phase 2 元件；確認每個拒絕路徑都寫稽核
+- [X] T046 [US2] `InstallPlanner` 加入衝突檢查（lock 檔沒有記錄的既有檔案 → SH-E005，列出全部；`--force` 時覆蓋並列出 SH-W010）
+- [X] T047 [US2] `A/RegistryAccess.cs` 補齊：套件 `url` 必須以該 Registry 的 `packageUrlPrefix` 開頭（FR-007a）；錯誤訊息只顯示主機名稱，不顯示含簽章的網址
+- [X] T048 [US2] `A/Ports/IGitHubTokenSource.cs`、`I/GitHubAssetResolver.cs`、`I/EnvironmentTokenSource.cs`、`src/SkillHub.Cli/Adapters/GitCredentialSource.cs`（research R6：`GH_TOKEN` → `GITHUB_TOKEN` → `git credential fill`；只送給 `api.github.com`；`git` 只在組合根啟動，QA F1）
+- [X] T049 [US2] 依 T042–T045 的失敗修正 Phase 2 元件；確認每個拒絕路徑都寫稽核
 
 **Checkpoint**: US1＋US2 完成＝ MVP 可交付給 QA 驗收（F04 install＋F06）。
 
