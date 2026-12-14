@@ -131,16 +131,16 @@ description: "004-cli-installer 任務清單"
 
 ### 測試（先寫）
 
-- [ ] T050 [P] [US3] `UT/Application/Installer/UpdatePlannerTests.cs`：新版本沒有的舊檔刪除（共用檔參照計數保護）；`Missing` 時即使已是最新也補回；`Modified` → SH-E011，`--force` 繼續；沿用 lock 檔的 codex 方式；只指定 codex 或 antigravity 其中一個而另一個也已裝 → SH-E009；指定未安裝的 Skill 或 CLI → SH-E012 且整個指令不改動；lock 檔來源不在允許清單 → SH-E004
-- [ ] T051 [P] [US3] `UT/Application/Installer/UninstallPlannerTests.cs`：只刪 lock 檔記錄的檔案；使用者自己的檔案保留；`createdDirectories` 變空才刪（由深到淺），不空的留在清單；`AGENTS.md` 只移除區塊與分隔空行，SkillHub 建立且變空 → 刪檔；只移除共用檔的其中一個 CLI 時不檢查修改、不刪檔；最後一份 Skill → 刪 lock 檔；未安裝 → SH-E012（QA 提醒 3）
-- [ ] T052 [P] [US3] `IIT/UpdateScenarioTests.cs`：US3-AS1～AS4、AS6～AS8、AS11；`update` 未指定 Skill 時逐一列出結果；lock 檔沒有 Skill → 「沒有已安裝的 Skill」結束碼 0；新版本不支援某個 CLI → SH-W008
-- [ ] T053 [P] [US3] `IIT/UninstallScenarioTests.cs`：US3-AS4、AS5、AS9、AS10；SC-003 往返（含 QA 提醒 1：Skill A、B 共用 `.claude/skills/` 與 `AGENTS.md`，先移除 A 再移除 B → 回到安裝前狀態）；`uninstall` 不連網（假 handler 收到 0 個請求）
+- [X] T050 [P] [US3] `UT/Application/Installer/UpdatePlannerTests.cs`：新版本沒有的舊檔刪除（共用檔參照計數保護）；`Missing` 時即使已是最新也補回；`Modified` → SH-E011，`--force` 繼續；沿用 lock 檔的 codex 方式；只指定 codex 或 antigravity 其中一個而另一個也已裝 → SH-E009；指定未安裝的 Skill 或 CLI → SH-E012 且整個指令不改動；lock 檔來源不在允許清單 → SH-E004
+- [X] T051 [P] [US3] `UT/Application/Installer/UninstallPlannerTests.cs`：只刪 lock 檔記錄的檔案；使用者自己的檔案保留；`createdDirectories` 變空才刪（由深到淺），不空的留在清單；`AGENTS.md` 只移除區塊與分隔空行，SkillHub 建立且變空 → 刪檔；只移除共用檔的其中一個 CLI 時不檢查修改、不刪檔；最後一份 Skill → 刪 lock 檔；未安裝 → SH-E012（QA 提醒 3）
+- [X] T052 [P] [US3] `IIT/UpdateScenarioTests.cs`：US3-AS1～AS4、AS6～AS8、AS11；`update` 未指定 Skill 時逐一列出結果；lock 檔沒有 Skill → 「沒有已安裝的 Skill」結束碼 0；新版本不支援某個 CLI → SH-W008
+- [X] T053 [P] [US3] `IIT/UninstallScenarioTests.cs`：US3-AS4、AS5、AS9、AS10；SC-003 往返（含 QA 提醒 1：Skill A、B 共用 `.claude/skills/` 與 `AGENTS.md`，先移除 A 再移除 B → 回到安裝前狀態）；`uninstall` 不連網（假 handler 收到 0 個請求）
 
 ### 實作
 
-- [ ] T054 [US3] `A/UpdatePlanner.cs`、`A/UpdateUseCase.cs`（contracts/cli-installer.md update 步驟 6–10）
-- [ ] T055 [US3] `A/UninstallPlanner.cs`、`A/UninstallUseCase.cs`（uninstall 步驟 6–9）
-- [ ] T056 [US3] `CliApp` 接上 `update`、`uninstall`；`InstallerWriters` 輸出 `updated`／`removed`／新 major 提示（SH-W002）／下架（SH-W003）
+- [X] T054 [US3] `A/UpdatePlanner.cs`、`A/UpdateUseCase.cs`（contracts/cli-installer.md update 步驟 6–10）
+- [X] T055 [US3] `A/UninstallPlanner.cs`、`A/UninstallUseCase.cs`（uninstall 步驟 6–9）
+- [X] T056 [US3] `CliApp` 接上 `update`、`uninstall`；`InstallerWriters` 輸出 `updated`／`removed`／新 major 提示（SH-W002）／下架（SH-W003）
 
 **Checkpoint**: US1–US3 可獨立運作。
 

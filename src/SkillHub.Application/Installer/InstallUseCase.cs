@@ -61,33 +61,15 @@ public sealed class InstallUseCase(InstallerDependencies deps)
         var source = resolution.Selected!;
         audit.Registry = source.IndexUrl.AbsoluteUri;
 
-        // 4. lock 檔
-        var (_, lockError) = await LockFiles.ReadForWriteAsync(deps.FileSystem, repo, cancellationToken).ConfigureAwait(false);
-        if (lockError is not null)
-        {
-            return await TopLevelAsync(repo, null, lockError, warnings, request, targets, audit, cancellationToken).ConfigureAwait(false);
-        }
-
-        // 5. 寫入鎖 → 復原殘留交易 → 重新讀 lock 檔
-        using var writeLock = await deps.WriteLock.TryAcquireAsync(repo.GitDir, cancellationToken).ConfigureAwait(false);
-        if (writeLock is null)
-        {
-            var error = new InstallerIssue(ErrorCodes.InstallWriteLockTimeout, "這個專案正在執行另一個 SkillHub 指令");
-            return await TopLevelAsync(repo, null, error, warnings, request, targets, audit, cancellationToken).ConfigureAwait(false);
-        }
-
+        // 4–5. lock 檔 → 寫入鎖 → 復原殘留交易 → 重新讀 lock 檔
         var runner = new TransactionRunner(deps.FileSystem);
-        var recovered = await runner.RecoverAsync(repo, cancellationToken).ConfigureAwait(false);
-        if (recovered > 0)
+        var (lockFile, writeLock, sessionError) = await WriteSession.BeginAsync(deps, repo, runner, warnings, cancellationToken).ConfigureAwait(false);
+        if (sessionError is not null)
         {
-            warnings.Add(new InstallerIssue(ErrorCodes.InstallRecoveredInterrupted, $"上次的操作沒有完成，已依日誌復原 {recovered} 個交易", null));
+            return await TopLevelAsync(repo, null, sessionError, warnings, request, targets, audit, cancellationToken).ConfigureAwait(false);
         }
 
-        var (lockFile, lockError2) = await LockFiles.ReadForWriteAsync(deps.FileSystem, repo, cancellationToken).ConfigureAwait(false);
-        if (lockError2 is not null)
-        {
-            return await TopLevelAsync(repo, null, lockError2, warnings, request, targets, audit, cancellationToken).ConfigureAwait(false);
-        }
+        using var held = writeLock;
 
         // 6. index
         var access = new RegistryAccess(deps.Registry, deps.IndexCache, deps.PackageCache, deps.Time);
@@ -109,12 +91,13 @@ public sealed class InstallUseCase(InstallerDependencies deps)
         }
 
         var planner = new InstallPlanner(deps.FileSystem);
+        var pipeline = new UnitPipeline(deps, access, planner, runner);
         var installedAt = LockFileWriter.FormatInstalledAt(deps.Time.GetLocalNow());
         var results = new List<UnitResult>();
         var current = lockFile!;
         foreach (var unit in Units(targets, request.CodexMode))
         {
-            var (unitResults, newLock) = await RunUnitAsync(repo, current, source, access, planner, runner, skill, unit, request, installedAt, cancellationToken).ConfigureAwait(false);
+            var (unitResults, newLock) = await RunUnitAsync(repo, current, source, pipeline, planner, skill, unit, request, installedAt, cancellationToken).ConfigureAwait(false);
             current = newLock;
             results.AddRange(unitResults);
             foreach (var r in unitResults)
@@ -160,8 +143,8 @@ public sealed class InstallUseCase(InstallerDependencies deps)
         return units;
     }
 
-    private async Task<(List<UnitResult> Results, LockFile Lock)> RunUnitAsync(
-        RepoLocation repo, LockFile lockFile, RegistrySource source, RegistryAccess access, InstallPlanner planner, TransactionRunner runner,
+    private static async Task<(List<UnitResult> Results, LockFile Lock)> RunUnitAsync(
+        RepoLocation repo, LockFile lockFile, RegistrySource source, UnitPipeline pipeline, InstallPlanner planner,
         CatalogSkill skill, Unit unit, InstallRequest request, string installedAt, CancellationToken cancellationToken)
     {
         // 7. 選版本（規則 15：只處理共用的其中一個而另一個已安裝）
@@ -176,10 +159,11 @@ public sealed class InstallUseCase(InstallerDependencies deps)
             }
         }
 
+        var clis = unit.Clis.Select(c => new UnitCli(c, unit.ModeOf(c))).ToList();
         var selection = VersionSelector.Select(skill.Name, new VersionSelectionRequest(skill.Versions, unit.Clis, Requested: request.Version, MustEqual: mustEqual));
         if (selection.Kind != VersionSelectionKind.Selected)
         {
-            return (FailAll(unit, skill.Name, lockFile, null, selection.Error!, selection.Warnings), lockFile);
+            return (UnitPipeline.FailAll(clis, skill.Name, lockFile, null, selection.Error!, selection.Warnings), lockFile);
         }
 
         var version = selection.Version!;
@@ -191,93 +175,15 @@ public sealed class InstallUseCase(InstallerDependencies deps)
             var check = await planner.PrecheckAsync(repo, lockFile, skill.Name, version, cli, unit.ModeOf(cli), request.Force, cancellationToken).ConfigureAwait(false);
             if (check.Error is not null)
             {
-                return (FailAll(unit, skill.Name, lockFile, version, check.Error, []), lockFile);
+                return (UnitPipeline.FailAll(clis, skill.Name, lockFile, version, check.Error, []), lockFile);
             }
 
             prechecks.Add(check);
         }
 
-        var fetchWarnings = new Dictionary<CliTarget, List<InstallerIssue>>();
-        if (prechecks.All(c => c.Action == PlanAction.Unchanged))
-        {
-            return (prechecks.Select(c => Result(skill.Name, c.Cli, c.Mode, InstallAction.Unchanged, c.Existing, version, [], MinCliWarning(version, c.Cli))).ToList(), lockFile);
-        }
-
-        // 9. 下載、驗證、解開
-        var packages = new Dictionary<CliTarget, PackageFiles>();
-        foreach (var check in prechecks.Where(c => c.Action != PlanAction.Unchanged))
-        {
-            var package = version.Package(check.Cli)!;
-            var fileName = $"{skill.Name}-{version.Version}-{check.Cli.ToValue()}.zip";
-            var fetch = await access.GetPackageAsync(source, package, fileName, cancellationToken).ConfigureAwait(false);
-            fetchWarnings[check.Cli] = [.. fetch.Warnings];
-            if (fetch.Error is not null)
-            {
-                return (FailAll(unit, skill.Name, lockFile, version, fetch.Error, []), lockFile);
-            }
-
-            unit.Packages[check.Cli] = package.Sha256;
-            var (archive, archiveError) = deps.Archives.Read(fetch.Content!);
-            var entryError = archiveError ?? PackageEntryRules.Check(archive!.Entries, check.Cli, skill.Name);
-            if (entryError is not null)
-            {
-                var error = new InstallerIssue(ErrorCodes.InstallIntegrityFailed, $"{fileName}：{entryError}");
-                return (FailAll(unit, skill.Name, lockFile, version, error, []), lockFile);
-            }
-
-            packages[check.Cli] = new PackageFiles(package, archive!.Files);
-        }
-
-        var plan = await planner.PlanAsync(repo, lockFile, skill.Name, version, prechecks, packages, source.IndexUrl.AbsoluteUri, installedAt, request.Force, cancellationToken).ConfigureAwait(false);
-        if (plan.Error is not null)
-        {
-            return (FailAll(unit, skill.Name, lockFile, version, plan.Error, []), lockFile);
-        }
-
-        // 10. 交易
-        var applied = await runner.ApplyAsync(repo, plan.Changes, cancellationToken).ConfigureAwait(false);
-        if (!applied.Succeeded)
-        {
-            var where = applied.FailedPath is null ? "交易資料夾" : applied.FailedPath;
-            var error = new InstallerIssue(ErrorCodes.InstallWriteFailed, $"無法寫入 {where}（{applied.Reason}），已恢復到操作前的狀態").WithFiles(applied.FailedPath is null ? [] : [applied.FailedPath]);
-            return (FailAll(unit, skill.Name, lockFile, version, error, []), lockFile);
-        }
-
-        var results = plan.Clis.Select(p =>
-        {
-            var existing = prechecks.First(c => c.Cli == p.Cli).Existing;
-            var w = (fetchWarnings.TryGetValue(p.Cli, out var fw) ? fw : []).Concat(p.Warnings);
-            if (p.Action == InstallAction.Unchanged)
-            {
-                w = w.Concat(MinCliWarning(version, p.Cli));
-            }
-
-            return Result(skill.Name, p.Cli, p.Mode, p.Action, existing, version, p.Files, w.ToList());
-        }).ToList();
-        return (results, plan.NewLock);
+        // 9–10. 下載、驗證、交易
+        return await pipeline.ApplyAsync(repo, lockFile, source, skill.Name, version, prechecks, installedAt, request.Force, [], unit.Packages, cancellationToken).ConfigureAwait(false);
     }
-
-    private static IReadOnlyList<InstallerIssue> MinCliWarning(CatalogVersion version, CliTarget cli)
-    {
-        var min = version.MinCliFor(cli);
-        return min is null ? [] : [new InstallerIssue(ErrorCodes.InstallMinCli, $"{cli.ToValue()} 需要 {min} 以上", null)];
-    }
-
-    private static UnitResult Result(string skill, CliTarget cli, InstallMode mode, InstallAction action, Installation? existing, CatalogVersion version, IReadOnlyList<string> files, IReadOnlyList<InstallerIssue> warnings) =>
-        new(skill, cli, mode, action, existing?.Version.ToString(), version.Version.ToString(), version.MinCliFor(cli), files.Order(StringComparer.Ordinal).ToList(), [], warnings);
-
-    private static List<UnitResult> FailAll(Unit unit, string skill, LockFile lockFile, CatalogVersion? version, InstallerIssue error, IReadOnlyList<InstallerIssue> warnings) =>
-        unit.Clis.Select(cli => new UnitResult(
-            skill,
-            cli,
-            unit.ModeOf(cli),
-            InstallAction.Failed,
-            lockFile.Find(skill, cli)?.Version.ToString(),
-            version?.Version.ToString(),
-            version?.MinCliFor(cli),
-            [],
-            [error],
-            warnings)).ToList();
 
     private static RegistryInfo RegistryInfoOf(RegistrySource source, IndexFetchResult? index) =>
         new(
@@ -364,10 +270,11 @@ internal sealed class AuditWriter(InstallerDependencies deps, string command, bo
 
     public string? Registry { get; set; }
 
-    public void Add(UnitResult result, string? packageSha256) =>
+    /// <param name="registry">這一筆的 Registry（update、uninstall 依 lock 檔記錄）；省略時用 <see cref="Registry"/>。</param>
+    public void Add(UnitResult result, string? packageSha256, string? registry = null) =>
         _entries.Add(new AuditEntry(
             deps.Time.GetLocalNow(), command, Repo, result.Skill, result.Cli.ToValue(), result.Mode?.ToValue(),
-            result.FromVersion, result.ToVersion, Registry, packageSha256, result.Action.ToValue(), result.Code, force, deps.ToolVersion));
+            result.FromVersion, result.ToVersion, registry ?? Registry, packageSha256, result.Action.ToValue(), result.Code, force, deps.ToolVersion));
 
     public void AddFailure(string? skill, string? cli, string? mode, string? toVersion, string code) =>
         _entries.Add(new AuditEntry(deps.Time.GetLocalNow(), command, Repo, skill, cli, mode, null, toVersion, Registry, null, InstallAction.Failed.ToValue(), code, force, deps.ToolVersion));
