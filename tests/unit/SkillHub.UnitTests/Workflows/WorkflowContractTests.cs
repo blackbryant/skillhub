@@ -208,12 +208,12 @@ public class CiWorkflowContractTests
     }
 
     [Fact]
-    public void Solution_contains_the_five_test_projects()
+    public void Solution_contains_every_test_project()
     {
         var sln = File.ReadAllText(RepoPaths.Combine("SkillHub.sln"));
         var tests = Regex.Matches(sln, @"""(SkillHub\.[\w.]*Tests)""").Select(m => m.Groups[1].Value).Order(StringComparer.Ordinal);
         Assert.Equal(
-            ["SkillHub.AcceptanceTests", "SkillHub.IntegrationTests", "SkillHub.Registry.IntegrationTests", "SkillHub.UnitTests", "SkillHub.Web.IntegrationTests"],
+            ["SkillHub.AcceptanceTests", "SkillHub.Installer.IntegrationTests", "SkillHub.IntegrationTests", "SkillHub.Registry.IntegrationTests", "SkillHub.UnitTests", "SkillHub.Web.IntegrationTests"],
             tests);
     }
 

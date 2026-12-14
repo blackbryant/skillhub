@@ -3,6 +3,10 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>skillhub</AssemblyName>
     <RootNamespace>SkillHub.Cli</RootNamespace>
+    <!-- 004 FR-001、research R1：以 .NET global tool 發佈 -->
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>skillhub</ToolCommandName>
+    <PackageId>SkillHub.Cli</PackageId>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\SkillHub.Application\SkillHub.Application.csproj" />
@@ -13,5 +17,6 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="SkillHub.UnitTests" />
+    <InternalsVisibleTo Include="SkillHub.Installer.IntegrationTests" />
   </ItemGroup>
 </Project>
