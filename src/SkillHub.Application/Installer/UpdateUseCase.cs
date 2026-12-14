@@ -37,10 +37,12 @@ public sealed class UpdateUseCase(InstallerDependencies deps)
 
         audit.Repo = repo.Root;
 
-        // 3. 設定與允許清單（只用來確認 lock 檔記錄的來源仍在允許清單中）
+        // 3. 設定與允許清單（只用來確認 lock 檔記錄的來源仍在允許清單中）。
+        // QA P11-2（FR-020）：只有組織或使用者設定無效才中止；預設 Registry 選不出（例如 disableOfficial 且沒有 defaultRegistry）不影響 update，
+        // 來源由步驟 7 依各 Skill 的 lock 檔記錄逐一檢查
         var resolution = await InstallerConfiguration.ResolveAsync(deps.Config, repo.Root, null, cancellationToken).ConfigureAwait(false);
         warnings.AddRange(resolution.Warnings);
-        if (resolution.Error is not null)
+        if (resolution.ConfigInvalid && resolution.Error is not null)
         {
             return await TopLevelAsync(resolution.Error, warnings, request, targets, audit, cancellationToken).ConfigureAwait(false);
         }

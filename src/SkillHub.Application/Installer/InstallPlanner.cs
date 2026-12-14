@@ -478,8 +478,12 @@ public sealed partial class InstallPlanner(IProjectFileSystem fileSystem)
                     continue;
                 }
 
+                // QA P11-1：同一個交易要寫入或建立在這個資料夾之下的項目（例如改名 scripts/old.ps1 → scripts/new.ps1）也算不空
+                var prefix = directory + "/";
+                var willHaveEntries = state.Writes.Keys.Any(w => w.StartsWith(prefix, StringComparison.Ordinal))
+                    || state.NewDirectories.Any(d => d.StartsWith(prefix, StringComparison.Ordinal));
                 var remaining = fileSystem.ListEntries(full).Where(name => !removedEntries.Contains(directory + "/" + name)).ToList();
-                if (remaining.Count == 0)
+                if (remaining.Count == 0 && !willHaveEntries)
                 {
                     changes.Add(FileChange.RemoveDirectory(directory));
                     removedEntries.Add(directory);
