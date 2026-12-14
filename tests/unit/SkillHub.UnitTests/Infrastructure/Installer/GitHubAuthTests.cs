@@ -11,7 +11,7 @@ namespace SkillHub.UnitTests.Infrastructure.Installer;
 // 004 T048：research R6 — Token 來源順序、GitHub Releases API 轉換、Token 只送 api.github.com（只用假 Token）
 public sealed class GitHubAuthTests : IDisposable
 {
-    private const string FakeToken = "ghp_FAKE0000000000000000000000000000unit";
+    private const string FakeToken = "skillhub-unit-token-not-real";
     private const string Index = "https://github.com/contoso/skills/releases/download/registry-index/index.json";
     private const string Package = "https://github.com/contoso/skills/releases/download/pr-check%401.2.0/pr-check-1.2.0-claude.zip";
     private const string Api = "https://api.github.com/repos/contoso/skills/";
@@ -27,9 +27,10 @@ public sealed class GitHubAuthTests : IDisposable
 
     private readonly Handler _handler = new();
     private readonly CountingTokens _tokens = new(FakeToken);
+    private readonly InstantTimeProvider _time = new();
     private readonly RegistryHttpClient _client;
 
-    public GitHubAuthTests() => _client = new RegistryHttpClient(_handler, new InstantTimeProvider(), "9.9.9", _tokens);
+    public GitHubAuthTests() => _client = new RegistryHttpClient(_handler, _time, "9.9.9", _tokens);
 
     public void Dispose() => _client.Dispose();
 
@@ -170,6 +171,35 @@ public sealed class GitHubAuthTests : IDisposable
     }
 
     [Fact]
+    public async Task Index_asset_missing_from_release_is_retried_like_index_404()
+    {
+        // QA U2：003 刪舊傳新資產的空窗，index.json 暫時不在 release 中 → 與 index 404 相同，等待 1、2、4 秒重試
+        var calls = 0;
+        _handler.On(Api + "releases/tags/registry-index", _ => ++calls < 3 ? Ok(Release((1, "other.json"))) : Ok(Release((5, "index.json"))))
+            .On(Api + "releases/assets/5", _ => Redirect(Signed))
+            .On(Signed, _ => Ok([7]));
+
+        var fetch = await _client.GetIndexAsync(Contoso, CancellationToken.None);
+
+        Assert.Equal(RegistryFetchStatus.Ok, fetch.Status);
+        Assert.Equal(3, calls);
+        Assert.Equal([TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2)], _time.Delays.Where(d => d >= TimeSpan.FromSeconds(1) && d <= TimeSpan.FromSeconds(4)));
+    }
+
+    [Fact]
+    public async Task Index_asset_still_missing_after_three_retries_fails()
+    {
+        _handler.On(Api + "releases/tags/registry-index", _ => Ok(Release((1, "other.json"))));
+
+        var fetch = await _client.GetIndexAsync(Contoso, CancellationToken.None);
+
+        Assert.Equal(RegistryFetchStatus.Failed, fetch.Status);
+        Assert.Equal(4, _handler.Requests.Count);
+        Assert.Contains("已重試 3 次", fetch.Reason, StringComparison.Ordinal);
+        Assert.Equal([TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(4)], _time.Delays.Where(d => d >= TimeSpan.FromSeconds(1) && d <= TimeSpan.FromSeconds(4)));
+    }
+
+    [Fact]
     public async Task Missing_asset_in_release_is_not_found_for_package()
     {
         _handler.On(Api + "releases/tags/pr-check%401.2.0", _ => Ok(Release((1, "other.zip"))));
@@ -177,6 +207,7 @@ public sealed class GitHubAuthTests : IDisposable
         var fetch = await _client.GetPackageAsync(Contoso, new Uri(Package), 3, CancellationToken.None);
 
         Assert.Equal(RegistryFetchStatus.NotFound, fetch.Status);
+        Assert.Single(_handler.Requests);
         Assert.DoesNotContain(FakeToken, fetch.Reason ?? "", StringComparison.Ordinal);
     }
 

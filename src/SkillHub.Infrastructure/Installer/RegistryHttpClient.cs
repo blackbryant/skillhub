@@ -65,20 +65,37 @@ public sealed class RegistryHttpClient : IRegistryClient, IDisposable
     /// <summary>research R6 步驟 2：release 資訊 → 資產 id → 資產（<c>application/octet-stream</c>）。</summary>
     private async Task<RegistryFetch> FetchThroughApiAsync(RegistrySource source, GitHubReleaseAsset asset, string token, bool isIndex, long limit, CancellationToken cancellationToken)
     {
-        var release = await FetchWithRetryAsync(source, asset.ReleaseApiUrl, isIndex, MaxIndexSize, new ApiRequest(token, JsonMediaType), cancellationToken).ConfigureAwait(false);
-        if (release.Status != RegistryFetchStatus.Ok)
+        long? id;
+        for (var attempt = 0; ; attempt++)
         {
-            return release.Status == RegistryFetchStatus.TooLarge ? new RegistryFetch(RegistryFetchStatus.Failed, null, $"{GitHubAssetResolver.ApiHost} 回應超過上限") : release;
-        }
+            var release = await FetchWithRetryAsync(source, asset.ReleaseApiUrl, isIndex, MaxIndexSize, new ApiRequest(token, JsonMediaType), cancellationToken).ConfigureAwait(false);
+            if (release.Status != RegistryFetchStatus.Ok)
+            {
+                return release.Status == RegistryFetchStatus.TooLarge ? new RegistryFetch(RegistryFetchStatus.Failed, null, $"{GitHubAssetResolver.ApiHost} 回應超過上限") : release;
+            }
 
-        var id = GitHubAssetResolver.FindAssetId(release.Content!, asset.FileName);
-        if (id is null)
-        {
+            id = GitHubAssetResolver.FindAssetId(release.Content!, asset.FileName);
+            if (id is not null)
+            {
+                break;
+            }
+
             var reason = $"{GitHubAssetResolver.ApiHost} 的 release 中找不到 {asset.FileName}";
-            return isIndex ? new RegistryFetch(RegistryFetchStatus.Failed, null, reason) : new RegistryFetch(RegistryFetchStatus.NotFound, null, reason);
+            if (!isIndex)
+            {
+                return new RegistryFetch(RegistryFetchStatus.NotFound, null, reason);
+            }
+
+            // QA U2：index 暫時不在 release 中（003 刪舊傳新的空窗）視同 index 404，等待 1、2、4 秒重試
+            if (attempt >= RetryingHttp.Delays.Count)
+            {
+                return new RegistryFetch(RegistryFetchStatus.Failed, null, $"{reason}（已重試 {RetryingHttp.Delays.Count} 次）");
+            }
+
+            await Task.Delay(RetryingHttp.Delays[attempt], _time, cancellationToken).ConfigureAwait(false);
         }
 
-        return await FetchWithRetryAsync(source, asset.AssetApiUrl(id.Value), isIndex, limit, new ApiRequest(token, OctetStreamMediaType), cancellationToken).ConfigureAwait(false);
+        return await FetchWithRetryAsync(source, asset.AssetApiUrl(id!.Value), isIndex, limit, new ApiRequest(token, OctetStreamMediaType), cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<string?> GetTokenAsync(CancellationToken cancellationToken)

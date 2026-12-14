@@ -77,6 +77,12 @@ public static class InstallerTextWriter
             output.WriteLine();
         }
 
+        if (report.Command != "install" && report.Results.Count == 0 && report.Errors.Count == 0)
+        {
+            output.WriteLine("沒有已安裝的 Skill");
+            return;
+        }
+
         var failed = report.Results.Count(r => r.Action == InstallAction.Failed);
         var verb = report.Command switch { "install" => "安裝", "update" => "更新", "uninstall" => "移除", _ => report.Command };
         output.WriteLine(report.Errors.Count > 0

@@ -14,6 +14,9 @@ public enum PlanAction
     Repair,
     Switch,
     Unchanged,
+
+    /// <summary>update：版本改變（升或降），寫入新版本、刪除新版本沒有的舊檔。</summary>
+    Update,
 }
 
 /// <summary>步驟 8 的結果：這個 CLI 要做什麼，或為什麼不能做。</summary>
@@ -31,7 +34,7 @@ public sealed record InstallPlan(IReadOnlyList<FileChange> Changes, LockFile New
 /// data-model §3、§5、contracts/cli-installer.md install 步驟 8–9：依 lock 檔、磁碟狀態與套件內容算出一個選版單位的 <see cref="FileChange"/>。
 /// 只讀磁碟，不寫入。共用檔案（codex 原生＋antigravity）只寫一次，lock 檔各記一筆（FR-005a）。
 /// </summary>
-public sealed class InstallPlanner(IProjectFileSystem fileSystem)
+public sealed partial class InstallPlanner(IProjectFileSystem fileSystem)
 {
     /// <summary>data-model §5：比對磁碟得到狀態。</summary>
     public async Task<InstallationState> EvaluateAsync(RepoLocation repo, string skill, Installation installation, CancellationToken cancellationToken)
@@ -146,7 +149,19 @@ public sealed class InstallPlanner(IProjectFileSystem fileSystem)
 
             IReadOnlyList<string> files;
             Installation installation;
-            if (check.Mode == InstallMode.Native)
+            if (check.Action == PlanAction.Update && check.Mode == InstallMode.Native)
+            {
+                var (updated, record, error) = await PlanNativeUpdateAsync(
+                    repo, state, skill, check, package, force, warnings, records => NewInstallation(check, version, package, registryUrl, installedAt, records, null), cancellationToken).ConfigureAwait(false);
+                if (error is not null)
+                {
+                    return Failed(lockFile, error);
+                }
+
+                files = updated;
+                installation = record!;
+            }
+            else if (check.Mode == InstallMode.Native)
             {
                 var (written, records, error) = await PlanNativeAsync(repo, state, skill, check, package, force, warnings, cancellationToken).ConfigureAwait(false);
                 if (error is not null)
@@ -192,6 +207,7 @@ public sealed class InstallPlanner(IProjectFileSystem fileSystem)
             {
                 PlanAction.Repair => InstallAction.Repaired,
                 PlanAction.Switch => InstallAction.Switched,
+                PlanAction.Update => InstallAction.Updated,
                 _ => InstallAction.Installed,
             };
             planned.Add(new PlannedCli(check.Cli, check.Mode, action, files, warnings));
@@ -462,8 +478,12 @@ public sealed class InstallPlanner(IProjectFileSystem fileSystem)
                     continue;
                 }
 
+                // QA P11-1：同一個交易要寫入或建立在這個資料夾之下的項目（例如改名 scripts/old.ps1 → scripts/new.ps1）也算不空
+                var prefix = directory + "/";
+                var willHaveEntries = state.Writes.Keys.Any(w => w.StartsWith(prefix, StringComparison.Ordinal))
+                    || state.NewDirectories.Any(d => d.StartsWith(prefix, StringComparison.Ordinal));
                 var remaining = fileSystem.ListEntries(full).Where(name => !removedEntries.Contains(directory + "/" + name)).ToList();
-                if (remaining.Count == 0)
+                if (remaining.Count == 0 && !willHaveEntries)
                 {
                     changes.Add(FileChange.RemoveDirectory(directory));
                     removedEntries.Add(directory);

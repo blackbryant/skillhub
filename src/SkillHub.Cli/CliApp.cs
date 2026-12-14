@@ -62,12 +62,12 @@ public static class CliApp
                 case CliCommand.Convert:
                     return await ConvertAsync(options, stdout, logger, stdoutIsTerminal, cancellationToken).ConfigureAwait(false);
                 case CliCommand.Install:
-                    return await InstallAsync(options, stdout, logger, stdoutIsTerminal, installerHost ?? new InstallerHostOptions(), cancellationToken).ConfigureAwait(false);
                 case CliCommand.Update:
                 case CliCommand.Uninstall:
+                    return await InstallerAsync(options, stdout, logger, stdoutIsTerminal, installerHost ?? new InstallerHostOptions(), cancellationToken).ConfigureAwait(false);
                 case CliCommand.List:
                 case CliCommand.Search:
-                    // 004 US3／US4 尚未提供；在連線與讀檔之前停止，沒有任何副作用
+                    // 004 US4 尚未提供；在連線與讀檔之前停止，沒有任何副作用
                     await stderr.WriteLineAsync($"{ErrorCodes.UsageError} {args[0]} 尚未提供（004 後續版本）").ConfigureAwait(false);
                     return ExitCodes.UsageError;
                 default:
@@ -83,11 +83,11 @@ public static class CliApp
 
             var message = $"非預期的內部錯誤：{ex.GetType().Name}";
             await stderr.WriteLineAsync($"{ErrorCodes.InternalError} {message}").ConfigureAwait(false);
-            if (options.Command == CliCommand.Install && options.Format == OutputFormat.Json)
+            if (InstallerCommandName(options.Command) is { } command && options.Format == OutputFormat.Json)
             {
                 // QA R3：contracts/error-codes.md §2 把 SH-E199 列為頂層錯誤；機器可讀輸出仍是一份符合 schema 的 JSON（results 為空）。
                 // 不寫例外訊息與堆疊（可能含路徑），只寫型別名稱
-                var report = new InstallerReport("install", null, [new InstallerIssue(ErrorCodes.InternalError, message, "以 --verbose 重新執行並回報問題")], [], []);
+                var report = new InstallerReport(command, null, [new InstallerIssue(ErrorCodes.InternalError, message, "以 --verbose 重新執行並回報問題")], [], []);
                 InstallerJsonWriter.Write(report, stdout, options.Ci ? "ci" : "normal", ExitCodes.InternalError, ToolVersion);
                 await stdout.FlushAsync(cancellationToken).ConfigureAwait(false);
             }
@@ -163,8 +163,16 @@ public static class CliApp
         return report.Passed ? ExitCodes.Passed : ExitCodes.ConversionFailed;
     }
 
-    /// <summary>004 contracts/cli-installer.md install。日誌只記錄 Skill、CLI、碼與耗時，不記錄網址查詢字串與 Token。</summary>
-    private static async Task<int> InstallAsync(CliOptions options, TextWriter stdout, ILogger logger, bool stdoutIsTerminal, InstallerHostOptions host, CancellationToken cancellationToken)
+    private static string? InstallerCommandName(CliCommand command) => command switch
+    {
+        CliCommand.Install => "install",
+        CliCommand.Update => "update",
+        CliCommand.Uninstall => "uninstall",
+        _ => null,
+    };
+
+    /// <summary>004 contracts/cli-installer.md install、update、uninstall。日誌只記錄 Skill、CLI、碼與耗時，不記錄網址查詢字串與 Token。</summary>
+    private static async Task<int> InstallerAsync(CliOptions options, TextWriter stdout, ILogger logger, bool stdoutIsTerminal, InstallerHostOptions host, CancellationToken cancellationToken)
     {
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
         var installer = options.Installer!;
@@ -174,10 +182,18 @@ public static class CliApp
             host.GitCredentials ?? new GitCredentialSource());
         using var registry = new RegistryHttpClient(host.Handler ?? SharedHandler.Value, host.Time ?? TimeProvider.System, ToolVersion, tokens);
         var deps = CreateInstallerDependencies(host, registry);
-        var request = new InstallRequest(installer.SkillName!, installer.Version, installer.Targets, installer.CodexMode ?? InstallMode.Native, installer.Force, installer.RegistryName);
+        var workingDirectory = host.WorkingDirectory ?? Directory.GetCurrentDirectory();
 
-        logger.Debug("開始安裝 {Skill} → {Targets}", request.Skill, request.Targets.Select(t => t.ToValue()).ToArray());
-        var report = await new InstallUseCase(deps).ExecuteAsync(request, host.WorkingDirectory ?? Directory.GetCurrentDirectory(), cancellationToken).ConfigureAwait(false);
+        logger.Debug("開始 {Command} {Skill} → {Targets}", InstallerCommandName(options.Command), installer.SkillName, installer.Targets.Select(t => t.ToValue()).ToArray());
+        var report = options.Command switch
+        {
+            CliCommand.Update => await new UpdateUseCase(deps).ExecuteAsync(
+                new UpdateRequest(installer.SkillName, installer.Version, installer.Targets, installer.Major, installer.Force), workingDirectory, cancellationToken).ConfigureAwait(false),
+            CliCommand.Uninstall => await new UninstallUseCase(deps).ExecuteAsync(
+                new UninstallRequest(installer.SkillName!, installer.Targets, installer.Force), workingDirectory, cancellationToken).ConfigureAwait(false),
+            _ => await new InstallUseCase(deps).ExecuteAsync(
+                new InstallRequest(installer.SkillName!, installer.Version, installer.Targets, installer.CodexMode ?? InstallMode.Native, installer.Force, installer.RegistryName), workingDirectory, cancellationToken).ConfigureAwait(false),
+        };
         var exitCode = ExitCodes.SelectForCodes(report.ErrorCodes);
         foreach (var result in report.Results)
         {
@@ -186,7 +202,7 @@ public static class CliApp
 
         WriteInstallerReport(report, options, stdout, stdoutIsTerminal, exitCode);
         await stdout.FlushAsync(cancellationToken).ConfigureAwait(false);
-        logger.Debug("安裝完成，結束碼 {ExitCode}，耗時 {ElapsedMs} ms", exitCode, stopwatch.ElapsedMilliseconds);
+        logger.Debug("完成，結束碼 {ExitCode}，耗時 {ElapsedMs} ms", exitCode, stopwatch.ElapsedMilliseconds);
         return exitCode;
     }
 
