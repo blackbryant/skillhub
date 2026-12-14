@@ -289,4 +289,27 @@ public sealed class UpdateScenarioTests : IDisposable
         var entry = JsonDocument.Parse(_host.AuditLines().Last()).RootElement;
         Assert.Equal(("update", "1.2.0", "1.3.0", "updated"), (entry.GetProperty("command").GetString(), entry.GetProperty("fromVersion").GetString(), entry.GetProperty("toVersion").GetString(), entry.GetProperty("result").GetString()));
     }
+
+    [Fact]
+    public async Task SC003_update_that_renames_a_script_then_uninstall_restores_the_original_state()
+    {
+        // QA P11-1：新版本把 scripts/check.ps1 改名為 scripts/new.ps1；之後 uninstall 必須回到安裝前狀態
+        Publish("1.2.0");
+        _registry.Publish("pr-check", "1.3.0", All, package: cli => PackageBuilder.Raw([
+            .. PackageBuilder.SnapshotFiles("pr-check", "pr-check", cli).Select(f => (
+                f.Path.Contains("/scripts/", StringComparison.Ordinal) ? f.Path[..(f.Path.LastIndexOf('/') + 1)] + "new.ps1" : f.Path,
+                Encoding.UTF8.GetString(f.Content),
+                0))])).ServeIndex();
+        var before = RepoSnapshot.Take(_repo.Root);
+        await Installed("pr-check", "1.2.0", "claude,codex,antigravity");
+
+        var update = await RunJson("update", "pr-check");
+
+        Assert.Equal(0, update.ExitCode);
+        Assert.True(_repo.Exists(".claude/skills/pr-check/scripts/new.ps1"));
+        Assert.Contains(".claude/skills/pr-check/scripts", JsonDocument.Parse(_repo.ReadText("skillhub.lock.json")).RootElement.GetProperty("createdDirectories").EnumerateArray().Select(d => d.GetString()));
+
+        Assert.Equal(0, (await RunJson("uninstall", "pr-check")).ExitCode);
+        RepoSnapshot.Take(_repo.Root).AssertSameAs(before);
+    }
 }

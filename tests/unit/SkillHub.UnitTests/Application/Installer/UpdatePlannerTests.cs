@@ -14,11 +14,12 @@ public sealed class UpdatePlannerTests
     private readonly InMemoryProjectFileSystem _fs = new();
     private readonly FakeRegistryClient _registry = new();
     private readonly FakeAudit _audit = new();
+    private SkillHub.Application.Installer.Ports.IConfigSource _config = new EmptyConfig();
 
     private InstallerDependencies Deps() => new(
         new FixedLocator(_fs.Repo),
         _fs,
-        new EmptyConfig(),
+        _config,
         new NoopLock(),
         _registry,
         new NoIndexCache(),
@@ -31,8 +32,8 @@ public sealed class UpdatePlannerTests
     private static List<CliTarget> Targets(string targets) =>
         targets.Length == 0 ? [] : targets.Split(',').Select(t => CliTargets.TryParse(t, out var c) ? c : throw new ArgumentException(t)).ToList();
 
-    private Task<InstallerReport> Install(string targets, string version, InstallMode codexMode = InstallMode.Native) =>
-        new InstallUseCase(Deps()).ExecuteAsync(new InstallRequest("pr-check", Catalogs.S(version), Targets(targets), codexMode, false, null), _fs.Root, CancellationToken.None);
+    private Task<InstallerReport> Install(string targets, string version, InstallMode codexMode = InstallMode.Native, string? registry = null) =>
+        new InstallUseCase(Deps()).ExecuteAsync(new InstallRequest("pr-check", Catalogs.S(version), Targets(targets), codexMode, false, registry), _fs.Root, CancellationToken.None);
 
     private Task<InstallerReport> Update(string targets = "", string? skill = "pr-check", string? version = null, bool major = false, bool force = false) =>
         new UpdateUseCase(Deps()).ExecuteAsync(new UpdateRequest(skill, version is null ? null : Catalogs.S(version), Targets(targets), major, force), _fs.Root, CancellationToken.None);
@@ -301,5 +302,65 @@ public sealed class UpdatePlannerTests
         Assert.Equal(("update", "1.2.0", "1.3.0", "updated"), (entry.Command, entry.FromVersion, entry.ToVersion, entry.Result));
         Assert.Equal("https://github.com/blackbryant/skillhub/releases/download/registry-index/index.json", entry.Registry);
         Assert.NotNull(entry.PackageSha256);
+    }
+
+    [Fact]
+    public async Task Renaming_a_file_in_a_created_directory_keeps_the_directory_and_uninstall_cleans_everything()
+    {
+        // QA P11-1：同一資料夾刪舊寫新（scripts/check.ps1 → scripts/new.ps1）時，資料夾不可移出 createdDirectories
+        _registry.Publish("1.2.0").Publish("1.3.0", edit: (cli, files) =>
+        {
+            var folder = ManagedScope.SkillFolder(cli, "pr-check");
+            files.Remove(folder + "scripts/check.ps1");
+            files[folder + "scripts/new.ps1"] = Encoding.UTF8.GetBytes("Write-Host new\n");
+        });
+        await Install("claude", "1.2.0");
+
+        var update = await Update();
+
+        Assert.Equal(InstallAction.Updated, For(update, CliTarget.Claude).Action);
+        Assert.Equal("Write-Host new\n", _fs.Text(".claude/skills/pr-check/scripts/new.ps1"));
+        Assert.Null(_fs.Text(".claude/skills/pr-check/scripts/check.ps1"));
+        Assert.Contains(".claude/skills/pr-check/scripts", Lock().CreatedDirectories);
+
+        var removed = await new UninstallUseCase(Deps()).ExecuteAsync(new UninstallRequest("pr-check", [], false), _fs.Root, CancellationToken.None);
+
+        Assert.Equal(InstallAction.Removed, For(removed, CliTarget.Claude).Action);
+        Assert.Empty(_fs.Files);
+        Assert.DoesNotContain(_fs.Directories, d => d.StartsWith(_fs.Full(".claude"), StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Org_registry_with_official_disabled_and_no_default_registry_still_updates()
+    {
+        // QA P11-2（FR-020）：update 依 lock 檔記錄的來源，不因預設 Registry 無法選出而中止
+        const string Contoso = "https://github.com/contoso/skills/releases/download/registry-index/index.json";
+        const string Org = "{ \"disableOfficial\": %DISABLE%, \"registries\": [ { \"name\": \"contoso\", \"indexUrl\": \"" + Contoso + "\", \"packageUrlPrefix\": \"https://github.com/blackbryant/skillhub/releases/download/\" } ] }";
+        _registry.Publish("1.2.0").Publish("1.3.0");
+        _config = new StaticConfig(org: Org.Replace("%DISABLE%", "false", StringComparison.Ordinal));
+        Assert.Empty((await Install("claude", "1.2.0", registry: "contoso")).ErrorCodes);
+        _config = new StaticConfig(org: Org.Replace("%DISABLE%", "true", StringComparison.Ordinal));
+
+        var report = await Update();
+
+        Assert.Empty(report.Errors);
+        var result = For(report, CliTarget.Claude);
+        Assert.Equal((InstallAction.Updated, "1.3.0"), (result.Action, result.ToVersion));
+        Assert.Equal(Contoso, Lock().Find("pr-check", CliTarget.Claude)!.Registry);
+    }
+
+    [Fact]
+    public async Task Invalid_org_config_stops_update_with_e004()
+    {
+        _registry.Publish("1.2.0").Publish("1.3.0");
+        await Install("claude", "1.2.0");
+        _config = new StaticConfig(org: "{ \"registries\": [ { \"name\": \"Bad Name\" } ] }");
+        var calls = _registry.Calls;
+
+        var report = await Update();
+
+        Assert.Equal([ErrorCodes.InstallSourceNotAllowed], report.Errors.Select(e => e.Code));
+        Assert.Empty(report.Results);
+        Assert.Equal(calls, _registry.Calls);
     }
 }

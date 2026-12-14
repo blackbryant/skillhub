@@ -206,3 +206,20 @@ internal sealed class FakeArchiveReader(FakeRegistryClient registry) : IPackageA
     public (PackageArchive? Archive, string? Error) Read(byte[] zip) =>
         registry.Archives.TryGetValue(Encoding.UTF8.GetString(zip), out var archive) ? (archive, null) : (null, "不是有效的 zip 檔");
 }
+
+/// <summary>三層設定的內容（null＝檔案不存在）。</summary>
+internal sealed class StaticConfig(string? org = null, string? user = null, string? project = null) : IConfigSource
+{
+    public string? ReadRepoRoot { get; private set; } = "未讀取";
+
+    public Task<ConfigFiles> ReadAsync(string? repoRoot, CancellationToken cancellationToken)
+    {
+        ReadRepoRoot = repoRoot;
+        return Task.FromResult(new ConfigFiles(
+            new ConfigFile("組織設定", Bytes(org)),
+            new ConfigFile("使用者設定", Bytes(user)),
+            repoRoot is null ? null : new ConfigFile("專案設定", Bytes(project))));
+    }
+
+    private static byte[]? Bytes(string? text) => text is null ? null : Encoding.UTF8.GetBytes(text);
+}
