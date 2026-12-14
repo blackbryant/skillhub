@@ -96,6 +96,13 @@ public class RegistryIndexReaderTests
     [Theory]
     [InlineData("2.0")]
     [InlineData("0.9")]
+    [InlineData("1")]
+    [InlineData("1.")]
+    [InlineData("1.abc")]
+    [InlineData("1.01")]
+    [InlineData("01.0")]
+    [InlineData("1.0.0")]
+    [InlineData("1.-1")]
     public void Unsupported_major_is_rejected(string schemaVersion) =>
         Assert.Contains("不支援", Read(Valid(schemaVersion)).Error, StringComparison.Ordinal);
 

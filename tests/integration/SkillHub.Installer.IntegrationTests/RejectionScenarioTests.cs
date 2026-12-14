@@ -108,6 +108,88 @@ public sealed class RejectionScenarioTests : IDisposable
         return foreign.Build();
     }
 
+    [Theory]
+    [InlineData("../../../attacker/evil/releases/download/v1/pr-check-1.2.0-claude.zip")]
+    [InlineData("%2e%2e/%2e%2e/%2e%2e/attacker/evil/releases/download/v1/pr-check-1.2.0-claude.zip")]
+    public async Task AS2_package_url_escaping_the_prefix_with_dot_segments_is_e004(string suffix)
+    {
+        // QA R1：字串上以 packageUrlPrefix 開頭，但正規化後是同一主機上的其他 repo（FR-007a）
+        var zip = PackageBuilder.Build("pr-check", "pr-check", CliTarget.Claude);
+        var index = new IndexBuilder();
+        index.AddVersion("pr-check", "1.2.0", [CliTarget.Claude]).Packages
+            .Add(new IndexBuilder.PackageSpec(CliTarget.Claude, TestRegistry.DownloadPrefix + suffix, IndexBuilder.Sha256(zip), zip.Length));
+        _registry.Http.Serve(TestRegistry.IndexUrl, index.Build());
+        _registry.Http.Serve("https://github.com/attacker/evil/releases/download/v1/pr-check-1.2.0-claude.zip", zip);
+
+        await AssertRejected(4, "SH-E004", "install", "pr-check", "--target", "claude");
+
+        Assert.DoesNotContain(_registry.Http.Requests, r => r.Url.Contains("attacker", StringComparison.Ordinal) || r.Url.Contains("%2e", StringComparison.OrdinalIgnoreCase));
+        Assert.Single(_registry.Http.Requests);
+    }
+
+    [Fact]
+    public async Task Unexpected_error_with_json_format_writes_top_level_e199()
+    {
+        // QA R3：contracts/error-codes.md §2 頂層錯誤含 SH-E199（結束碼 70）
+        _registry.Publish("pr-check", "1.2.0", All).ServeIndex();
+        _host.DecorateFileSystem = fs => new ThrowingFileSystem(fs);
+
+        foreach (var flag in new[] { "--format", "--ci" })
+        {
+            var args = flag == "--ci" ? new[] { "install", "pr-check", "--target", "claude", "--ci" } : ["install", "pr-check", "--target", "claude", "--format", "json"];
+            var run = await _host.RunAsync(_repo.Root, args);
+
+            Assert.Equal(70, run.ExitCode);
+            MiniJsonSchema.InstallerResult.AssertValid(run.Stdout);
+            Assert.Equal(70, run.Json.GetProperty("exitCode").GetInt32());
+            Assert.Equal(flag == "--ci" ? "ci" : "normal", run.Json.GetProperty("mode").GetString());
+            Assert.Equal(["SH-E199"], run.ErrorCodes);
+            Assert.Empty(run.Json.GetProperty("results").EnumerateArray());
+            Assert.Contains("SH-E199", run.Stderr, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task Unexpected_error_in_text_format_only_writes_stderr()
+    {
+        _registry.Publish("pr-check", "1.2.0", All).ServeIndex();
+        _host.DecorateFileSystem = fs => new ThrowingFileSystem(fs);
+
+        var run = await _host.RunAsync(_repo.Root, "install", "pr-check", "--target", "claude");
+
+        Assert.Equal(70, run.ExitCode);
+        Assert.Equal("", run.Stdout);
+        Assert.Contains("SH-E199", run.Stderr, StringComparison.Ordinal);
+    }
+
+    /// <summary>讀檔時擲出非預期的例外（不是 I/O 錯誤），模擬程式缺陷。</summary>
+    private sealed class ThrowingFileSystem(SkillHub.Application.Installer.Ports.IProjectFileSystem inner) : SkillHub.Application.Installer.Ports.IProjectFileSystem
+    {
+        public bool FileExists(string path) => inner.FileExists(path);
+
+        public bool DirectoryExists(string path) => inner.DirectoryExists(path);
+
+        public Task<byte[]?> ReadAllBytesAsync(string path, CancellationToken cancellationToken) => throw new InvalidOperationException("模擬程式缺陷");
+
+        public Task WriteAllBytesAsync(string path, byte[] content, CancellationToken cancellationToken) => inner.WriteAllBytesAsync(path, content, cancellationToken);
+
+        public void MoveFile(string source, string destination, bool overwrite) => inner.MoveFile(source, destination, overwrite);
+
+        public void DeleteFile(string path) => inner.DeleteFile(path);
+
+        public void CreateDirectory(string path) => inner.CreateDirectory(path);
+
+        public void DeleteEmptyDirectory(string path) => inner.DeleteEmptyDirectory(path);
+
+        public void DeleteDirectoryTree(string path) => inner.DeleteDirectoryTree(path);
+
+        public IReadOnlyList<string> ListEntries(string path) => inner.ListEntries(path);
+
+        public IReadOnlyList<string> GetDirectories(string path, string searchPattern) => inner.GetDirectories(path, searchPattern);
+
+        public bool IsLink(string path) => inner.IsLink(path);
+    }
+
     [Fact]
     public async Task AS2_redirect_to_disallowed_host_is_rejected_before_the_request()
     {

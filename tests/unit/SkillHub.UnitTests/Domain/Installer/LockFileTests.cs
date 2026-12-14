@@ -173,6 +173,10 @@ public class LockFileTests
     [InlineData("0.9")]
     [InlineData("1")]
     [InlineData("1.x")]
+    [InlineData("1.01")]
+    [InlineData("01.0")]
+    [InlineData("1.")]
+    [InlineData("1.0.0")]
     public void Unsupported_lock_version_is_invalid(string version) =>
         Assert.False(Read(Minimal(Native("claude", folder: ".claude/skills/pr-check")).Replace("\"1.0\"", $"\"{version}\"", StringComparison.Ordinal)).IsValid);
 
