@@ -111,7 +111,11 @@ public sealed class IndexBuilder
     public static string Sha256(byte[] content) => Convert.ToHexString(SHA256.HashData(content)).ToLowerInvariant();
 }
 
-/// <summary>官方 Registry 位置的假 Registry：發佈版本（打包 002 快照）並提供 index.json。</summary>
+/// <summary>
+/// 假 Registry（預設在官方位置）：發佈版本（打包 002 快照）並提供 index.json。
+/// <c>githubApi</c> 時另外提供 GitHub Releases API 的路由（research R6）：<c>releases/tags/&lt;tag&gt;</c> 列出資產，
+/// <c>releases/assets/&lt;id&gt;</c> 轉址到下載主機。
+/// </summary>
 public sealed class TestRegistry
 {
     public const string IndexUrl = "https://github.com/blackbryant/skillhub/releases/download/registry-index/index.json";
@@ -119,13 +123,39 @@ public sealed class TestRegistry
     public const string AssetHost = "https://release-assets.githubusercontent.com/github-production-release-asset/";
 
     private readonly IndexBuilder _index = new();
+    private readonly string _prefix;
+    private readonly bool _githubApi;
+    private readonly SortedDictionary<string, List<(long Id, string Name)>> _releases = new(StringComparer.Ordinal);
+    private long _nextAssetId = 1000;
 
-    public FakeRegistry Http { get; } = new();
+    public TestRegistry(FakeRegistry? http = null, string downloadPrefix = DownloadPrefix, bool githubApi = false)
+    {
+        Http = http ?? new FakeRegistry();
+        _prefix = downloadPrefix;
+        _githubApi = githubApi;
+    }
+
+    public FakeRegistry Http { get; }
+
+    public string Index => _prefix + "registry-index/index.json";
 
     public Dictionary<string, byte[]> Packages { get; } = new(StringComparer.Ordinal);
 
     public static string PackageUrl(string skill, string version, CliTarget cli) =>
         $"{DownloadPrefix}{skill}%40{version}/{skill}-{version}-{cli.ToValue()}.zip";
+
+    public string UrlFor(string skill, string version, CliTarget cli) =>
+        $"{_prefix}{skill}%40{version}/{skill}-{version}-{cli.ToValue()}.zip";
+
+    /// <summary><c>https://api.github.com/repos/&lt;o&gt;/&lt;r&gt;/</c>。</summary>
+    public string ApiRepoPrefix
+    {
+        get
+        {
+            var segments = new Uri(_prefix).AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            return $"https://api.github.com/repos/{segments[0]}/{segments[1]}/";
+        }
+    }
 
     /// <param name="snapshot">002 快照資料夾名稱（預設與 Skill 同名）。</param>
     /// <param name="redirect">像 GitHub 一樣先 302 到 release-assets.githubusercontent.com。</param>
@@ -145,7 +175,7 @@ public sealed class TestRegistry
         foreach (var cli in targets)
         {
             var zip = package?.Invoke(cli) ?? PackageBuilder.Build(snapshot ?? skill, skill, cli);
-            var url = PackageUrl(skill, version, cli);
+            var url = UrlFor(skill, version, cli);
             Packages[url] = zip;
             if (redirect)
             {
@@ -157,6 +187,7 @@ public sealed class TestRegistry
                 Http.Serve(url, zip);
             }
 
+            AddApiAsset($"{skill}%40{version}", $"{skill}-{version}-{cli.ToValue()}.zip", zip);
             spec.Packages.Add(new IndexBuilder.PackageSpec(cli, url, IndexBuilder.Sha256(zip), zip.Length));
         }
 
@@ -165,7 +196,47 @@ public sealed class TestRegistry
 
     public TestRegistry ServeIndex(string schemaVersion = "1.0")
     {
-        Http.Serve(IndexUrl, _index.Build(schemaVersion));
+        var content = _index.Build(schemaVersion);
+        Http.Serve(Index, content);
+        AddApiAsset("registry-index", "index.json", content);
         return this;
+    }
+
+    private void AddApiAsset(string tag, string name, byte[] content)
+    {
+        if (!_githubApi)
+        {
+            return;
+        }
+
+        if (!_releases.TryGetValue(tag, out var assets))
+        {
+            assets = [];
+            _releases[tag] = assets;
+        }
+
+        assets.RemoveAll(a => a.Name == name);
+        var id = _nextAssetId++;
+        assets.Add((id, name));
+        var signed = $"{AssetHost}{id}?sig=not-a-real-signature";
+        Http.Redirect($"{ApiRepoPrefix}releases/assets/{id}", signed).Serve(signed, content);
+        var release = DeterministicJson.Write(json =>
+        {
+            json.WriteStartObject();
+            json.WriteString("tag_name", Uri.UnescapeDataString(tag));
+            json.WriteStartArray("assets");
+            foreach (var (assetId, assetName) in assets)
+            {
+                json.WriteStartObject();
+                json.WriteNumber("id", assetId);
+                json.WriteString("name", assetName);
+                json.WriteString("browser_download_url", $"{_prefix}{tag}/{assetName}");
+                json.WriteEndObject();
+            }
+
+            json.WriteEndArray();
+            json.WriteEndObject();
+        });
+        Http.Serve($"{ApiRepoPrefix}releases/tags/{tag}", release);
     }
 }

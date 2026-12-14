@@ -57,7 +57,7 @@ public sealed class FakeRegistry : HttpMessageHandler
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var url = request.RequestUri!.AbsoluteUri;
-        Requests.Enqueue(new RecordedRequest(request.RequestUri.Host, url, request.Headers.Authorization is not null, request.Headers.UserAgent.ToString()));
+        Requests.Enqueue(new RecordedRequest(request.RequestUri.Host, url, request.Headers.Authorization is not null, request.Headers.UserAgent.ToString(), request.Headers.Authorization?.ToString(), request.Headers.Accept.ToString()));
         if (Offline)
         {
             throw new HttpRequestException("模擬離線");
@@ -67,4 +67,5 @@ public sealed class FakeRegistry : HttpMessageHandler
     }
 }
 
-public sealed record RecordedRequest(string Host, string Url, bool HasAuthorization, string UserAgent);
+/// <param name="Authorization">完整的 Authorization 值（只在測試中比對假 Token）。</param>
+public sealed record RecordedRequest(string Host, string Url, bool HasAuthorization, string UserAgent, string? Authorization = null, string Accept = "");
