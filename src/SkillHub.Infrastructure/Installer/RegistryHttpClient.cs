@@ -9,6 +9,8 @@ namespace SkillHub.Infrastructure.Installer;
 /// research R5、contracts/config-and-network.md §3：只接受 https；自行跟隨轉址（最多 5 次），每一次都檢查主機、協定與連接埠，不符時不送出該請求；
 /// 每次請求逾時 10 秒；連線失敗、逾時、5xx、429（index 另含 404）重試 3 次，等待 1、2、4 秒（與 003 <see cref="RetryingHttp"/> 共用常數）。
 /// 讀到的位元組超過上限立即中止。原因只含主機名稱，不含含簽章的網址。
+/// <c>auth: github</c> 且有 Token 時，GitHub Release 下載網址改走 API（research R6，<see cref="GitHubAssetResolver"/>）；
+/// <c>Authorization</c> 只加在送往 <c>api.github.com</c> 的請求，轉址到其他主機時不帶（FR-007a）。
 /// </summary>
 public sealed class RegistryHttpClient : IRegistryClient, IDisposable
 {
@@ -18,13 +20,19 @@ public sealed class RegistryHttpClient : IRegistryClient, IDisposable
     private readonly HttpClient _http;
     private readonly TimeProvider _time;
     private readonly string _userAgent;
+    private readonly IGitHubTokenSource? _tokens;
+    private readonly SemaphoreSlim _tokenGate = new(1, 1);
+    private bool _tokenRead;
+    private string? _token;
 
     /// <param name="handler">測試以假的 handler 取代；正式環境為 <see cref="CreateHandler"/>（不自動轉址）。</param>
-    public RegistryHttpClient(HttpMessageHandler handler, TimeProvider time, string toolVersion)
+    /// <param name="tokens"><c>auth: github</c> 的 Token 來源；第一次需要時才讀取，每個 client 只讀一次。</param>
+    public RegistryHttpClient(HttpMessageHandler handler, TimeProvider time, string toolVersion, IGitHubTokenSource? tokens = null)
     {
         _http = new HttpClient(handler, disposeHandler: false) { Timeout = Timeout.InfiniteTimeSpan };
         _time = time;
         _userAgent = $"skillhub/{toolVersion}";
+        _tokens = tokens;
     }
 
     public static HttpMessageHandler CreateHandler() => new SocketsHttpHandler
@@ -42,9 +50,72 @@ public sealed class RegistryHttpClient : IRegistryClient, IDisposable
 
     private async Task<RegistryFetch> FetchAsync(RegistrySource source, Uri url, bool isIndex, long limit, CancellationToken cancellationToken)
     {
+        if (source.Auth == RegistryAuth.GitHub && GitHubAssetResolver.TryParse(url, out var asset))
+        {
+            var token = await GetTokenAsync(cancellationToken).ConfigureAwait(false);
+            if (token is not null)
+            {
+                return await FetchThroughApiAsync(source, asset, token, isIndex, limit, cancellationToken).ConfigureAwait(false);
+            }
+        }
+
+        return await FetchWithRetryAsync(source, url, isIndex, limit, null, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>research R6 步驟 2：release 資訊 → 資產 id → 資產（<c>application/octet-stream</c>）。</summary>
+    private async Task<RegistryFetch> FetchThroughApiAsync(RegistrySource source, GitHubReleaseAsset asset, string token, bool isIndex, long limit, CancellationToken cancellationToken)
+    {
+        var release = await FetchWithRetryAsync(source, asset.ReleaseApiUrl, isIndex, MaxIndexSize, new ApiRequest(token, JsonMediaType), cancellationToken).ConfigureAwait(false);
+        if (release.Status != RegistryFetchStatus.Ok)
+        {
+            return release.Status == RegistryFetchStatus.TooLarge ? new RegistryFetch(RegistryFetchStatus.Failed, null, $"{GitHubAssetResolver.ApiHost} 回應超過上限") : release;
+        }
+
+        var id = GitHubAssetResolver.FindAssetId(release.Content!, asset.FileName);
+        if (id is null)
+        {
+            var reason = $"{GitHubAssetResolver.ApiHost} 的 release 中找不到 {asset.FileName}";
+            return isIndex ? new RegistryFetch(RegistryFetchStatus.Failed, null, reason) : new RegistryFetch(RegistryFetchStatus.NotFound, null, reason);
+        }
+
+        return await FetchWithRetryAsync(source, asset.AssetApiUrl(id.Value), isIndex, limit, new ApiRequest(token, OctetStreamMediaType), cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<string?> GetTokenAsync(CancellationToken cancellationToken)
+    {
+        if (_tokens is null)
+        {
+            return null;
+        }
+
+        await _tokenGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            if (!_tokenRead)
+            {
+                _token = EnvironmentTokenSource.Normalize(await _tokens.GetTokenAsync(cancellationToken).ConfigureAwait(false));
+                _tokenRead = true;
+            }
+
+            return _token;
+        }
+        finally
+        {
+            _tokenGate.Release();
+        }
+    }
+
+    private const string JsonMediaType = "application/vnd.github+json";
+    private const string OctetStreamMediaType = "application/octet-stream";
+
+    /// <summary>送往 GitHub API 的請求：Token 只加在 <c>api.github.com</c>；<see cref="Accept"/> 每一跳都帶。</summary>
+    private sealed record ApiRequest(string Token, string Accept);
+
+    private async Task<RegistryFetch> FetchWithRetryAsync(RegistrySource source, Uri url, bool isIndex, long limit, ApiRequest? api, CancellationToken cancellationToken)
+    {
         for (var attempt = 0; ; attempt++)
         {
-            var (fetch, retryable) = await SendOnceAsync(source, url, isIndex, limit, cancellationToken).ConfigureAwait(false);
+            var (fetch, retryable) = await SendOnceAsync(source, url, isIndex, limit, api, cancellationToken).ConfigureAwait(false);
             if (!retryable)
             {
                 return fetch;
@@ -59,7 +130,7 @@ public sealed class RegistryHttpClient : IRegistryClient, IDisposable
         }
     }
 
-    private async Task<(RegistryFetch Fetch, bool Retryable)> SendOnceAsync(RegistrySource source, Uri url, bool isIndex, long limit, CancellationToken cancellationToken)
+    private async Task<(RegistryFetch Fetch, bool Retryable)> SendOnceAsync(RegistrySource source, Uri url, bool isIndex, long limit, ApiRequest? api, CancellationToken cancellationToken)
     {
         var current = url;
         var redirects = 0;
@@ -75,6 +146,16 @@ public sealed class RegistryHttpClient : IRegistryClient, IDisposable
             timeout.CancelAfter(RetryingHttp.RequestTimeout);
             using var request = new HttpRequestMessage(HttpMethod.Get, current);
             request.Headers.UserAgent.ParseAdd(_userAgent);
+            if (api is not null)
+            {
+                request.Headers.Accept.ParseAdd(api.Accept);
+                if (string.Equals(current.Host, GitHubAssetResolver.ApiHost, StringComparison.OrdinalIgnoreCase))
+                {
+                    request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", api.Token);
+                    request.Headers.TryAddWithoutValidation("X-GitHub-Api-Version", "2022-11-28");
+                }
+            }
+
             HttpResponseMessage response;
             try
             {
@@ -194,5 +275,9 @@ public sealed class RegistryHttpClient : IRegistryClient, IDisposable
         }
     }
 
-    public void Dispose() => _http.Dispose();
+    public void Dispose()
+    {
+        _http.Dispose();
+        _tokenGate.Dispose();
+    }
 }

@@ -57,8 +57,8 @@ public static class LockFileReader
                 Require(root.ValueKind == JsonValueKind.Object, "根節點必須是物件");
                 Require(root.TryGetProperty("lockVersion", out var versionElement) && versionElement.ValueKind == JsonValueKind.String, "lockVersion 缺少或型別錯誤");
                 var version = versionElement.GetString()!;
-                var parts = version.Split('.');
-                Require(parts.Length == 2 && parts[0] == "1" && int.TryParse(parts[1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out _), $"lockVersion {version} 不支援");
+                // QA R4：只接受 1.<次版號>，次版號不可有前導零
+                Require(VersionFormat.IsSupportedMajorOne(version), $"lockVersion {version} 不支援");
                 var newerMinor = version != LockFile.CurrentVersion;
                 var reader = new Reader(strict: !newerMinor);
                 var lockFile = reader.ReadRoot(root, version);

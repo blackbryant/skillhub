@@ -4,6 +4,7 @@ using SkillHub.Application;
 using SkillHub.Application.Conversion;
 using SkillHub.Application.Installer;
 using SkillHub.Application.Installer.Ports;
+using SkillHub.Cli.Adapters;
 using SkillHub.Domain;
 using SkillHub.Domain.Installer;
 using SkillHub.Domain.Model;
@@ -17,12 +18,15 @@ namespace SkillHub.Cli;
 /// <summary>
 /// 安裝器的執行環境。正式程式全部用預設值；整合測試以假的 <see cref="Handler"/> 扮演 Registry、指定工作目錄與環境變數
 /// （research R15：不在產品中留「略過 TLS」或「改用 http」的後門，只替換 handler）。
+/// <see cref="GitCredentials"/> 取代 <c>git credential fill</c>（測試不讀取電腦上的真實憑證）；<see cref="DecorateFileSystem"/> 讓測試模擬寫入失敗。
 /// </summary>
 public sealed record InstallerHostOptions(
     HttpMessageHandler? Handler = null,
     TimeProvider? Time = null,
     string? WorkingDirectory = null,
-    Func<string, string?>? GetEnvironmentVariable = null);
+    Func<string, string?>? GetEnvironmentVariable = null,
+    IGitHubTokenSource? GitCredentials = null,
+    Func<IProjectFileSystem, IProjectFileSystem>? DecorateFileSystem = null);
 
 /// <summary>CLI 進入點邏輯。stdout 只放結果；日誌與 SH-E190／SH-E199 走 stderr。</summary>
 public static class CliApp
@@ -77,7 +81,17 @@ public static class CliApp
                 logger.Error(ex, "{Code} 非預期錯誤", ErrorCodes.InternalError);
             }
 
-            await stderr.WriteLineAsync($"{ErrorCodes.InternalError} 非預期的內部錯誤：{ex.GetType().Name}").ConfigureAwait(false);
+            var message = $"非預期的內部錯誤：{ex.GetType().Name}";
+            await stderr.WriteLineAsync($"{ErrorCodes.InternalError} {message}").ConfigureAwait(false);
+            if (options.Command == CliCommand.Install && options.Format == OutputFormat.Json)
+            {
+                // QA R3：contracts/error-codes.md §2 把 SH-E199 列為頂層錯誤；機器可讀輸出仍是一份符合 schema 的 JSON（results 為空）。
+                // 不寫例外訊息與堆疊（可能含路徑），只寫型別名稱
+                var report = new InstallerReport("install", null, [new InstallerIssue(ErrorCodes.InternalError, message, "以 --verbose 重新執行並回報問題")], [], []);
+                InstallerJsonWriter.Write(report, stdout, options.Ci ? "ci" : "normal", ExitCodes.InternalError, ToolVersion);
+                await stdout.FlushAsync(cancellationToken).ConfigureAwait(false);
+            }
+
             return ExitCodes.InternalError;
         }
     }
@@ -154,7 +168,11 @@ public static class CliApp
     {
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
         var installer = options.Installer!;
-        using var registry = new RegistryHttpClient(host.Handler ?? SharedHandler.Value, host.Time ?? TimeProvider.System, ToolVersion);
+        // research R6：GH_TOKEN → GITHUB_TOKEN → git credential fill；只有 auth: github 的 Registry 才會讀取
+        var tokens = new GitHubTokenChain(
+            new EnvironmentTokenSource(host.GetEnvironmentVariable ?? Environment.GetEnvironmentVariable),
+            host.GitCredentials ?? new GitCredentialSource());
+        using var registry = new RegistryHttpClient(host.Handler ?? SharedHandler.Value, host.Time ?? TimeProvider.System, ToolVersion, tokens);
         var deps = CreateInstallerDependencies(host, registry);
         var request = new InstallRequest(installer.SkillName!, installer.Version, installer.Targets, installer.CodexMode ?? InstallMode.Native, installer.Force, installer.RegistryName);
 
@@ -182,7 +200,7 @@ public static class CliApp
         var store = new UserStore(home);
         return new InstallerDependencies(
             new RepoLocator(),
-            new PhysicalProjectFileSystem(),
+            host.DecorateFileSystem is null ? new PhysicalProjectFileSystem() : host.DecorateFileSystem(new PhysicalProjectFileSystem()),
             ConfigFileSource.FromEnvironment(env),
             new FileWriteLock(time),
             registry,

@@ -48,8 +48,8 @@ public static class RegistryIndexReader
     {
         Require(root.ValueKind == JsonValueKind.Object, "根節點必須是物件");
         var schemaVersion = String(root, "schemaVersion", "schemaVersion");
-        var major = schemaVersion.Split('.')[0];
-        Require(major == "1", $"格式版本 {schemaVersion} 不支援");
+        // QA R4：只接受 1.<次版號>（例如 1.0、1.1），不接受 "1"、"1.abc"、"1.01"
+        Require(VersionFormat.IsSupportedMajorOne(schemaVersion), $"格式版本 {schemaVersion} 不支援");
         _ = String(root, "asOf", "asOf");
         Require(root.TryGetProperty("staleAfterDays", out var stale) && stale.ValueKind == JsonValueKind.Number, "staleAfterDays 缺少或型別錯誤");
         var skills = Array(root, "skills", "skills").Select((s, i) => ReadSkill(s, $"skills[{i}]")).ToList();

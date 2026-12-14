@@ -7,7 +7,7 @@ using SkillHub.UnitTests.TestSupport;
 
 namespace SkillHub.UnitTests.Architecture;
 
-// 004 T019：Domain/Installer 不參考 I/O；Cli 中啟動程序的只能是 Adapters/GitCredentialSource.cs（US2 T048 加入）且只啟動 git；
+// 004 T019：Domain/Installer 不參考 I/O；Cli 中啟動程序的只能是 Adapters/GitCredentialSource.cs（US2 T048）且只啟動 git；
 // Domain、Application、Infrastructure 仍不參考 System.Diagnostics.Process（既有斷言不放寬，QA F1）
 public class InstallerArchitectureTests
 {
@@ -66,8 +66,8 @@ public class InstallerArchitectureTests
             .Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'))
             .ToList();
 
-        // US1 尚未加入 GitCredentialSource（US2 T048）：此時 Cli 不得啟動任何程序；加入後只能是這一個檔案
-        Assert.True(starters.Count == 0 || starters.SequenceEqual(["Adapters/GitCredentialSource.cs"]), string.Join(", ", starters));
+        // US2 T048 起：Cli 中只有這一個檔案啟動程序
+        Assert.Equal(["Adapters/GitCredentialSource.cs"], starters);
         foreach (var file in starters)
         {
             var source = File.ReadAllText(Path.Combine(root, file));

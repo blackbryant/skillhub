@@ -91,11 +91,12 @@
 1. JSON 可解析；`lockVersion` 為 `"1.0"` 時符合 schema（[lock-file.schema.json](./lock-file.schema.json) 描述的就是 `1.0`，任何層級的未知欄位 → SH-E015）；`1.x`（x > 0）依下方「相容」的寬鬆讀取。
 2. 路徑：相對、`/` 分隔、無 `..`、無空段、不在 `.git/` 下。
 3. data-model §3 的不變條件。
-4. 排序不符**不**算損毀（使用者手動合併 Git 衝突時常見）；下次寫入時會重新排序。
+4. `native` 安裝記錄的每個檔案都在該 CLI 的 Skill 資料夾之下（claude：`.claude/skills/<name>/`；codex、antigravity：`.agents/skills/<name>/`）。更新與移除只刪除這個範圍內的檔案，被改壞或合併錯誤的 lock 檔不能讓 SkillHub 刪除範圍外的檔案（2026-12-14 PM 核准的加強防護）。
+5. 排序不符**不**算損毀（使用者手動合併 Git 衝突時常見）；下次寫入時會重新排序。
 
 ## 相容
 
 - 新版安裝器新增欄位時提高次版號（`1.1`），並發佈對應的 schema；本版的 schema 只描述 `1.0`（QA F3）。
-- 本版讀到 `1.x`（x > 0）時用**寬鬆讀取**：不套用 schema 的 `additionalProperties: false`，**任何層級的未知欄位都忽略**；已知欄位仍照本文件與 schema 的型別、必填、格式規則檢查，上方第 2–4 點照常——違反 → SH-E015。
+- 本版讀到 `1.x`（x > 0）時用**寬鬆讀取**：不套用 schema 的 `additionalProperties: false`，**任何層級的未知欄位都忽略**；已知欄位仍照本文件與 schema 的型別、必填、格式規則檢查，上方第 2–5 點照常——違反 → SH-E015。
 - 舊版寫回時會丟掉不認得的欄位，所以**遇到較新的次版號時只允許唯讀指令**（`list`）；寫入指令（install、update、uninstall）→ SH-E015「lock 檔由較新版本的 SkillHub 產生，請更新安裝器」，不改動任何檔案。
 - 主版號不是 `1`（例如 `2.0`）→ 所有指令 SH-E015。

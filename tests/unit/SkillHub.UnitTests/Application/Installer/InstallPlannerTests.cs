@@ -231,6 +231,27 @@ public sealed class InstallPlannerTests
         Assert.Equal(ErrorCodes.InstallFilesModified, For(report, CliTarget.Antigravity).Code);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Adding_shared_cli_whose_package_differs_from_recorded_files_is_e003(bool force)
+    {
+        // QA R2：已裝 codex（原生）後加裝 antigravity，但 antigravity 套件的共用檔內容與 lock 檔記錄不同 → 不可覆寫、不可寫出不一致的 lock 檔
+        _registry.Publish("1.2.0");
+        await Install("codex");
+        var lockBefore = _fs.Files[_fs.Full("skillhub.lock.json")];
+        var skillBefore = _fs.Files[_fs.Full(".agents/skills/pr-check/SKILL.md")];
+        var archive = _registry.Archives["pr-check-1.2.0-antigravity"];
+        var files = new Dictionary<string, byte[]>(archive.Files, StringComparer.Ordinal) { [".agents/skills/pr-check/SKILL.md"] = Encoding.UTF8.GetBytes("# 不同的內容\n") };
+        _registry.Archives["pr-check-1.2.0-antigravity"] = archive with { Files = files };
+
+        var report = await Install("antigravity", force: force);
+
+        Assert.Equal(ErrorCodes.InstallIntegrityFailed, For(report, CliTarget.Antigravity).Code);
+        Assert.Equal(lockBefore, _fs.Files[_fs.Full("skillhub.lock.json")]);
+        Assert.Equal(skillBefore, _fs.Files[_fs.Full(".agents/skills/pr-check/SKILL.md")]);
+    }
+
     [Fact]
     public async Task Unmanaged_file_conflict_is_e005_and_force_overwrites_with_w010()
     {

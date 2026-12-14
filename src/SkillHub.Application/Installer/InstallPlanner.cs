@@ -261,6 +261,13 @@ public sealed class InstallPlanner(IProjectFileSystem fileSystem)
                 continue;
             }
 
+            if (recorded != desiredHash)
+            {
+                // QA R2：同一版本的套件內容與 lock 檔記錄的不同（例如 codex 已裝、加裝 antigravity 時兩個套件的共用檔不一致）。
+                // 覆寫會讓 lock 檔中共用 CLI 的檔案記錄不同（違反不變條件），--force 也不繞過完整性檢查
+                return ([], [], new InstallerIssue(ErrorCodes.InstallIntegrityFailed, $"套件中 {path} 的內容與已安裝的版本記錄不同", "不要安裝這個套件，並通知 Registry 管理者").WithFiles([path]));
+            }
+
             if (actualHash != recorded)
             {
                 modified.Add(path);
@@ -274,11 +281,7 @@ public sealed class InstallPlanner(IProjectFileSystem fileSystem)
                 continue;
             }
 
-            if (actualHash != desiredHash)
-            {
-                state.Write(repo, fileSystem, path, content);
-                written.Add(path);
-            }
+            // 到這裡：現有檔案＝lock 檔記錄＝套件內容，不需要寫入
         }
 
         if (!force && conflicts.Count > 0)
