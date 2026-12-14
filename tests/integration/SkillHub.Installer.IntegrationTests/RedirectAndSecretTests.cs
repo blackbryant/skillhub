@@ -9,7 +9,7 @@ namespace SkillHub.Installer.IntegrationTests;
 /// </summary>
 public sealed class RedirectAndSecretTests : IDisposable
 {
-    private const string FakeToken = "ghp_FAKE0000000000000000000000000000test";
+    private const string FakeToken = "skillhub-test-token-not-real";
     private const string Prefix = "https://github.com/contoso/skills/releases/download/";
     private static readonly CliTarget[] All = [CliTarget.Claude, CliTarget.Codex, CliTarget.Antigravity];
     private readonly TempGitRepo _repo = new();
