@@ -34,7 +34,7 @@
 | SH-E001 | 1 | Registry 中沒有這個 Skill；指定的版本不存在；未指定版本且沒有可安裝的正式未下架版本（只有預發布或全部下架） | 找不到 Skill「pr-chek」／pr-check 沒有 9.9.9 版／pr-check 沒有可安裝的正式版本（有預發布 1.4.0-beta.1） | 用 `skillhub search` 確認名稱；或指定版本 `pr-check@1.4.0-beta.1` | FR-004、Edge Cases |
 | SH-E002 | 2 | 選定（或指定）的版本不支援某個 `--target`；整份 Skill 沒有任何版本支援 | pr-check 1.2.0 不支援 codex（支援：claude、antigravity） | 改用支援的 CLI | FR-003 |
 | SH-E003 | 3 | 套件 sha256 或大小與 index.json 不符；下載超過記錄的大小；index 記錄的套件不存在（404）；套件內容越界或不合規（research R7：`..`、絕對路徑、符號連結、範圍外項目、重複、上限）；寫入位置經過符號連結；離線時快取套件 sha256 不符 | pr-check-1.2.0-claude.zip 完整性驗證失敗：sha256 不符／套件含不允許的項目「../x」 | 不要安裝這個套件，並通知 Registry 管理者 | FR-008、FR-008a |
-| SH-E004 | 4 | 選用的 Registry 不在允許清單；index 或套件網址不是 `https`、不在該 Registry 的允許主機或套件前綴之下；任一次轉址到不允許的主機或非加密連線；轉址超過 5 次；lock 檔記錄的來源已不在允許清單（update） | 來源不被允許：release-assets.example.net 不在 Registry「official」的允許清單 | 由使用者或組織層級設定加入 Registry（專案設定不能加入） | FR-007、FR-007a、Edge Cases |
+| SH-E004 | 4 | 選用的 Registry 不在允許清單；index 或套件網址不是 `https`、不在該 Registry 的允許主機或套件前綴之下；任一次轉址到不允許的主機或非加密連線；轉址超過 5 次；lock 檔記錄的來源已不在允許清單（update）；組織或使用者設定檔無效（install／update／search，不退回預設值） | 來源不被允許：release-assets.example.net 不在 Registry「official」的允許清單 | 由使用者或組織層級設定加入 Registry（專案設定不能加入） | FR-007、FR-007a、Edge Cases |
 | SH-E005 | 5 | 目標位置已有 lock 檔沒有記錄的檔案（列出全部衝突檔案）；沒有 `--force` | 3 個檔案已存在且不是由 SkillHub 安裝：.claude/skills/pr-check/SKILL.md … | 移走這些檔案，或加 `--force` 覆蓋 | FR-006 |
 | SH-E006 | 6 | 連線失敗、逾時、5xx、429（index 另含 404）重試 3 次後仍失敗，且快取不能替代 | 無法連線 Registry「official」：逾時（已重試 3 次） | 檢查網路後重新執行；已快取的版本可離線安裝 | Edge Cases、FR-020 |
 | SH-E007 | 1 | 指定的版本已下架（install、update 指定版本） | pr-check 1.3.0 已下架：腳本會刪除錯誤的暫存資料夾，請改用 1.3.1 | 安裝其他版本 | FR-004 |

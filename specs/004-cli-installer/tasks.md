@@ -25,11 +25,11 @@ description: "004-cli-installer 任務清單"
 
 **Purpose**: global tool、測試專案與測試輔助
 
-- [ ] T001 `src/SkillHub.Cli/SkillHub.Cli.csproj` 加 `PackAsTool=true`、`ToolCommandName=skillhub`、`PackageId=SkillHub.Cli`（FR-001，research R1）；確認 `dotnet pack` 成功、以 `dotnet tool install --tool-path <暫存>` 安裝後 `skillhub --version` 可執行
-- [ ] T002 建立 `IIT/SkillHub.Installer.IntegrationTests.csproj`（參考 Cli、Application、Infrastructure；xUnit 沿用 `Directory.Packages.props`），加入 `SkillHub.sln`；更新 003 `UT/Workflows/WorkflowContractTests.cs` 的「sln 包含全部測試專案」期望清單
-- [ ] T003 [P] `IIT/Support/TempGitRepo.cs`：建立暫存資料夾＋`git init`（另一個變體：`git worktree add`，`.git` 為檔案）；`IIT/Support/RepoSnapshot.cs`：計算 repo 中（不含 `.git/`）所有檔案的路徑＋sha256，並檢查 `.git/skillhub/` 沒有 `tx-*`（SC-002、SC-003 共用）
-- [ ] T004 [P] `IIT/Support/PackageBuilder.cs`：依 003 registry-files §5 的確定性規則（序數排序、只有檔案項目、`NoCompression`、固定時間與屬性）把 002 快照（`tests/integration/SkillHub.IntegrationTests/Snapshots/convert/`）打包成每個 CLI 一個 zip；另提供產生異常 zip 的方法（`..`、絕對路徑、符號連結屬性、範圍外項目、重複大小寫、超過上限）
-- [ ] T005 [P] `IIT/Support/FakeRegistry.cs`（`HttpMessageHandler`）：提供 index.json、套件、轉址（指定主機與次數）、逾時、5xx、404、記錄每個請求的主機與標頭；`IIT/Support/IndexBuilder.cs` 以 C# 物件產生 index.json（3 份種子 Skill、預發布、下架）；`IIT/Support/InstallerHost.cs`：設定 `SKILLHUB_HOME`、`SKILLHUB_ORG_CONFIG` 指向暫存資料夾，行程內呼叫 `CliApp.RunAsync` 並注入 handler 與 `TimeProvider`
+- [X] T001 `src/SkillHub.Cli/SkillHub.Cli.csproj` 加 `PackAsTool=true`、`ToolCommandName=skillhub`、`PackageId=SkillHub.Cli`（FR-001，research R1）；確認 `dotnet pack` 成功、以 `dotnet tool install --tool-path <暫存>` 安裝後 `skillhub --version` 可執行
+- [X] T002 建立 `IIT/SkillHub.Installer.IntegrationTests.csproj`（參考 Cli、Application、Infrastructure；xUnit 沿用 `Directory.Packages.props`），加入 `SkillHub.sln`；更新 003 `UT/Workflows/WorkflowContractTests.cs` 的「sln 包含全部測試專案」期望清單
+- [X] T003 [P] `IIT/Support/TempGitRepo.cs`：建立暫存資料夾＋`git init`（另一個變體：`git worktree add`，`.git` 為檔案）；`IIT/Support/RepoSnapshot.cs`：計算 repo 中（不含 `.git/`）所有檔案的路徑＋sha256，並檢查 `.git/skillhub/` 沒有 `tx-*`（SC-002、SC-003 共用）
+- [X] T004 [P] `IIT/Support/PackageBuilder.cs`：依 003 registry-files §5 的確定性規則（序數排序、只有檔案項目、`NoCompression`、固定時間與屬性）把 002 快照（`tests/integration/SkillHub.IntegrationTests/Snapshots/convert/`）打包成每個 CLI 一個 zip；另提供產生異常 zip 的方法（`..`、絕對路徑、符號連結屬性、範圍外項目、重複大小寫、超過上限）
+- [X] T005 [P] `IIT/Support/FakeRegistry.cs`（`HttpMessageHandler`）：提供 index.json、套件、轉址（指定主機與次數）、逾時、5xx、404、記錄每個請求的主機與標頭；`IIT/Support/IndexBuilder.cs` 以 C# 物件產生 index.json（3 份種子 Skill、預發布、下架）；`IIT/Support/InstallerHost.cs`：設定 `SKILLHUB_HOME`、`SKILLHUB_ORG_CONFIG` 指向暫存資料夾，行程內呼叫 `CliApp.RunAsync` 並注入 handler 與 `TimeProvider`
 
 ---
 
@@ -39,38 +39,38 @@ description: "004-cli-installer 任務清單"
 
 ### 測試（先寫）
 
-- [ ] T006 [P] `UT/Domain/InstallerErrorCodesTests.cs`（比照既有 `ConversionErrorCodesTests`、`RegistryErrorCodesTests`）：004 的 `SH-E001`–`E019`、`SH-W001`–`W014` 存在、落在 `SH-E0xx`／`SH-W0xx` 區段，且與 001／002／003／006 的碼不重複；`UT/Cli/InstallerExitCodesTests.cs`：結束碼 1–9 與 contracts/error-codes.md §3 一致，多錯誤優先順序 `70>4>3>9>8>5>7>2>1>6`
-- [ ] T007 [P] `UT/Cli/InstallerCommandLineTests.cs`：contracts/cli-installer.md §1 每個選項；`install` 缺 `--target`、未知 CLI（含 `gemini`）、`--scope user`、`--codex-mode` 用在不含 codex、`--major` 與 `@version` 並用、版本格式錯誤、`uninstall name@1.0.0` → SH-E190；逗號分隔與重複去重；`--scope project` 接受；`--registry` 只接受於 `install`、`search`，用在 `update`／`uninstall`／`list` → SH-E190（QA F6）；`validate`、`convert` 既有參數測試不受影響。測試 `gemini` 的那一行必須加 `// skillhub-allow-gemini: <理由>` 標記，否則既有 `NoGeminiTargetTests` 失敗（QA F10）
-- [ ] T008 [P] `UT/Infrastructure/Installer/RepoLocatorTests.cs`：子資料夾往上找到根目錄；`.git` 為檔案（worktree，`gitdir:` 相對與絕對路徑）；找不到 → SH-E014
-- [ ] T009 [P] `UT/Domain/Installer/AllowlistResolverTests.cs`：contracts/config-and-network.md §1 全部規則——內建 official；組織加入、`disableOfficial`、`allowUserRegistries:false`；使用者加入；專案只能選名稱，其他鍵 → SH-W007 且不生效（US2-AS7）；選擇順序 `--registry` ＞ 專案 ＞ 使用者 ＞ 組織 ＞ official；名稱不在清單 → SH-E004；`indexUrl` 非 https、含使用者資訊、`redirectHosts` 含萬用字元 → 該層設定無效（install／update／search 回 SH-E004 並停止，不退回預設值；list 回 SH-W014，QA F7）
-- [ ] T010 [P] `UT/Domain/Installer/RegistryIndexReaderTests.cs`：003 index.md 範例可讀；缺必要欄位、型別錯誤、`sha256` 格式錯、`packages` 與 `targets` 不一致、`schemaVersion: "2.0"`、非 JSON → SH-E017；`schemaVersion: "1.1"` 與未知欄位接受
-- [ ] T011 [P] `UT/Infrastructure/Installer/RegistryHttpClientTests.cs`（假 handler）：research R5——轉址逐次檢查（不允許的主機、`http`、非預設連接埠、第 6 次轉址 → SH-E004，且該請求沒有送出）；換主機時沒有 `Authorization`；逾時 10 秒、重試 1/2/4 秒（`FakeTimeProvider`，不實際等待）；5xx／429 重試；index 404 重試、套件 404 不重試；下載超過 `size` 中止；index 超過 16 MiB 中止
-- [ ] T012 [P] `UT/Domain/Installer/PackageEntryRulesTests.cs`：research R7 每條規則各至少一個拒絕案例（`..`、`/abs`、`C:x`、`\`、空段、`.`、控制字元、`<>:"|?*`、段尾點或空白、`CON`／`nul.txt`、符號連結屬性、範圍外項目、缺 `SKILL.md`、codex 缺 `.skillhub/agents-md/<name>.md`、大小寫重複）與每個 CLI 的合法套件；`UT/Infrastructure/Installer/ZipPackageReaderTests.cs`：項目數、單檔、總量上限以實際讀到的位元組計算（zip 標頭謊報大小也擋下）
-- [ ] T013 [P] `UT/Domain/Installer/LockFileTests.cs`：contracts/lock-file.md 範例往返逐位元組相同（LF、無 BOM、2 格縮排、結尾換行）；寫出時排序；讀入時排序錯亂不算損毀；無法解析（含行號）、違反 schema、路徑含 `..` 或在 `.git/` 下、codex／antigravity 版本不同、`lockVersion: "2.0"` → SH-E015；`lockVersion: "1.1"` 含各層未知欄位 → 寬鬆讀取可讀（供 `list`）、已知欄位違規仍 SH-E015、寫入指令 SH-E015（QA F3）；`lockVersion: "1.0"` 含未知欄位 → SH-E015；`UT/Domain/Installer/LockFileSchemaSyncTests.cs`：序列化結果的屬性與 `contracts/lock-file.schema.json` 的 `properties`／`required` 一致
-- [ ] T014 [P] `UT/Domain/Installer/VersionSelectorTests.cs`：data-model §4 決策表每一列至少一個案例（含 US1-AS3、US3-AS1/AS2/AS7/AS8、Edge Cases「新版本不再支援某個 CLI」、QA 提醒 4）；選版單位（QA F2）：只支援 `[claude, codex]` 的 Skill 以 `claude,codex,antigravity` 安裝 → claude、codex 成功、只有 antigravity SH-E002；更新 claude＋codex 而新版不再支援 codex → claude 升級、codex 略過（SH-W008）；codex（原生）＋antigravity 成對時取交集，沒有共同版本 → SH-E009
-- [ ] T015 [P] `UT/Domain/Installer/AgentsMdDocumentTests.cs`：research R11——新增到空檔、到沒有結尾換行的檔案、到最後一行非空的檔案（`separatorAdded`）；替換；移除（含分隔空行）；CRLF 檔案維持 CRLF、UTF-8 BOM 保留；區塊雜湊在 LF／CRLF 檔案相同；只有開始、只有結束、順序相反、重複 → SH-E016（含行號）；非 UTF-8 → SH-E016；區塊外內容修改不影響雜湊
-- [ ] T016 [P] `UT/Application/Installer/TransactionRunnerTests.cs`（假 `IProjectFileSystem`）：每一個 `FileChange` 步驟各注入一次失敗 → 完全復原（檔案、資料夾、`AGENTS.md`、lock 檔）且 `tx-*` 被刪除；復原時參照計數保護共用檔；殘留 `journal.json` → 下次執行先復原並回報 SH-W012；跨磁碟區時 `Move` 退化為複製＋刪除仍正確
-- [ ] T017 [P] `UT/Infrastructure/Installer/FileWriteLockTests.cs`：第二個取得者等待逾時（`FakeTimeProvider`）→ SH-E018；第一個釋放後可取得；程序內 `Dispose` 後鎖檔不殘留
-- [ ] T018 [P] `UT/Infrastructure/Installer/UserStoreTests.cs`：快取 key 規則；index 快取只在新 index 通過檢查後替換（損毀不覆寫）；套件快取讀出時重新驗證；稽核 JSON Lines 欄位符合 contracts/config-and-network.md §6，不含 Token；稽核目錄不可寫 → 回報 SH-W006 而不擲出例外
-- [ ] T019 [P] `UT/Architecture/LayerDependencyTests.cs`、`NoScriptExecutionTests.cs` 擴充：`Domain/Installer` 不參考 I/O；`src/SkillHub.Cli` 中只有 `Adapters/GitCredentialSource.cs` 含 `ProcessStartInfo`／`Process.Start`，且 `FileName = "git"`、`UseShellExecute = false`；Domain、Application、Infrastructure 仍不參考 `System.Diagnostics.Process`（既有斷言不放寬，QA F1）
+- [X] T006 [P] `UT/Domain/InstallerErrorCodesTests.cs`（比照既有 `ConversionErrorCodesTests`、`RegistryErrorCodesTests`）：004 的 `SH-E001`–`E019`、`SH-W001`–`W014` 存在、落在 `SH-E0xx`／`SH-W0xx` 區段，且與 001／002／003／006 的碼不重複；`UT/Cli/InstallerExitCodesTests.cs`：結束碼 1–9 與 contracts/error-codes.md §3 一致，多錯誤優先順序 `70>4>3>9>8>5>7>2>1>6`
+- [X] T007 [P] `UT/Cli/InstallerCommandLineTests.cs`：contracts/cli-installer.md §1 每個選項；`install` 缺 `--target`、未知 CLI（含 `gemini`）、`--scope user`、`--codex-mode` 用在不含 codex、`--major` 與 `@version` 並用、版本格式錯誤、`uninstall name@1.0.0` → SH-E190；逗號分隔與重複去重；`--scope project` 接受；`--registry` 只接受於 `install`、`search`，用在 `update`／`uninstall`／`list` → SH-E190（QA F6）；`validate`、`convert` 既有參數測試不受影響。測試 `gemini` 的那一行必須加 `// skillhub-allow-gemini: <理由>` 標記，否則既有 `NoGeminiTargetTests` 失敗（QA F10）
+- [X] T008 [P] `UT/Infrastructure/Installer/RepoLocatorTests.cs`：子資料夾往上找到根目錄；`.git` 為檔案（worktree，`gitdir:` 相對與絕對路徑）；找不到 → SH-E014
+- [X] T009 [P] `UT/Domain/Installer/AllowlistResolverTests.cs`：contracts/config-and-network.md §1 全部規則——內建 official；組織加入、`disableOfficial`、`allowUserRegistries:false`；使用者加入；專案只能選名稱，其他鍵 → SH-W007 且不生效（US2-AS7）；選擇順序 `--registry` ＞ 專案 ＞ 使用者 ＞ 組織 ＞ official；名稱不在清單 → SH-E004；`indexUrl` 非 https、含使用者資訊、`redirectHosts` 含萬用字元 → 該層設定無效（install／update／search 回 SH-E004 並停止，不退回預設值；list 回 SH-W014，QA F7）
+- [X] T010 [P] `UT/Domain/Installer/RegistryIndexReaderTests.cs`：003 index.md 範例可讀；缺必要欄位、型別錯誤、`sha256` 格式錯、`packages` 與 `targets` 不一致、`schemaVersion: "2.0"`、非 JSON → SH-E017；`schemaVersion: "1.1"` 與未知欄位接受
+- [X] T011 [P] `UT/Infrastructure/Installer/RegistryHttpClientTests.cs`（假 handler）：research R5——轉址逐次檢查（不允許的主機、`http`、非預設連接埠、第 6 次轉址 → SH-E004，且該請求沒有送出）；換主機時沒有 `Authorization`；逾時 10 秒、重試 1/2/4 秒（`FakeTimeProvider`，不實際等待）；5xx／429 重試；index 404 重試、套件 404 不重試；下載超過 `size` 中止；index 超過 16 MiB 中止
+- [X] T012 [P] `UT/Domain/Installer/PackageEntryRulesTests.cs`：research R7 每條規則各至少一個拒絕案例（`..`、`/abs`、`C:x`、`\`、空段、`.`、控制字元、`<>:"|?*`、段尾點或空白、`CON`／`nul.txt`、符號連結屬性、範圍外項目、缺 `SKILL.md`、codex 缺 `.skillhub/agents-md/<name>.md`、大小寫重複）與每個 CLI 的合法套件；`UT/Infrastructure/Installer/ZipPackageReaderTests.cs`：項目數、單檔、總量上限以實際讀到的位元組計算（zip 標頭謊報大小也擋下）
+- [X] T013 [P] `UT/Domain/Installer/LockFileTests.cs`：contracts/lock-file.md 範例往返逐位元組相同（LF、無 BOM、2 格縮排、結尾換行）；寫出時排序；讀入時排序錯亂不算損毀；無法解析（含行號）、違反 schema、路徑含 `..` 或在 `.git/` 下、codex／antigravity 版本不同、`lockVersion: "2.0"` → SH-E015；`lockVersion: "1.1"` 含各層未知欄位 → 寬鬆讀取可讀（供 `list`）、已知欄位違規仍 SH-E015、寫入指令 SH-E015（QA F3）；`lockVersion: "1.0"` 含未知欄位 → SH-E015；`UT/Domain/Installer/LockFileSchemaSyncTests.cs`：序列化結果的屬性與 `contracts/lock-file.schema.json` 的 `properties`／`required` 一致
+- [X] T014 [P] `UT/Domain/Installer/VersionSelectorTests.cs`：data-model §4 決策表每一列至少一個案例（含 US1-AS3、US3-AS1/AS2/AS7/AS8、Edge Cases「新版本不再支援某個 CLI」、QA 提醒 4）；選版單位（QA F2）：只支援 `[claude, codex]` 的 Skill 以 `claude,codex,antigravity --codex-mode agents-md` 安裝 → claude、codex 成功、只有 antigravity SH-E002（QA N1：預設 `native` 時 codex＋antigravity 是成對單位，另測成對失敗；任一 CLI 完全不被支援 → SH-E002、各自有支援但沒有共同版本 → SH-E009）；更新 claude＋codex 而新版不再支援 codex → claude 升級、codex 略過（SH-W008）；codex（原生）＋antigravity 成對時取交集，沒有共同版本 → SH-E009
+- [X] T015 [P] `UT/Domain/Installer/AgentsMdDocumentTests.cs`：research R11——新增到空檔、到沒有結尾換行的檔案、到最後一行非空的檔案（`separatorAdded`）；替換；移除（含分隔空行）；CRLF 檔案維持 CRLF、UTF-8 BOM 保留；區塊雜湊在 LF／CRLF 檔案相同；只有開始、只有結束、順序相反、重複 → SH-E016（含行號）；非 UTF-8 → SH-E016；區塊外內容修改不影響雜湊
+- [X] T016 [P] `UT/Application/Installer/TransactionRunnerTests.cs`（假 `IProjectFileSystem`）：每一個 `FileChange` 步驟各注入一次失敗 → 完全復原（檔案、資料夾、`AGENTS.md`、lock 檔）且 `tx-*` 被刪除；復原時參照計數保護共用檔；殘留 `journal.json` → 下次執行先復原並回報 SH-W012；跨磁碟區時 `Move` 退化為複製＋刪除仍正確
+- [X] T017 [P] `UT/Infrastructure/Installer/FileWriteLockTests.cs`：第二個取得者等待逾時（`FakeTimeProvider`）→ SH-E018；第一個釋放後可取得；程序內 `Dispose` 後鎖檔不殘留
+- [X] T018 [P] `UT/Infrastructure/Installer/UserStoreTests.cs`：快取 key 規則；index 快取只在新 index 通過檢查後替換（損毀不覆寫）；套件快取讀出時重新驗證；稽核 JSON Lines 欄位符合 contracts/config-and-network.md §6，不含 Token；稽核目錄不可寫 → 回報 SH-W006 而不擲出例外
+- [X] T019 [P] `UT/Architecture/LayerDependencyTests.cs`、`NoScriptExecutionTests.cs` 擴充：`Domain/Installer` 不參考 I/O；`src/SkillHub.Cli` 中只有 `Adapters/GitCredentialSource.cs` 含 `ProcessStartInfo`／`Process.Start`，且 `FileName = "git"`、`UseShellExecute = false`；Domain、Application、Infrastructure 仍不參考 `System.Diagnostics.Process`（既有斷言不放寬，QA F1）
 
 ### 實作
 
-- [ ] T020 `src/SkillHub.Domain/ErrorCodes.cs` 加入 004 錯誤與警告碼（含訊息與建議範本）；`src/SkillHub.Cli/ExitCodes.cs` 加入 1–9 與 `ExitCodes.Select(IEnumerable<int>)`（優先順序規則）
-- [ ] T021 `src/SkillHub.Cli/CommandLineParser.cs` 加入 5 個指令與選項（contracts/cli-installer.md §1）；更新 `Usage`
-- [ ] T022 [P] `D/InstallMode.cs`、`D/ManagedScope.cs`（每個 CLI 的允許範圍，沿用 002 `CliTarget`）、`D/RegistrySource.cs`、`D/AllowlistResolver.cs`
-- [ ] T023 [P] `D/Catalog/RegistryCatalog.cs`、`D/Catalog/RegistryIndexReader.cs`（research R16）
-- [ ] T024 [P] `D/PackageEntryRules.cs`；`I/ZipPackageReader.cs`（邊讀邊計數）
-- [ ] T025 [P] `D/Lock/LockFile.cs`、`LockFileReader.cs`、`LockFileWriter.cs`（`Utf8JsonWriter`，固定順序）
-- [ ] T026 [P] `D/VersionSelector.cs`
-- [ ] T027 [P] `D/AgentsMdDocument.cs`
-- [ ] T028 [P] `D/InstallationState.cs`（data-model §5：Intact／Missing／Modified／Corrupt，修改優先於缺少）
-- [ ] T029 `A/Ports/*.cs`（`IRegistryClient`、`IIndexCache`、`IPackageCache`、`IProjectFileSystem`、`IAuditLog`、`IConfigSource`、`IWriteLock`）；`A/FileChange.cs`；`A/TransactionRunner.cs`（research R8）
-- [ ] T030 [P] `I/RepoLocator.cs`、`I/PhysicalProjectFileSystem.cs`（寫入位置不可經過 reparse point，research R7）、`I/FileWriteLock.cs`
-- [ ] T031 [P] `I/RegistryHttpClient.cs`（退避常數與 003 `RetryingHttp` 共用）
-- [ ] T032 [P] `I/UserStore.cs`（cache、audit）、`I/ConfigFileSource.cs`（三層設定檔讀取）
-- [ ] T033 `A/RegistryAccess.cs`：選 Registry → 檢查允許清單 → 網路取 index → 失敗改用快取（SH-W004）→ 取套件（快取優先、驗證 sha256 與大小、快取損毀重新下載一次 SH-W009）
-- [ ] T034 `src/SkillHub.Cli/InstallerWriters.cs`：文字與 JSON 輸出骨架（contracts/cli-installer.md §4–§5、installer-result.schema.json），`--ci` 只改 `mode`；所有路徑相對 repo 根目錄
+- [X] T020 `src/SkillHub.Domain/ErrorCodes.cs` 加入 004 錯誤與警告碼（含訊息與建議範本）；`src/SkillHub.Cli/ExitCodes.cs` 加入 1–9 與 `ExitCodes.Select(IEnumerable<int>)`（優先順序規則）
+- [X] T021 `src/SkillHub.Cli/CommandLineParser.cs` 加入 5 個指令與選項（contracts/cli-installer.md §1）；更新 `Usage`
+- [X] T022 [P] `D/InstallMode.cs`、`D/ManagedScope.cs`（每個 CLI 的允許範圍，沿用 002 `CliTarget`）、`D/RegistrySource.cs`、`D/AllowlistResolver.cs`
+- [X] T023 [P] `D/Catalog/RegistryCatalog.cs`、`D/Catalog/RegistryIndexReader.cs`（research R16）
+- [X] T024 [P] `D/PackageEntryRules.cs`；`I/ZipPackageReader.cs`（邊讀邊計數）
+- [X] T025 [P] `D/Lock/LockFile.cs`、`LockFileReader.cs`、`LockFileWriter.cs`（`Utf8JsonWriter`，固定順序）
+- [X] T026 [P] `D/VersionSelector.cs`
+- [X] T027 [P] `D/AgentsMdDocument.cs`
+- [X] T028 [P] `D/InstallationState.cs`（data-model §5：Intact／Missing／Modified／Corrupt，修改優先於缺少）
+- [X] T029 `A/Ports/*.cs`（`IRegistryClient`、`IIndexCache`、`IPackageCache`、`IProjectFileSystem`、`IAuditLog`、`IConfigSource`、`IWriteLock`）；`A/FileChange.cs`；`A/TransactionRunner.cs`（research R8）
+- [X] T030 [P] `I/RepoLocator.cs`、`I/PhysicalProjectFileSystem.cs`（寫入位置不可經過 reparse point，research R7）、`I/FileWriteLock.cs`
+- [X] T031 [P] `I/RegistryHttpClient.cs`（退避常數與 003 `RetryingHttp` 共用）
+- [X] T032 [P] `I/UserStore.cs`（cache、audit）、`I/ConfigFileSource.cs`（三層設定檔讀取）
+- [X] T033 `A/RegistryAccess.cs`：選 Registry → 檢查允許清單 → 網路取 index → 失敗改用快取（SH-W004）→ 取套件（快取優先、驗證 sha256 與大小、快取損毀重新下載一次 SH-W009）
+- [X] T034 `src/SkillHub.Cli/InstallerWriters.cs`：文字與 JSON 輸出骨架（contracts/cli-installer.md §4–§5、installer-result.schema.json），`--ci` 只改 `mode`；所有路徑相對 repo 根目錄
 
 **Checkpoint**: 基礎完成，單元測試全綠，User Story 可以開始。
 
@@ -84,16 +84,16 @@ description: "004-cli-installer 任務清單"
 
 ### 測試（先寫）
 
-- [ ] T035 [P] [US1] `UT/Application/Installer/InstallPlannerTests.cs`：單一 CLI；多個 CLI；codex 原生只取 `.agents/skills/<name>/`、不寫 `.skillhub/agents-md/`；codex 備援只產生 `AGENTS.md` 變更並回報 SH-W001（有腳本時）；codex＋antigravity 共用檔案只寫一次、lock 兩筆；`createdDirectories` 只記錄實際新建的層級；同版本 `Intact` → `unchanged`、`Missing` → 只補缺少的檔案；不同版本 → SH-E008；codex 方式不同 → SH-E010（`--force` → `switched`，同一交易移除舊方式）；codex 已裝 1.2.0 再裝 antigravity 1.3.0 → SH-E009；加裝同版本另一個共用 CLI 而共用檔被修改 → SH-E011（FR-014）
-- [ ] T036 [P] [US1] `IIT/InstallScenarioTests.cs`：US1-AS1～AS8 每一個情境一個測試（quickstart §2 表格），比對 002 快照、lock 檔（去掉 `installedAt`）與結束碼；`--format json` 輸出以 `installer-result.schema.json` 驗證；結果顯示 `minCli`（SH-W011，FR-018a）
-- [ ] T037 [P] [US1] `IIT/SubdirectoryAndWorktreeTests.cs`：在 repo 子資料夾執行 → 寫到根目錄；在 worktree 中執行 → 交易與鎖在實際 git-dir
+- [X] T035 [P] [US1] `UT/Application/Installer/InstallPlannerTests.cs`：單一 CLI；多個 CLI；codex 原生只取 `.agents/skills/<name>/`、不寫 `.skillhub/agents-md/`；codex 備援只產生 `AGENTS.md` 變更並回報 SH-W001（有腳本時）；codex＋antigravity 共用檔案只寫一次、lock 兩筆；`createdDirectories` 只記錄實際新建的層級；同版本 `Intact` → `unchanged`、`Missing` → 只補缺少的檔案；不同版本 → SH-E008；codex 方式不同 → SH-E010（`--force` → `switched`，同一交易移除舊方式）；codex 已裝 1.2.0 再裝 antigravity 1.3.0 → SH-E009；加裝同版本另一個共用 CLI 而共用檔被修改 → SH-E011（FR-014）
+- [X] T036 [P] [US1] `IIT/InstallScenarioTests.cs`：US1-AS1～AS8 每一個情境一個測試（quickstart §2 表格），比對 002 快照、lock 檔（去掉 `installedAt`）與結束碼；`--format json` 輸出以 `installer-result.schema.json` 驗證；結果顯示 `minCli`（SH-W011，FR-018a）
+- [X] T037 [P] [US1] `IIT/SubdirectoryAndWorktreeTests.cs`：在 repo 子資料夾執行 → 寫到根目錄；在 worktree 中執行 → 交易與鎖在實際 git-dir
 
 ### 實作
 
-- [ ] T038 [US1] `A/InstallPlanner.cs`：依 lock 檔、磁碟狀態與套件內容算出 `FileChange` 清單與結果（data-model §3、§5）
-- [ ] T039 [US1] `A/InstallUseCase.cs`：contracts/cli-installer.md install 步驟 6–10；每個單位一個交易，同一 Skill 的 codex（原生）＋antigravity 同一個交易（FR-010）
-- [ ] T040 [US1] `src/SkillHub.Cli/CliApp.cs` 接上 `install`；組合 Infrastructure；`InstallerWriters` 完成 install 輸出
-- [ ] T041 [US1] 稽核：`InstallUseCase` 每個單位寫一筆（成功與失敗），失敗寫入 → SH-W006
+- [X] T038 [US1] `A/InstallPlanner.cs`：依 lock 檔、磁碟狀態與套件內容算出 `FileChange` 清單與結果（data-model §3、§5）
+- [X] T039 [US1] `A/InstallUseCase.cs`：contracts/cli-installer.md install 步驟 6–10；每個單位一個交易，同一 Skill 的 codex（原生）＋antigravity 同一個交易（FR-010）
+- [X] T040 [US1] `src/SkillHub.Cli/CliApp.cs` 接上 `install`；組合 Infrastructure；`InstallerWriters` 完成 install 輸出
+- [X] T041 [US1] 稽核：`InstallUseCase` 每個單位寫一筆（成功與失敗），失敗寫入 → SH-W006
 
 **Checkpoint**: US1 可獨立展示（MVP）。
 

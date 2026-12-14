@@ -114,7 +114,7 @@
         "modifiedFiles": { "type": "array", "items": { "type": "string" } },
         "missingFiles": { "type": "array", "items": { "type": "string" } },
         "update": {
-          "description": "null when updates could not be checked (offline without cache, or source not allowed).",
+          "description": "null when updates could not be checked (offline without cache, source not allowed, or org/user config invalid: SH-W014).",
           "oneOf": [
             { "type": "null" },
             {

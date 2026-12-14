@@ -27,7 +27,7 @@
 **Project Type**: CLI 工具（擴充既有 `skillhub`）
 **Performance Goals**: 單一 Skill 安裝到一個 CLI，本機測試 Registry ≤ 5 秒（SC-005，不含 .NET 工具首次啟動）
 **Constraints**: 只接受 https 與允許清單；不執行腳本；任何輸出不含 Token（FR-009）；全有或全無（FR-010）；lock 檔跨 OS 逐位元相同（SC-006）；同一專案同時只有一個寫入（FR-012）
-**Scale/Scope**: 每個專案數份到數十份 Skill；5 個指令；19 個錯誤碼、13 個警告碼
+**Scale/Scope**: 每個專案數份到數十份 Skill；5 個指令；19 個錯誤碼、14 個警告碼
 
 ### 與 002、003 的相依
 
@@ -47,7 +47,7 @@
 | I 規格驅動 | spec 完成、無 `[NEEDS CLARIFICATION]`；技術細節寫在 plan/contracts | spec 為 Clarified，QA DoR READY 27/27；spec.md 中 0 個 `NEEDS CLARIFICATION`。spec 指定由 Developer 寫在 contracts 的項目（允許清單設定方式、下載主機、重試參數、解壓上限、錯誤碼與結束碼）都已寫入 [config-and-network.md](./contracts/config-and-network.md) 與 [error-codes.md](./contracts/error-codes.md) | ✅ | ✅ |
 | II 檔案權責 | 只改 Developer 的檔案 | 本次只新增 plan/research/data-model/contracts/quickstart/tasks；**不改** spec.md、checklists、003 契約。實作只碰 `src/`、`tests/unit/`、`tests/integration/`、`SkillHub.sln`、`README.md` 的安裝器一節 | ✅ | ✅ |
 | III 測試先行 | 每個 User Story 的測試排在實作前；沒跑過不寫通過 | tasks.md 每個 Phase 先列測試再列實作。本次只做計畫，不宣稱任何測試通過 | ✅ | ✅ |
-| IV 架構與程式規範 | .NET 8；依賴向內；async I/O；`SH-Exxx`；Serilog；套件查證 | `Cli → Application → Domain`，Infrastructure 實作 `IRegistryClient`、`IProjectFileSystem`、`IUserStore` 等 port。HTTP、檔案 I/O 全部 async；時間用 `DateTimeOffset`＋`TimeProvider`。錯誤碼見 contracts。不新增套件（R2）。唯一的外部程序 `git credential fill` 放在 Infrastructure，以架構測試限制位置（R6） | ✅ | ✅ |
+| IV 架構與程式規範 | .NET 8；依賴向內；async I/O；`SH-Exxx`；Serilog；套件查證 | `Cli → Application → Domain`，Infrastructure 實作 `IRegistryClient`、`IProjectFileSystem`、`IUserStore` 等 port。HTTP、檔案 I/O 全部 async；時間用 `DateTimeOffset`＋`TimeProvider`。錯誤碼見 contracts。不新增套件（R2）。唯一的外部程序 `git credential fill` 放在組合根 `src/SkillHub.Cli/Adapters/`（`GitCredentialSource.cs`），以架構測試限制位置（R6） | ✅ | ✅ |
 | V 簡單優先 | 只做 spec 範圍；新專案要說明 | 不做 user 範圍、doctor、簽章、相依、快取清除、互動式確認、平行下載。新增 1 個整合測試專案，見 Complexity Tracking | ✅ | ✅ |
 | 資安紅線 | 驗證 SHA-256 與來源 allowlist；腳本不自動執行；不寫真實機密 | 允許清單不能由專案擴增（R4）；每次轉址都檢查（R5）；sha256、大小、zip 內容、寫入位置都在寫入前檢查（R7）；安裝器沒有任何執行腳本的程式碼路徑（沿用 `NoScriptExecutionTests` 擴充到 Installer）；Token 只在記憶體、只送給設定的認證主機；測試 Token 用不像真 Token 的假值 | ✅ | ✅ |
 | 回滾方案 | 狀態異動可逆或有補償 | 交易日誌＋備份，失敗反向復原；中斷後下次自動復原（R8）；`uninstall` 讓專案回到安裝前狀態（SC-003） | ✅ | ✅ |

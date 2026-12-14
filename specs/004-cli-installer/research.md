@@ -124,7 +124,7 @@
 ## R12. 版本選擇（FR-004、FR-013）
 
 - **Decision**：純函式 `VersionSelector`（Domain），**每個選版單位呼叫一次**（QA F2）。輸入 index 中該 Skill 的版本清單、該單位的 CLI 集合、目前版本（可空）、使用者指定版本（可空）、`--major`、必須相同的已安裝版本（可空）。候選版本先過濾「`targets` 包含該單位的所有 CLI」。規則逐條對應 FR-004／FR-013，結果是 `Selected(version)`、`UpToDate`、`Failed(code, reason)` 加上提示（新 major、已下架、略過不支援的版本）。決策表見 [data-model.md](./data-model.md) §4。
-- **選版單位**＝FR-010 的「一份 Skill 的一個 CLI」：`claude`、codex（`agents-md`）、單獨的 antigravity 或單獨的 codex（原生）各自獨立選版、各自成功或失敗——同一次 `install pr-check --target claude,codex,antigravity` 中，只有不支援的那個 CLI 失敗（SH-E002），其他照常（cli-installer.md §4 範例）；未指定版本時不同單位可以選到不同版本。
+- **選版單位**＝FR-010 的「一份 Skill 的一個 CLI」：`claude`、codex（`agents-md`）、單獨的 antigravity 或單獨的 codex（原生）各自獨立選版、各自成功或失敗——同一次 `install pr-check --target claude,codex,antigravity --codex-mode agents-md` 中，只有不支援的那個 CLI 失敗（SH-E002；未加 `--codex-mode agents-md` 時 codex（原生）與 antigravity 是成對單位，一起成功或失敗，QA N1），其他照常（cli-installer.md §4 範例）；未指定版本時不同單位可以選到不同版本。
 - **唯一的例外**是共用 `.agents/skills/<name>/` 的 codex（原生）＋antigravity（FR-005a）：同一次操作同時處理兩者時合成**一個**單位，以交集選版本，找不到同時支援兩者的版本 → SH-E009；只處理其中一個而另一個已安裝時，版本固定為已安裝的版本（不是該版本 → SH-E009）。
 - **Rationale**：版本選擇是 SC-004 的核心，純函式最好以表格測試窮舉。
 

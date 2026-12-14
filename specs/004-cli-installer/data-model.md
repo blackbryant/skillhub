@@ -105,6 +105,8 @@ erDiagram
 
 **選版單位**（QA F2，FR-010）：每個單位各自執行一次本表，各自成功或失敗。
 
+**規則 6 與規則 15 的界線**（QA N1）：先確認單位中**每個** CLI 都至少有一個版本支援（否則 SH-E002，規則 6），再取成對交集（沒有共同版本 → SH-E009，規則 15）。
+
 - 獨立單位：`claude`；codex（`agents-md`）；codex（原生）或 antigravity 其中**只有一個**要處理。
 - 成對單位：同一次操作同時處理同一 Skill 的 codex（原生）**與** antigravity（共用 `.agents/skills/<name>/`，FR-005a）——兩者合成一個單位，一起成功或失敗。
 - 只處理 codex（原生）／antigravity 其中一個，而另一個已安裝：選出的版本必須等於已安裝的版本，否則 SH-E009（規則 15）。
@@ -113,7 +115,7 @@ erDiagram
 
 | # | 指令 | 情況 | 結果 |
 | --- | --- | --- | --- |
-| 1 | install | 指定版本 `v`，`v` 不存在 | SH-E001 |
+| 1 | install／update | 指定版本 `v`，`v` 不存在 | SH-E001 |
 | 2 | install／update | 指定版本 `v`，`v` 已下架 | SH-E007（附原因） |
 | 3 | install／update | 指定版本 `v`，`v` 不支援這個單位的 CLI | 這個單位 SH-E002（列出 `v` 支援的 CLI）；其他單位不受影響 |
 | 4 | install／update | 指定版本 `v` 可用（含預發布、降版） | 選 `v` |
